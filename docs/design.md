@@ -44,13 +44,15 @@ The squares are gray so that the blue highlights stand out.
 | Token             | Value                   | Use                                             |
 | ----------------- | ----------------------- | ----------------------------------------------- |
 | `board-light`     | `oklch(0.8 0.012 255)`  | Light squares                                   |
-| `board-dark`      | `oklch(0.54 0.022 255)` | Dark squares                                    |
+| `board-dark`      | `oklch(0.53 0.022 255)` | Dark squares                                    |
 | `board-last-move` | `primary` at 35%        | Both squares of the last move                   |
 | `board-selected`  | `primary` at 60%        | The selected piece's square                     |
 | `board-legal`     | `background` at 35%     | Dot on an empty legal square, ring on a capture |
 | `board-check`     | `destructive` at 65%    | The king's square when in check                 |
 | `board-arrow`     | `primary` at 85%        | The move the AI is showing                      |
 | `board-arrow-alt` | `foreground` at 60%     | Alternative moves                               |
+
+Board coordinates use `background` on light squares and `foreground` on dark squares.
 
 Show at most three arrows at once.
 
@@ -64,7 +66,7 @@ Show at most three arrows at once.
   --radius: 0.5rem;
   --background: oklch(0.17 0.008 255);
   --primary: oklch(0.72 0.14 250);
-  --board-last-move: oklch(0.72 0.14 250 / 35%);
+  --board-last-move: color-mix(in oklab, var(--primary) 35%, transparent);
   /* ...the rest of the tokens above */
 }
 

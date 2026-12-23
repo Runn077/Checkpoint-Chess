@@ -70,6 +70,23 @@ Use full words, apart from common chess terms such as `fen`, `pgn` and `san`.
 
 Use named exports. Use a default export only where Next.js requires one, such as `page.tsx` and `layout.tsx`.
 
+## No magic values
+
+A magic value is a number or string whose meaning you can't tell from reading it.
+
+- Give it a name that says what it means, with the unit if it has one: `PIECE_MOVE_MS = 200`, not a bare `200`.
+- Write each value once. If one value depends on another, derive it instead of typing the result.
+- Keep a constant in the file that uses it. Move it to the feature's `constants.ts` when a second file needs it.
+- Leave a value alone when it's already clear, such as `index + 1`, `length === 0` or `gap-2`. A name like `ONE = 1` adds nothing.
+
+## Styling
+
+- Style with Tailwind classes in the component. Use the tokens and spacing in [design.md](design.md).
+- When a group of classes repeats, make a component for it. When a component has several looks, use variants.
+- Use inline `style` only for values worked out while the app runs, or for a library that accepts nothing else. Keep a library's style objects in their own file, such as `features/board/board-theme.ts`.
+- `globals.css` holds tokens and base styles only, never styles for one component.
+- A component fills the space its parent gives it. The parent decides the position and outer spacing.
+
 ## Formatting
 
 Biome formats and lints every file, so we never format by hand: 2 spaces, semicolons, double quotes. Fix a lint warning instead of turning the rule off. If you have to turn one off, do it for that one line and say why.
@@ -220,4 +237,5 @@ Before adding a package, check that we don't already have something that does th
 - [ ] Formatting, linting, type checks and tests pass
 - [ ] New chess, AI tool or engine code has tests
 - [ ] No feature imports from inside another feature
+- [ ] No magic values, repeated class groups or stray inline styles
 - [ ] The checklist in [design.md](design.md#before-you-finish-a-screen) passes, if it changes the interface
