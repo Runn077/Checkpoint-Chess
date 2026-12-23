@@ -6,6 +6,7 @@ import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { boardTheme } from "../board-theme";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
 import { useGameStore } from "../store";
+import { boardPieces } from "./board-pieces";
 
 const PIECE_MOVE_MS = 200;
 
@@ -35,6 +36,7 @@ export function Board() {
         <Chessboard
           options={{
             ...boardTheme,
+            pieces: boardPieces,
             position: fen,
             onPieceDrop: handlePieceDrop,
             allowDrawingArrows: false,
