@@ -1,0 +1,46 @@
+import type { LegalTarget, Move } from "@chess-chat/chess-core";
+import type { CSSProperties } from "react";
+
+// Sizes are a share of the distance from the square's center to its edge.
+const DOT_RADIUS = "30%";
+const RING_INNER_RADIUS = "84%";
+
+const LAST_MOVE_STYLE = { backgroundColor: "var(--board-last-move)" };
+const SELECTED_STYLE = { backgroundColor: "var(--board-selected)" };
+const DOT_STYLE = {
+  backgroundImage: `radial-gradient(closest-side, var(--board-legal) ${DOT_RADIUS}, transparent ${DOT_RADIUS})`,
+};
+const RING_STYLE = {
+  backgroundImage: `radial-gradient(closest-side, transparent ${RING_INNER_RADIUS}, var(--board-legal) ${RING_INNER_RADIUS} 100%, transparent 100%)`,
+};
+
+type Highlights = {
+  lastMove: Pick<Move, "from" | "to"> | null;
+  selectedSquare: string | null;
+  targets: LegalTarget[];
+};
+
+/** The style of each highlighted square, in the form react-chessboard takes. */
+export function squareHighlights({
+  lastMove,
+  selectedSquare,
+  targets,
+}: Highlights) {
+  const styles: Record<string, CSSProperties> = {};
+
+  if (lastMove) {
+    styles[lastMove.from] = LAST_MOVE_STYLE;
+    styles[lastMove.to] = LAST_MOVE_STYLE;
+  }
+  if (selectedSquare) {
+    styles[selectedSquare] = SELECTED_STYLE;
+  }
+  for (const { square, isCapture } of targets) {
+    // Keep the last-move color when that square can also be captured on.
+    styles[square] = {
+      ...styles[square],
+      ...(isCapture ? RING_STYLE : DOT_STYLE),
+    };
+  }
+  return styles;
+}
