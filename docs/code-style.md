@@ -1,0 +1,223 @@
+# Code style guide
+
+How we write and organize code. The main goal is that **a new feature can be added without rewriting existing ones**. For how things look, see [design.md](design.md).
+
+## Structure
+
+```
+apps/web/src/
+  app/              Routes only: page.tsx, layout.tsx, api/*/route.ts
+  features/         One folder per feature: board, chat, engine, openings
+  lib/              Code that connects features, such as the AI tool handlers
+packages/
+  chess-core/       Chess rules and game logic. No React, no network
+  ai/               Prompts, AI tool definitions, model calls
+  ui/               Shared shadcn/ui components and globals.css
+  shared/           Small types and helpers used everywhere
+```
+
+A feature folder looks like this. Create only the parts it needs.
+
+```
+features/board/
+  components/       board-panel.tsx, side-picker.tsx
+  hooks/            use-legal-moves.ts
+  store.ts          Zustand store
+  tool-handlers.ts  What the AI can do in this feature
+  index.ts          What other code may import
+```
+
+### What can import what
+
+| Code in                              | May import from                            |
+| ------------------------------------ | ------------------------------------------ |
+| `app/`                               | `features`, `lib`, packages                |
+| `lib/`                               | `features`, packages                       |
+| `features/`                          | packages, and another feature's `index.ts` |
+| `packages/ai`                        | `chess-core`, `shared`                     |
+| `packages/chess-core`, `packages/ui` | `shared`                                   |
+| `packages/shared`                    | Nothing of ours                            |
+
+- Import another feature only through its `index.ts`, never from a file inside it.
+- Two features must not import each other. Move the shared part into a package.
+- Move code into a package when a second place needs it, not before.
+
+### Adding a feature
+
+1. Create `features/<name>/`.
+2. Put chess rules or calculations in `chess-core`, with tests.
+3. If the AI should control it, add a tool (see [AI tools](#ai-tools)).
+4. Export what other code needs from `index.ts`.
+5. Place it in the page from `app/`.
+
+If a feature needs edits in many existing files, stop and rethink where the shared code belongs.
+
+## Files and names
+
+- One job per file, usually under 200 lines. Split a file when you need "and" to describe what it does.
+- Keep a component, hook or function beside the code that uses it.
+
+| Thing                   | Style                            | Example                   |
+| ----------------------- | -------------------------------- | ------------------------- |
+| Files and folders       | kebab-case                       | `side-picker.tsx`         |
+| Components and types    | PascalCase                       | `SidePicker`, `GameState` |
+| Functions and variables | camelCase                        | `applyMove`               |
+| Hooks                   | starts with `use`                | `useLegalMoves`           |
+| True/false values       | starts with `is`, `has` or `can` | `isEngineReady`           |
+| Fixed settings          | UPPER_SNAKE_CASE                 | `MAX_ARROWS`              |
+
+Use full words, apart from common chess terms such as `fen`, `pgn` and `san`.
+
+Use named exports. Use a default export only where Next.js requires one, such as `page.tsx` and `layout.tsx`.
+
+## Formatting
+
+Biome formats and lints every file, so we never format by hand: 2 spaces, semicolons, double quotes. Fix a lint warning instead of turning the rule off. If you have to turn one off, do it for that one line and say why.
+
+## TypeScript
+
+- `strict` and `noUncheckedIndexedAccess` are on.
+- No `any`. If a type isn't known yet, use `unknown` and check it.
+- Avoid `as` and `!`, which switch off type checks.
+- Check data from outside with a Zod schema: AI output, API requests and responses, saved data, environment variables. Get the type from the schema with `z.infer`.
+- Use a union for a fixed set of options: `type AiSide = "white" | "black" | "both" | "none"`.
+
+## React and Next.js
+
+- One component, one purpose. Move logic into a hook or a plain function when it makes the component hard to read.
+- Work out values while rendering. Don't copy props or store data into `useState`.
+- Use `useEffect` only to connect to something outside React, such as the engine worker.
+
+### If you're coming from React and Express
+
+| In React + Express                  | Here                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| React Router routes                 | Folders in `app/`, each with a `page.tsx`                                                                       |
+| `app.post("/api/chat", ...)`        | `export async function POST(request: Request)` in `app/api/chat/route.ts`                                       |
+| Express middleware                  | Shared functions called in the route. `proxy.ts` runs before requests, so use it only for redirects and similar |
+| Every component runs in the browser | Components run on the server unless the file, or one that imports it, starts with `"use client"`                |
+| `req.params.id`                     | `const { id } = await params`, because `params` is a promise                                                    |
+
+- Add `"use client"` as low in the tree as you can. The board, chat and engine need it. Pages and layouts usually don't.
+- Keep routes thin: check the input, call a package, return the result.
+- Secrets stay on the server. Anything named `NEXT_PUBLIC_*` is visible to everyone.
+
+## Shared state
+
+- Zustand holds data that several components or features need. `useState` holds everything else, such as whether a menu is open.
+- Each feature owns its store. Other features read or change it through what `index.ts` exports.
+- **The board store is the only place the current game lives.** The chat, engine and openings features read it from there and never keep their own copy.
+- Read only what you need, so components don't re-render for unrelated changes: `useGameStore((state) => state.fen)`.
+- Store actions call `chess-core` for the rules. The store itself contains no chess logic.
+
+## Errors
+
+Return a result when a failure is expected, such as an illegal move or a busy AI service. Throw only for bugs.
+
+```ts
+export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+export function applyMove(fen: string, move: string): Result<string> {
+  const chess = new Chess(fen);
+  try {
+    chess.move(move);
+  } catch {
+    // chess.js throws on an illegal move, but for us it's an expected case.
+    return { ok: false, error: `${move} is not legal in this position.` };
+  }
+  return { ok: true, value: chess.fen() };
+}
+```
+
+Never leave a `catch` empty. Show people a plain message and a way to try again, and log the technical details.
+
+## AI tools
+
+A tool is one thing the AI can do, such as play a move. Its **definition** says what it's called and what input it takes. Its **handler** does the work. New abilities are added as new tools, without changing the chat code.
+
+**1. Define it** in its own file in `packages/ai/src/tools/`, then add it to the `tools` list there.
+
+```ts
+export const playMove = {
+  description: "Play one move on the board for the side to move.",
+  inputSchema: z.object({
+    move: z.string().describe("The move in standard notation, such as Nf3"),
+  }),
+};
+```
+
+**2. Handle it** in the feature it belongs to.
+
+```ts
+export const boardToolHandlers = {
+  playMove: ({ move }) => useGameStore.getState().playMove(move),
+} satisfies Partial<ToolHandlers>;
+```
+
+**3. Connect it** in `apps/web/src/lib/tool-handlers.ts`. TypeScript reports an error if a tool has no handler.
+
+```ts
+export const toolHandlers: ToolHandlers = {
+  ...boardToolHandlers,
+  ...engineToolHandlers,
+};
+```
+
+Rules:
+
+- **Never trust the AI about chess.** Every move goes through `chess-core`, and every evaluation comes from Stockfish.
+- Handlers return a `Result`. The error text goes back to the AI, so write it to help the AI correct itself.
+- Handlers use the same store actions as the buttons, so undo works the same for both.
+- Prompts live in `packages/ai/src/prompts/`, not inside components or routes.
+
+## Comments
+
+- Explain why, not what. If the code needs a "what" comment, rename or simplify it first.
+- Add a short note where a Next.js pattern would surprise someone used to React and Express:
+
+```ts
+// Next.js: this file runs in the browser because the board needs clicks and drags.
+"use client";
+```
+
+- No commented-out code. A `TODO` says what is missing and why it can wait.
+
+## Tests
+
+We use Vitest, and test files sit beside the code: `apply-move.test.ts`.
+
+| Test                                                              | Check by hand        |
+| ----------------------------------------------------------------- | -------------------- |
+| Everything in `chess-core`                                        | How screens look     |
+| AI tool definitions and handlers                                  | Layout and animation |
+| Engine code, such as reading Stockfish output and choosing a move | Wording              |
+
+- Name a test after the behavior: `"rejects a move that leaves the king in check"`.
+- Tests never call the real AI service.
+- When you fix a bug in tested code, first add a test that fails because of it.
+
+## Dependencies
+
+Before adding a package, check that we don't already have something that does the job, that it's still maintained, and that its license suits us. Stockfish is GPL-3.0, so check what that requires before releasing the app, especially if its code won't be public.
+
+## Git
+
+- **Ru does all the committing and pushing.** Claude doesn't commit, push, merge or open pull requests. It leaves the change ready to review, with a short summary and a suggested commit message.
+- Keep each change to one feature or fix, and don't mix in unrelated cleanup.
+- Write commit messages as [Conventional Commits](https://www.conventionalcommits.org): `type: summary`, or `type(scope): summary` when the change sits in one feature or package. Start the summary with a lowercase verb and leave off the final period.
+
+| Type       | Use for                                    | Example                               |
+| ---------- | ------------------------------------------ | ------------------------------------- |
+| `feat`     | A new feature                              | `feat(board): add side picker`        |
+| `fix`      | A bug fix                                  | `fix(board): undo castling correctly` |
+| `refactor` | A code change that doesn't change behavior | `refactor(chat): split message list`  |
+| `test`     | Tests only                                 | `test(chess-core): cover en passant`  |
+| `docs`     | Documentation only                         | `docs: explain the engine worker`     |
+| `chore`    | Setup, tooling and dependencies            | `chore: update Next.js`               |
+
+## Before a change is ready
+
+- [ ] Formatting, linting, type checks and tests pass
+- [ ] New chess, AI tool or engine code has tests
+- [ ] No feature imports from inside another feature
+- [ ] The checklist in [design.md](design.md#before-you-finish-a-screen) passes, if it changes the interface

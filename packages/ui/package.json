@@ -1,0 +1,11 @@
+{
+  "name": "@chess-chat/ui",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./globals.css": "./src/globals.css"
+  },
+  "dependencies": {
+    "tailwindcss": "^4.3.5"
+  }
+}

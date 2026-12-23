@@ -1,0 +1,164 @@
+# Design guide
+
+How the app looks and behaves. Follow this for every screen and component. If a design needs something that isn't here, add it here first, then use it.
+
+## Principles
+
+1. **The board comes first.** Nothing else on the screen should compete with it.
+2. **Calm and minimal.** Neutral surfaces, plenty of space, and very little animation.
+3. **Blue means "act here" or "look here".** Use it for the main button, the selected option, focus, and board highlights. Don't use it as decoration.
+4. **Reuse before you create.** Use an existing component or token. Add a new one only when nothing fits.
+
+## Theme
+
+The app is dark only. There is no light mode and no theme switch.
+
+Colors are CSS variables in one file, `globals.css`. Components use the variable's name (`bg-card`, `text-muted-foreground`) and never a raw value (`#14171c`, `bg-zinc-900`, `text-blue-400`).
+
+### Interface colors
+
+| Token                          | Value                    | Approx. hex | Use                                         |
+| ------------------------------ | ------------------------ | ----------- | ------------------------------------------- |
+| `background`                   | `oklch(0.17 0.008 255)`  | `#0d1013`   | Page                                        |
+| `card`                         | `oklch(0.205 0.01 255)`  | `#14171c`   | Panels, such as the chat                    |
+| `popover`                      | `oklch(0.235 0.012 255)` | `#1a1e24`   | Menus, dialogs, tooltips                    |
+| `secondary`, `muted`, `accent` | `oklch(0.27 0.014 255)`  | `#22272d`   | Secondary buttons, your chat bubbles, hover |
+| `border`                       | `oklch(0.31 0.014 255)`  | `#2c3137`   | Dividers and panel edges                    |
+| `input`                        | `oklch(0.52 0.018 255)`  | `#626a73`   | Outline of text fields                      |
+| `foreground`                   | `oklch(0.95 0.004 255)`  | `#edeff1`   | Main text                                   |
+| `muted-foreground`             | `oklch(0.72 0.015 255)`  | `#9ea5ae`   | Secondary text                              |
+| `primary`, `ring`              | `oklch(0.72 0.14 250)`   | `#59aaf8`   | The blue accent, focus rings                |
+| `primary-foreground`           | `oklch(0.17 0.02 255)`   | `#091018`   | Text on blue                                |
+| `destructive`                  | `oklch(0.7 0.17 22)`     | `#f66c6d`   | Errors, irreversible actions                |
+| `success`                      | `oklch(0.76 0.14 155)`   | `#5ccb89`   | Correct move, finished line                 |
+| `warning`                      | `oklch(0.82 0.13 85)`    | `#ebbd57`   | Inaccuracy, caution                         |
+
+In shadcn/ui, `accent` is the subtle hover background. **Our blue accent is `primary`.**
+
+`card-foreground`, `popover-foreground`, `secondary-foreground` and `accent-foreground` all use the `foreground` value.
+
+### Board colors
+
+The squares are gray so that the blue highlights stand out.
+
+| Token             | Value                   | Use                                             |
+| ----------------- | ----------------------- | ----------------------------------------------- |
+| `board-light`     | `oklch(0.8 0.012 255)`  | Light squares                                   |
+| `board-dark`      | `oklch(0.54 0.022 255)` | Dark squares                                    |
+| `board-last-move` | `primary` at 35%        | Both squares of the last move                   |
+| `board-selected`  | `primary` at 60%        | The selected piece's square                     |
+| `board-legal`     | `background` at 35%     | Dot on an empty legal square, ring on a capture |
+| `board-check`     | `destructive` at 65%    | The king's square when in check                 |
+| `board-arrow`     | `primary` at 85%        | The move the AI is showing                      |
+| `board-arrow-alt` | `foreground` at 60%     | Alternative moves                               |
+
+Show at most three arrows at once.
+
+### Setup in `globals.css`
+
+```css
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: oklch(0.17 0.008 255);
+  --primary: oklch(0.72 0.14 250);
+  --board-last-move: oklch(0.72 0.14 250 / 35%);
+  /* ...the rest of the tokens above */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+  --color-board-last-move: var(--board-last-move);
+  /* ...one line per token */
+}
+```
+
+shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We put our dark values in `:root`. Also keep `class="dark"` on `<html>`, because some shadcn/ui components have styles that apply only under it.
+
+## Type
+
+- **Geist Sans** for the interface and **Geist Mono** for moves, evaluations and clocks. Load both with `next/font`.
+- Weights: 400 for text, 500 for labels and buttons, 600 for headings. Nothing heavier.
+
+| Class       | Size | Use                           |
+| ----------- | ---- | ----------------------------- |
+| `text-xs`   | 12px | Board coordinates, timestamps |
+| `text-sm`   | 14px | Buttons, labels, move list    |
+| `text-base` | 16px | Chat messages and text fields |
+| `text-xl`   | 20px | Panel and dialog titles       |
+| `text-2xl`  | 24px | Page titles                   |
+
+## Space and shape
+
+- Use Tailwind's spacing scale: 4, 8, 12, 16, 24, 32 and 48px. No custom values such as `p-[13px]`.
+- Use 8px between related items, 16px inside panels, and 24px between sections.
+- Corners are 8px, or smaller where shadcn/ui derives them from `--radius`. The board itself has 4px corners.
+- Separate surfaces with a border or a lighter background. Only menus and dialogs have a shadow.
+
+## Layout
+
+**1024px and wider:** the board is on the left and the chat is on the right.
+
+- The board is centered in the space left of the chat and grows as large as the height and width allow. It always stays square.
+- The chat panel is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
+- Board controls sit directly below the board: side picker, undo, reset, flip.
+
+**Below 1024px:** the board is on top at full width, the controls are under it, and the chat fills the rest.
+
+New features go in the right-hand panel or in the controls under the board. The board doesn't move or shrink to make room for them.
+
+## Components
+
+Use shadcn/ui components. Change their look through tokens or variants, not with one-off classes where they're used.
+
+- **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, and `destructive` for actions that can't be undone.
+- **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
+- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue.
+
+### Chat
+
+- Your messages are in a `secondary` bubble, aligned right, at most 85% of the panel's width.
+- AI messages are plain text across the full width, with no bubble or avatar.
+- Moves in AI text use Geist Mono. Selecting one shows that position on the board.
+- When the AI changes the board, show a small `muted-foreground` line such as "Played 3. Bc4". It sits in the message at the point where it happened.
+- Stream replies as they arrive. The send button becomes a stop button while the AI is replying.
+
+## Motion
+
+- A piece moves in 200ms. Hovers, menus and dialogs take 150ms. Use `ease-out`.
+- Animate only to show what changed. No bouncing, confetti or looping effects.
+- With `prefers-reduced-motion`, pieces and panels change instantly.
+
+## Every feature needs these states
+
+| State    | What to show                                                           |
+| -------- | ---------------------------------------------------------------------- |
+| Empty    | One sentence on what to do, plus up to three example prompts           |
+| Loading  | A skeleton or a short label such as "Analyzing". Never block the board |
+| Error    | What went wrong and a way to try again, next to where it happened      |
+| Disabled | Lower contrast, plus a tooltip if the reason isn't obvious             |
+
+## Accessibility
+
+- Text has a contrast of at least 4.5:1. The text and accent colors above meet this on every interface surface in the table.
+- Never rely on color alone. Pair it with an icon, a label or a shape, for example "?!" beside an inaccuracy.
+- Everything works by keyboard, with a visible blue focus ring. Moves can also be typed in the chat.
+- Touch targets are at least 44px on touch screens.
+
+## Wording
+
+- Sentence case everywhere: "Reset board", not "Reset Board".
+- Buttons start with a verb. Avoid "OK" and "Submit".
+- Write plainly, and explain a chess term the first time the AI uses it.
+- Use standard notation for moves: `Nf3`, `O-O`, `exd5`.
+
+## Before you finish a screen
+
+- [ ] Only tokens, no raw colors or custom spacing
+- [ ] One blue main action at most
+- [ ] Empty, loading and error states exist
+- [ ] Works at 375px, 1024px and 1440px wide
+- [ ] Works by keyboard

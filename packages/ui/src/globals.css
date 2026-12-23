@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Tailwind only looks for class names inside the app, so point it here too. */
+@source ".";
+
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+
+  --background: oklch(0.17 0.008 255);
+  --foreground: oklch(0.95 0.004 255);
+  --card: oklch(0.205 0.01 255);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.235 0.012 255);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.27 0.014 255);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.27 0.014 255);
+  --muted-foreground: oklch(0.72 0.015 255);
+  --accent: oklch(0.27 0.014 255);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.31 0.014 255);
+  --input: oklch(0.52 0.018 255);
+  --primary: oklch(0.72 0.14 250);
+  --primary-foreground: oklch(0.17 0.02 255);
+  --ring: oklch(0.72 0.14 250);
+  --destructive: oklch(0.7 0.17 22);
+  --success: oklch(0.76 0.14 155);
+  --warning: oklch(0.82 0.13 85);
+
+  --board-light: oklch(0.8 0.012 255);
+  --board-dark: oklch(0.54 0.022 255);
+  --board-last-move: oklch(0.72 0.14 250 / 35%);
+  --board-selected: oklch(0.72 0.14 250 / 60%);
+  --board-legal: oklch(0.17 0.008 255 / 35%);
+  --board-check: oklch(0.7 0.17 22 / 65%);
+  --board-arrow: oklch(0.72 0.14 250 / 85%);
+  --board-arrow-alt: oklch(0.95 0.004 255 / 60%);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --color-board-light: var(--board-light);
+  --color-board-dark: var(--board-dark);
+  --color-board-last-move: var(--board-last-move);
+  --color-board-selected: var(--board-selected);
+  --color-board-legal: var(--board-legal);
+  --color-board-check: var(--board-check);
+  --color-board-arrow: var(--board-arrow);
+  --color-board-arrow-alt: var(--board-arrow-alt);
+}

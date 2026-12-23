@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.turbo/
+out/
+dist/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Secrets stay on this computer. Only the example file is shared.
+.env*
+!.env.example
