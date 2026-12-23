@@ -12,6 +12,7 @@
     "@chess-chat/ui": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
+    "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
