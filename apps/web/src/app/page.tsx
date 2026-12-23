@@ -1,11 +1,17 @@
 import { Board } from "@/features/board";
+import { ChatPanel } from "@/features/chat";
 
 // Next.js: app/page.tsx is the "/" route. It renders on the server by default.
 export default function HomePage() {
   return (
-    <main className="h-dvh p-4">
+    <main className="flex h-dvh flex-col lg:flex-row">
       <h1 className="sr-only">Chess Chat</h1>
-      <Board />
+      <div className="aspect-square max-h-3/5 w-full p-4 lg:aspect-auto lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">
+        <Board />
+      </div>
+      <div className="min-h-0 flex-1 border-border border-t lg:w-100 lg:flex-none lg:border-t-0 lg:border-l 2xl:w-120">
+        <ChatPanel />
+      </div>
     </main>
   );
 }
