@@ -35,6 +35,5 @@ Run these from the repo root.
 | `pnpm check`     | Check formatting and linting           |
 | `pnpm fix`       | Fix formatting and safe lint problems  |
 | `pnpm typecheck` | Check types                            |
+| `pnpm test`      | Run the tests                          |
 | `pnpm build`     | Build for production                   |
-
-Vitest is added with the first tested code, in `packages/chess-core`.

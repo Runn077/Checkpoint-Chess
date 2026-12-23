@@ -9,11 +9,13 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@chess-chat/chess-core": "workspace:*",
     "@chess-chat/ui": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-chessboard": "^5.12.4",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
