@@ -1,8 +1,8 @@
-import type { UIMessage } from "ai";
-import { messageText } from "../message-text";
+import type { ChatMessage } from "@chess-chat/ai";
+import { visibleParts } from "../message-parts";
 
 type MessageListProps = {
-  messages: UIMessage[];
+  messages: ChatMessage[];
 };
 
 export function MessageList({ messages }: MessageListProps) {
@@ -15,10 +15,10 @@ export function MessageList({ messages }: MessageListProps) {
   );
 }
 
-function Message({ message }: { message: UIMessage }) {
-  const text = messageText(message);
+function Message({ message }: { message: ChatMessage }) {
+  const parts = visibleParts(message);
   // The AI's message exists before its first words arrive.
-  if (text === "") return null;
+  if (parts.length === 0) return null;
 
   const isFromUser = message.role === "user";
   return (
@@ -26,11 +26,21 @@ function Message({ message }: { message: UIMessage }) {
       className={
         isFromUser
           ? "wrap-anywhere max-w-[85%] self-end whitespace-pre-wrap rounded-lg bg-secondary px-3 py-2 text-secondary-foreground"
-          : "wrap-anywhere whitespace-pre-wrap"
+          : "wrap-anywhere flex flex-col gap-2 whitespace-pre-wrap"
       }
     >
       <span className="sr-only">{isFromUser ? "You: " : "AI: "}</span>
-      {text}
+      {parts.map(({ kind, text }, index) => (
+        <p
+          // biome-ignore lint/suspicious/noArrayIndexKey: parts have no id, and new ones are only added at the end.
+          key={index}
+          className={
+            kind === "action" ? "text-muted-foreground text-sm" : undefined
+          }
+        >
+          {text}
+        </p>
+      ))}
     </li>
   );
 }

@@ -134,7 +134,7 @@ Return a result when a failure is expected, such as an illegal move or a busy AI
 ```ts
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
-export function applyMove(fen: string, move: string): Result<string> {
+export function positionAfter(fen: string, move: string): Result<string> {
   const chess = new Chess(fen);
   try {
     chess.move(move);
@@ -152,22 +152,28 @@ Never leave a `catch` empty. Show people a plain message and a way to try again,
 
 A tool is one thing the AI can do, such as play a move. Its **definition** says what it's called and what input it takes. Its **handler** does the work. New abilities are added as new tools, without changing the chat code.
 
-**1. Define it** in its own file in `packages/ai/src/tools/`, then add it to the `tools` list there.
+**1. Define it** in its own file in `packages/ai/src/tools/`, then add it to `tools` in that folder's `index.ts`.
 
 ```ts
-export const playMove = {
+export const playMove = tool({
   description: "Play one move on the board for the side to move.",
-  inputSchema: z.object({
+  inputSchema: toolInput({
     move: z.string().describe("The move in standard notation, such as Nf3"),
   }),
-};
+  outputSchema: toolResultSchema,
+});
 ```
 
 **2. Handle it** in the feature it belongs to.
 
 ```ts
 export const boardToolHandlers = {
-  playMove: ({ move }) => useGameStore.getState().playMove(move),
+  playMove: ({ move }) => {
+    const result = useGameStore.getState().playMove(move);
+    return result.ok
+      ? { ok: true, value: `Played ${result.value.label}` }
+      : result;
+  },
 } satisfies Partial<ToolHandlers>;
 ```
 
@@ -183,7 +189,9 @@ export const toolHandlers: ToolHandlers = {
 Rules:
 
 - **Never trust the AI about chess.** Every move goes through `chess-core`, and every evaluation comes from Stockfish.
-- Handlers return a `Result`. The error text goes back to the AI, so write it to help the AI correct itself.
+- Handlers return a `Result<string>`. The chat shows the value, such as "Played 3. Bc4". The error text goes back to the AI, so write it to help the AI correct itself.
+- `toolInput` adds the AI's closing words to every tool, so a finished action doesn't need a second request.
+- The AI gets the current board with every request, so it doesn't need a tool to look at it.
 - Handlers use the same store actions as the buttons, so undo works the same for both.
 - Prompts live in `packages/ai/src/prompts/`, not inside components or routes.
 

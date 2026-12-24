@@ -13,8 +13,11 @@ import { z } from "zod";
 // This is the only file that knows which AI service we use. To switch to
 // another one, such as Ollama or Claude, change what createModel returns.
 
-/** Google's general-purpose model, which has a free tier. */
-const MODEL_ID = "gemini-helium";
+/**
+ * A small, fast model with a free tier. The free limit counts per model, and
+ * the larger gemini-helium allows only 20 requests a day.
+ */
+const MODEL_ID = "gemini-3.5-flash-lite";
 
 /** Chat replies should start quickly, so keep the thinking before them short. */
 const GOOGLE_OPTIONS = {

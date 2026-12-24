@@ -1,25 +1,25 @@
 // Next.js: this file runs in the browser because it keeps the conversation.
 "use client";
 
-import { useChat } from "@ai-sdk/react";
 import { useRef, useState } from "react";
-import { messageText } from "../message-text";
+import { type ToolChatOptions, useToolChat } from "../hooks/use-tool-chat";
+import { endsWithText } from "../message-parts";
 import { ChatError } from "./chat-error";
 import { EmptyChat } from "./empty-chat";
 import { MessageForm } from "./message-form";
 import { MessageList } from "./message-list";
 
 /** The messages, with the message box always visible below them. */
-export function ChatPanel() {
-  // useChat sends messages to /api/chat and adds the reply as it arrives.
-  const { messages, sendMessage, regenerate, stop, status, error } = useChat();
+export function ChatPanel(options: ToolChatOptions) {
+  const { messages, sendMessage, retry, stop, status, error } =
+    useToolChat(options);
   const [draft, setDraft] = useState("");
   const messageBoxRef = useRef<HTMLTextAreaElement>(null);
 
   const isReplying = status === "submitted" || status === "streaming";
   const lastMessage = messages.at(-1);
-  const hasReplyText =
-    lastMessage?.role === "assistant" && messageText(lastMessage) !== "";
+  const isWriting =
+    lastMessage?.role === "assistant" && endsWithText(lastMessage);
 
   function handleExampleSelect(prompt: string) {
     setDraft(prompt);
@@ -44,10 +44,10 @@ export function ChatPanel() {
           ) : (
             <MessageList messages={messages} />
           )}
-          {isReplying && !hasReplyText && (
+          {isReplying && !isWriting && (
             <p className="text-muted-foreground">Thinking</p>
           )}
-          {error && <ChatError error={error} onRetry={() => regenerate()} />}
+          {error && <ChatError error={error} onRetry={retry} />}
         </div>
       </div>
       <MessageForm

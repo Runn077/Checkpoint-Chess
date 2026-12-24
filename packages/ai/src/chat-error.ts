@@ -8,6 +8,8 @@ const chatErrorCodeSchema = z.enum([
   "missing-key",
   "invalid-key",
   "rate-limited",
+  "daily-limit",
+  "busy",
   "failed",
 ]);
 

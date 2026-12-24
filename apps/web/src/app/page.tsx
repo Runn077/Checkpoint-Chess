@@ -1,5 +1,5 @@
 import { Board } from "@/features/board";
-import { ChatPanel } from "@/features/chat";
+import { BoardChat } from "@/lib/board-chat";
 
 // Next.js: app/page.tsx is the "/" route. It renders on the server by default.
 export default function HomePage() {
@@ -10,7 +10,7 @@ export default function HomePage() {
         <Board />
       </div>
       <div className="min-h-0 flex-1 border-border border-t lg:w-100 lg:flex-none lg:border-t-0 lg:border-l 2xl:w-120">
-        <ChatPanel />
+        <BoardChat />
       </div>
     </main>
   );

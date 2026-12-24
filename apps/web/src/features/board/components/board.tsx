@@ -18,7 +18,7 @@ const DRAG_START_PX = 4;
 export function Board() {
   const fen = useGameStore((state) => state.fen);
   const playMove = useGameStore((state) => state.playMove);
-  const lastMove = useGameStore((state) => state.lastMove);
+  const lastMove = useGameStore((state) => state.moves.at(-1));
   const { selectedSquare, targets, selectSquare, clickSquare } =
     usePieceSelection();
   const isReducedMotion = useReducedMotion();

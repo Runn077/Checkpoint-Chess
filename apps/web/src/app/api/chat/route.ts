@@ -7,12 +7,12 @@ const HTTP_BAD_REQUEST = 400;
 export async function POST(request: Request) {
   // Invalid JSON becomes null, which the check below rejects.
   const body: unknown = await request.json().catch(() => null);
-  const messages = await parseChatRequest(body);
-  if (!messages.ok) {
-    return new Response(messages.error, { status: HTTP_BAD_REQUEST });
+  const chatRequest = await parseChatRequest(body);
+  if (!chatRequest.ok) {
+    return new Response(chatRequest.error, { status: HTTP_BAD_REQUEST });
   }
   return replyToChat({
-    messages: messages.value,
+    ...chatRequest.value,
     abortSignal: request.signal,
   });
 }

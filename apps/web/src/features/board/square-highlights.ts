@@ -15,7 +15,8 @@ const RING_STYLE = {
 };
 
 type Highlights = {
-  lastMove: Pick<Move, "from" | "to"> | null;
+  /** Undefined before the first move. */
+  lastMove: Pick<Move, "from" | "to"> | undefined;
   selectedSquare: string | null;
   targets: LegalTarget[];
 };
