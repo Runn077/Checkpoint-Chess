@@ -1,4 +1,5 @@
 export type { BoardState } from "./board-state";
+export type { ChatData } from "./chat-data";
 export { parseChatRequest } from "./parse-chat-request";
 export { replyToChat } from "./reply-to-chat";
 export type {

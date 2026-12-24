@@ -106,7 +106,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 - The board is centered in the space left of the chat and grows as large as the height and width allow. It always stays square.
 - The chat panel is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
-- Board controls sit directly below the board: side picker, undo, reset, flip.
+- Board controls sit directly below the board: side picker, undo, redo, reset, flip.
 
 **Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the chat fills the rest.
 

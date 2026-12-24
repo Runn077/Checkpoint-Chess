@@ -53,7 +53,12 @@ describe("parseChatRequest", () => {
         messages: [
           {
             ...QUESTION,
-            parts: [{ type: "data-boardMoves", data: { moves: "e4" } }],
+            parts: [
+              {
+                type: "data-boardChanges",
+                data: { takenBack: [], played: "e4" },
+              },
+            ],
           },
         ],
         board: BOARD,

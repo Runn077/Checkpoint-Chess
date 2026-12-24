@@ -1,4 +1,4 @@
 export { getBoardState } from "./board-state";
-export { Board } from "./components/board";
+export { BoardPanel } from "./components/board-panel";
 export { useGameStore } from "./store";
 export { boardToolHandlers } from "./tool-handlers";

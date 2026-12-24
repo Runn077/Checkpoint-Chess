@@ -8,6 +8,7 @@ import type {
 import { parseChatErrorCode } from "@chess-chat/ai/chat-error";
 import { DefaultChatTransport } from "ai";
 import { useRef } from "react";
+import { boardChanges } from "../board-changes";
 import { createUserMessage } from "../create-user-message";
 import { ERROR_MESSAGES } from "../error-messages";
 import {
@@ -83,10 +84,10 @@ export function useToolChat({ toolHandlers, getBoardState }: ToolChatOptions) {
 
   function sendText(text: string) {
     const { moves } = getBoardState();
-    const newMoves = moves.slice(knownMovesRef.current.length);
+    const changes = boardChanges(knownMovesRef.current, moves);
     knownMovesRef.current = moves;
     stopToolsRef.current = new AbortController();
-    return chat.sendMessage(createUserMessage(text, newMoves));
+    return chat.sendMessage(createUserMessage(text, changes));
   }
 
   /** Tries again after an error. */

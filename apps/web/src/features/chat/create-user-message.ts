@@ -1,19 +1,19 @@
-import type { ChatMessage } from "@chess-chat/ai";
+import type { ChatData, ChatMessage } from "@chess-chat/ai";
 
 /**
- * The person's words, plus the moves they played on the board since the AI's
- * last reply. Without those, the AI can take a move for a mistake and undo it.
+ * The person's words, plus what they changed on the board since the AI's last
+ * reply. Without that, the AI can take a change for a mistake and reverse it.
  */
 export function createUserMessage(
   text: string,
-  newMoves: string[],
+  changes: ChatData["boardChanges"],
 ): Pick<ChatMessage, "role" | "parts"> {
+  const hasChanges = changes.takenBack.length > 0 || changes.played.length > 0;
   const words = { type: "text", text } as const;
   return {
     role: "user",
-    parts:
-      newMoves.length > 0
-        ? [{ type: "data-boardMoves", data: { moves: newMoves } }, words]
-        : [words],
+    parts: hasChanges
+      ? [{ type: "data-boardChanges", data: changes }, words]
+      : [words],
   };
 }

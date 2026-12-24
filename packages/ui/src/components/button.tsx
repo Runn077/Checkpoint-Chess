@@ -3,18 +3,21 @@ import type { ComponentProps } from "react";
 import { cn } from "../lib/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-md px-4 py-2 font-medium text-sm outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none pointer-coarse:min-h-11",
+  "inline-flex items-center justify-center rounded-md font-medium text-sm outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none pointer-coarse:min-h-11",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
       },
       size: {
-        default: "min-h-9",
+        default: "min-h-9 px-4 py-2",
         /** As tall as a one-line text field, for placing beside one. */
-        field: "min-h-11",
+        field: "min-h-11 px-4 py-2",
+        /** A square for a single icon. */
+        icon: "size-9 pointer-coarse:min-w-11",
       },
     },
     defaultVariants: { variant: "default", size: "default" },
