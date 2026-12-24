@@ -11,7 +11,7 @@ import { MessageList } from "./message-list";
 
 /** The messages, with the message box always visible below them. */
 export function ChatPanel(options: ToolChatOptions) {
-  const { messages, sendMessage, retry, stop, status, error } =
+  const { messages, sendText, retry, stop, status, error } =
     useToolChat(options);
   const [draft, setDraft] = useState("");
   const messageBoxRef = useRef<HTMLTextAreaElement>(null);
@@ -27,7 +27,7 @@ export function ChatPanel(options: ToolChatOptions) {
   }
 
   function handleSend() {
-    sendMessage({ text: draft.trim() });
+    sendText(draft.trim());
     setDraft("");
   }
 

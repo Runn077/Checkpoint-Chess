@@ -1,4 +1,5 @@
-import type { InferUITools, UIDataTypes, UIMessage } from "ai";
+import type { InferUITools, UIMessage } from "ai";
+import type { ChatData } from "../chat-data";
 import { playMove } from "./play-move";
 import { resetBoard } from "./reset-board";
 import type { ToolResult } from "./tool-result";
@@ -12,8 +13,8 @@ export const tools = { playMove, undoMove, resetBoard };
 
 export type ChatTools = InferUITools<typeof tools>;
 
-/** A chat message that can include calls to our tools. */
-export type ChatMessage = UIMessage<unknown, UIDataTypes, ChatTools>;
+/** A chat message that can include our data and calls to our tools. */
+export type ChatMessage = UIMessage<unknown, ChatData, ChatTools>;
 
 /** The function that does each tool's work. */
 export type ToolHandlers = {

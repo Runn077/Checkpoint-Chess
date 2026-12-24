@@ -190,6 +190,7 @@ Rules:
 
 - **Never trust the AI about chess.** Every move goes through `chess-core`, and every evaluation comes from Stockfish.
 - Handlers return a `Result<string>`. The chat shows the value, such as "Played 3. Bc4". The error text goes back to the AI, so write it to help the AI correct itself.
+- When the user does something outside the chat that the AI should know about, such as moving a piece, add it to their next message as data in `packages/ai/src/chat-data.ts`.
 - `toolInput` adds the AI's closing words to every tool, so a finished action doesn't need a second request.
 - The AI gets the current board with every request, so it doesn't need a tool to look at it.
 - Handlers use the same store actions as the buttons, so undo works the same for both.

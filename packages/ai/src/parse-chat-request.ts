@@ -6,6 +6,7 @@ import {
 import { safeValidateUIMessages } from "ai";
 import { z } from "zod";
 import { type BoardState, boardStateSchema } from "./board-state";
+import { chatDataSchemas } from "./chat-data";
 import { type ChatMessage, tools } from "./tools";
 
 const chatRequestSchema = z.object({
@@ -33,6 +34,7 @@ export async function parseChatRequest(
   const messages = await safeValidateUIMessages<ChatMessage>({
     messages: request.data.messages,
     tools,
+    dataSchemas: chatDataSchemas,
   });
   if (!messages.success) return { ok: false, error: messages.error.message };
 

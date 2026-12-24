@@ -3,6 +3,7 @@ import {
   createUIMessageStreamResponse,
   streamText,
 } from "ai";
+import { describeChatData } from "./chat-data";
 import type { ChatErrorCode } from "./chat-error";
 import { classifyError } from "./classify-error";
 import { createModel } from "./model";
@@ -10,7 +11,7 @@ import type { ChatRequest } from "./parse-chat-request";
 import { boardContext } from "./prompts/board-context";
 import { CHESS_PARTNER_PROMPT } from "./prompts/chess-partner";
 import { reportTimeout } from "./report-timeout";
-import { tools } from "./tools";
+import { type ChatMessage, tools } from "./tools";
 
 const HTTP_SERVICE_UNAVAILABLE = 503;
 
@@ -39,8 +40,12 @@ export async function replyToChat({
   const reply = streamText({
     model: model.value,
     system: `${CHESS_PARTNER_PROMPT}\n\n${boardContext(board, position)}`,
-    messages: await convertToModelMessages(messages, {
+    messages: await convertToModelMessages<ChatMessage>(messages, {
       tools,
+      convertDataPart: (part) => ({
+        type: "text",
+        text: describeChatData(part),
+      }),
       // Pressing Stop can leave a tool call without a result, which the AI rejects.
       ignoreIncompleteToolCalls: true,
     }),

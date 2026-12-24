@@ -48,6 +48,18 @@ describe("parseChatRequest", () => {
       { messages: [QUESTION], board: { fen: "nonsense", moves: [] } },
     ],
     [
+      "board moves in the wrong form",
+      {
+        messages: [
+          {
+            ...QUESTION,
+            parts: [{ type: "data-boardMoves", data: { moves: "e4" } }],
+          },
+        ],
+        board: BOARD,
+      },
+    ],
+    [
       "a tool call with the wrong input",
       { messages: [QUESTION, playMoveReply({ move: 4 })], board: BOARD },
     ],
