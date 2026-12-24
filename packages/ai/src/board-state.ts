@@ -9,6 +9,8 @@ export const boardStateSchema = z.object({
   moves: z.array(moveRecordSchema),
   /** The side the AI plays by itself. */
   aiSide: z.enum(AI_SIDES),
+  /** Whether the user paused those automatic moves. */
+  isAiPaused: z.boolean(),
 });
 
 export type BoardState = z.infer<typeof boardStateSchema>;

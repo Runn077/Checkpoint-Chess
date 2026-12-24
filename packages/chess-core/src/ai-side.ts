@@ -5,6 +5,11 @@ export const AI_SIDES = ["white", "black", "both", "none"] as const;
 
 export type AiSide = (typeof AI_SIDES)[number];
 
+/** Whether nobody can move, or the game is a draw. */
+export function isGameOver(fen: string): boolean {
+  return new Chess(fen).isGameOver();
+}
+
 /** Whether the next move is the AI's. Never once the game is over. */
 export function isAiTurn(fen: string, aiSide: AiSide): boolean {
   if (aiSide === "none") return false;

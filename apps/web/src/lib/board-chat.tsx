@@ -11,7 +11,7 @@ import { toolHandlers } from "./tool-handlers";
 export function BoardChat() {
   const chat = useToolChat({ toolHandlers, getBoardState });
   // One at a time: a reply is about the board it was sent, and it may move too.
-  useAutoPlay({ isPaused: chat.isReplying });
+  useAutoPlay({ isOnHold: chat.isReplying });
 
   return <ChatPanel chat={chat} />;
 }

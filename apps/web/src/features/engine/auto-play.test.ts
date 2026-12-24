@@ -11,7 +11,11 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.resetAllMocks();
   useGameStore.getState().resetBoard();
-  useAutoPlayStore.setState({ isSlow: false, failedFen: null });
+  useAutoPlayStore.setState({
+    isSlow: false,
+    failedFen: null,
+    requestedAfter: null,
+  });
 });
 
 afterEach(() => {
@@ -33,7 +37,7 @@ describe("startAutoMove", () => {
     vi.mocked(findBestMove).mockResolvedValue({ ok: false, error: "Slow" });
     startAutoMove(STARTING_FEN);
     await vi.runAllTimersAsync();
-    expect(useAutoPlayStore.getState()).toEqual({
+    expect(useAutoPlayStore.getState()).toMatchObject({
       isSlow: false,
       failedFen: STARTING_FEN,
     });
@@ -54,7 +58,7 @@ describe("startAutoMove", () => {
 
     cancel();
     await vi.runAllTimersAsync();
-    expect(useAutoPlayStore.getState()).toEqual({
+    expect(useAutoPlayStore.getState()).toMatchObject({
       isSlow: false,
       failedFen: null,
     });

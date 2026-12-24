@@ -6,7 +6,12 @@ import { boardToolHandlers } from "./tool-handlers";
 
 const { playMove, undoMove, setAiSide, resetBoard } = boardToolHandlers;
 
-const EMPTY_BOARD = { fen: STARTING_FEN, moves: [], aiSide: "none" };
+const EMPTY_BOARD = {
+  fen: STARTING_FEN,
+  moves: [],
+  aiSide: "none",
+  isAiPaused: false,
+};
 
 beforeEach(() => {
   useGameStore.getState().resetBoard();

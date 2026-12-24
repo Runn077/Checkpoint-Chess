@@ -9,8 +9,8 @@ import {
 } from "@chess-chat/chess-core";
 import { create } from "zustand";
 
-type GameMove = PlayedMove & {
-  /** Whether Stockfish chose it for the AI. */
+export type GameMove = PlayedMove & {
+  /** Whether Stockfish chose it, for either side. */
   isAiMove: boolean;
 };
 
@@ -23,6 +23,8 @@ type GameStore = {
   undoneMoves: GameMove[];
   /** The side the AI plays by itself. */
   aiSide: AiSide;
+  /** Whether the AI holds its moves until the person resumes it. */
+  isAiPaused: boolean;
   /**
    * Plays a move for the side to move, given as squares or in standard
    * notation. An illegal move changes nothing.
@@ -33,22 +35,33 @@ type GameStore = {
   ) => Result<GameMove>;
   /**
    * Takes back the last move, and the one before it if the AI would otherwise
-   * move again at once. If it still would, the AI stops playing. Returns the
-   * moves, oldest first.
+   * move again at once. If it still would, this pauses the AI. Returns the moves,
+   * oldest first.
    */
   undoMove: () => Result<GameMove[]>;
   /** Plays what was taken back last, up to a turn that isn't the AI's. */
   redoMove: () => Result<GameMove[]>;
+  /** Chooses the side the AI plays, and resumes it if it was paused. */
   setAiSide: (aiSide: AiSide) => void;
-  /** Clears the game but keeps the side the AI plays. */
+  setIsAiPaused: (isAiPaused: boolean) => void;
+  /** Clears the game but keeps the side the AI plays, paused or not. */
   resetBoard: () => void;
 };
+
+/** The side the AI moves for right now, which is none while it is paused. */
+export function activeAiSide({
+  aiSide,
+  isAiPaused,
+}: Pick<GameStore, "aiSide" | "isAiPaused">): AiSide {
+  return isAiPaused ? "none" : aiSide;
+}
 
 export const useGameStore = create<GameStore>((set, get) => ({
   fen: STARTING_FEN,
   moves: [],
   undoneMoves: [],
   aiSide: "none",
+  isAiPaused: false,
   playMove: (move, { isAiMove } = { isAiMove: false }) => {
     const { fen, moves } = get();
     const result = applyMove(fen, move);
@@ -59,9 +72,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     return { ok: true, value: played };
   },
   undoMove: () => {
-    const { moves, undoneMoves, aiSide } = get();
+    const { moves, undoneMoves, isAiPaused } = get();
+    const activeSide = activeAiSide(get());
     const personIndex = moves.findLastIndex(
-      ({ fenBefore }) => !isAiTurn(fenBefore, aiSide),
+      ({ fenBefore }) => !isAiTurn(fenBefore, activeSide),
     );
     const hasPersonTurn = personIndex !== -1;
     const takenBack = moves.slice(hasPersonTurn ? personIndex : -1);
@@ -72,14 +86,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
       fen: firstMove.fenBefore,
       moves: moves.slice(0, -takenBack.length),
       undoneMoves: [...takenBack, ...undoneMoves],
-      aiSide: hasPersonTurn ? aiSide : "none",
+      isAiPaused: isAiPaused || !hasPersonTurn,
     });
     return { ok: true, value: takenBack };
   },
   redoMove: () => {
-    const { moves, undoneMoves, aiSide } = get();
+    const { moves, undoneMoves } = get();
+    const activeSide = activeAiSide(get());
     const personIndex = undoneMoves.findIndex(
-      ({ fenAfter }) => !isAiTurn(fenAfter, aiSide),
+      ({ fenAfter }) => !isAiTurn(fenAfter, activeSide),
     );
     const count = Math.max(personIndex, 0) + 1;
     const replayed = undoneMoves.slice(0, count);
@@ -93,6 +108,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
     return { ok: true, value: replayed };
   },
-  setAiSide: (aiSide) => set({ aiSide }),
+  setAiSide: (aiSide) => set({ aiSide, isAiPaused: false }),
+  setIsAiPaused: (isAiPaused) => set({ isAiPaused }),
   resetBoard: () => set({ fen: STARTING_FEN, moves: [], undoneMoves: [] }),
 }));

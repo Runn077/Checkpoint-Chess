@@ -18,8 +18,7 @@ export function SidePicker() {
   return (
     <div className="flex items-center gap-2">
       <span id={labelId} className="font-medium text-muted-foreground text-sm">
-        {/* A phone has room for one word beside the picker. */}
-        AI<span className="sr-only sm:not-sr-only"> plays</span>
+        AI plays
       </span>
       <SegmentedControl
         aria-labelledby={labelId}

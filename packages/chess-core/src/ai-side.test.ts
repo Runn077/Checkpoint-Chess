@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAiTurn } from "./ai-side";
+import { isAiTurn, isGameOver } from "./ai-side";
 import { STARTING_FEN } from "./starting-fen";
 
 const BLACK_TO_MOVE_FEN =
@@ -24,5 +24,6 @@ describe("isAiTurn", () => {
     ["a draw", BARE_KINGS_FEN],
   ])("is false after %s", (_name, fen) => {
     expect(isAiTurn(fen, "both")).toBe(false);
+    expect(isGameOver(fen)).toBe(true);
   });
 });

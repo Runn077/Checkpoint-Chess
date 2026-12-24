@@ -13,13 +13,13 @@ const AI_SIDE_WORDS: Record<AiSide, string> = {
 
 /** Describes the current game to the AI. */
 export function boardContext(
-  { fen, moves, aiSide }: BoardState,
+  { fen, moves, aiSide, isAiPaused }: BoardState,
   { turn, status, legalMoves }: PositionDescription,
 ): string {
   return `Current board
 FEN: ${fen}
 Side to move: ${turn}
-You play: ${AI_SIDE_WORDS[aiSide]}
+You play: ${AI_SIDE_WORDS[aiSide]}${isAiPaused ? " (paused by the user)" : ""}
 Status: ${status}
 Moves so far: ${describeMoves(moves) || NONE}
 Legal moves: ${legalMoves.join(", ") || NONE}`;

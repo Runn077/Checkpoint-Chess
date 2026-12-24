@@ -2,7 +2,12 @@ import { STARTING_FEN } from "@chess-chat/chess-core";
 import { describe, expect, it } from "vitest";
 import { parseChatRequest } from "./parse-chat-request";
 
-const BOARD = { fen: STARTING_FEN, moves: [], aiSide: "none" };
+const BOARD = {
+  fen: STARTING_FEN,
+  moves: [],
+  aiSide: "none",
+  isAiPaused: false,
+};
 const QUESTION = {
   id: "1",
   role: "user",

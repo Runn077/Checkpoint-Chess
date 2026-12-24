@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "./store";
 import { boardToolHandlers } from "./tool-handlers";
 
-const { playMove, undoMove, redoMove, setAiSide, resetBoard } =
+const { playMove, undoMove, redoMove, setAiSide, setIsAiPaused, resetBoard } =
   useGameStore.getState();
 const AI_MOVE = { isAiMove: true };
 
@@ -43,15 +43,38 @@ describe("undoMove", () => {
     ["both sides", "both", ["e4", "e5"], ["e4"]],
     ["the only move", "white", ["e4"], []],
   ] as const)(
-    "stops the AI when it played %s",
+    "pauses the AI when it played %s",
     (_name, side, played, remaining) => {
       setAiSide(side);
       for (const move of played) playMove(move, AI_MOVE);
       undoMove();
       expect(movesPlayed()).toEqual(remaining);
-      expect(useGameStore.getState().aiSide).toBe("none");
+      expect(useGameStore.getState()).toMatchObject({
+        aiSide: side,
+        isAiPaused: true,
+      });
     },
   );
+
+  it("goes one move at a time while the AI is paused", () => {
+    setAiSide("black");
+    playMove("e4");
+    playMove("e5", AI_MOVE);
+    setIsAiPaused(true);
+    undoMove();
+    expect(movesPlayed()).toEqual(["e4"]);
+    redoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5"]);
+  });
+});
+
+describe("setAiSide", () => {
+  it("resumes a paused AI", () => {
+    setAiSide("both");
+    setIsAiPaused(true);
+    setAiSide("black");
+    expect(useGameStore.getState().isAiPaused).toBe(false);
+  });
 });
 
 describe("redoMove", () => {

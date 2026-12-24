@@ -4,7 +4,7 @@ import { describeChatData } from "./chat-data";
 import type { ChatMessage } from "./tools";
 
 describe("describeChatData", () => {
-  it("tells the AI what changed and which moves were its own", async () => {
+  it("tells the AI what changed and which moves Stockfish chose", async () => {
     const message: ChatMessage = {
       id: "1",
       role: "user",
@@ -34,7 +34,7 @@ describe("describeChatData", () => {
     expect(modelMessage?.content).toEqual([
       {
         type: "text",
-        text: "Since your last reply, the board changed.\nMoves the user took back: Nf3\nMoves played: Nc3 e5 (yours)",
+        text: "Since your last reply, the board changed.\nMoves the user took back: Nf3\nMoves played: Nc3 e5 (Stockfish)",
       },
       { type: "text", text: "Make a move" },
     ]);

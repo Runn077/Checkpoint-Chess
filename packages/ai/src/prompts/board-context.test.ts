@@ -16,13 +16,18 @@ describe("boardContext", () => {
       { san: "g4", isAiMove: false },
       { san: "Qh4#", isAiMove: true },
     ];
-    const board = { fen: CHECKMATE_FEN, moves, aiSide: "black" } as const;
+    const board = {
+      fen: CHECKMATE_FEN,
+      moves,
+      aiSide: "black",
+      isAiPaused: true,
+    } as const;
     expect(boardContext(board, position.value)).toBe(`Current board
 FEN: ${CHECKMATE_FEN}
 Side to move: White
-You play: Black
+You play: Black (paused by the user)
 Status: checkmate
-Moves so far: f3 e5 (yours) g4 Qh4# (yours)
+Moves so far: f3 e5 (Stockfish) g4 Qh4# (Stockfish)
 Legal moves: none`);
   });
 });

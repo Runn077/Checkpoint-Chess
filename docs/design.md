@@ -106,7 +106,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 - The board is centered in the space left of the chat and grows as large as the height and width allow. It always stays square.
 - The chat panel is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
-- Board controls sit directly below the board: side picker, undo, redo, reset, flip.
+- Board controls sit directly below the board: side picker, undo, redo, play next move, pause, reset, flip.
 
 **Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the chat fills the rest.
 
@@ -118,8 +118,9 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
-- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Phones show only "AI" beside it, so the controls stay on one line.
-- **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo sets "AI plays" to None.
+- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue.
+- **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI.
+- **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the picker has its own line above the buttons.
 
 ### Chat
 

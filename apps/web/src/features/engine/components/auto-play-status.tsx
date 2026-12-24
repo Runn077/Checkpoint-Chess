@@ -2,12 +2,12 @@
 "use client";
 
 import { Button } from "@chess-chat/ui/components/button";
-import { useAiTurnFen } from "../auto-play";
+import { useFenToPlay } from "../auto-play";
 import { useAutoPlayStore } from "../store";
 
-/** Shows when the AI's own move is slow or failed. Otherwise it shows nothing. */
+/** Shows when Stockfish's move is slow or failed. Otherwise it shows nothing. */
 export function AutoPlayStatus() {
-  const fen = useAiTurnFen();
+  const fen = useFenToPlay();
   const { isSlow, failedFen } = useAutoPlayStore();
 
   if (fen !== null && fen === failedFen) {
