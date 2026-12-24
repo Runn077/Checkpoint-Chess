@@ -28,7 +28,10 @@ export function hasSucceeded(part: MessagePart): boolean {
 /** What the AI wanted to say after an action, if the action worked. */
 export function finalMessage(part: MessagePart): string | null {
   if (!isStaticToolUIPart(part) || !hasSucceeded(part)) return null;
-  return part.input?.finalMessage?.trim() || null;
+  const { input } = part;
+  // Not every tool takes last words.
+  if (!input || !("finalMessage" in input)) return null;
+  return input.finalMessage?.trim() || null;
 }
 
 function visiblePart(part: MessagePart): VisiblePart | null {

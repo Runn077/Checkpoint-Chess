@@ -190,8 +190,11 @@ Rules:
 
 - **Never trust the AI about chess.** Every move goes through `chess-core`, and every evaluation comes from Stockfish.
 - Handlers return a `Result<string>`. The chat shows the value, such as "Played 3. Bc4". The error text goes back to the AI, so write it to help the AI correct itself.
+- When the AI can't correct a problem, such as Stockfish not starting, return `{ ok: false, failure }` instead. The chat shows that text to the person with a "Try again" button.
+- Handlers may be async. The chat runs them one at a time, in order. Pass `abortSignal` to slow work so that Stop ends it.
+- The AI never chooses its own moves. `playEngineMove` lets Stockfish do that.
 - When the user does something outside the chat that the AI should know about, such as moving a piece, add it to their next message as data in `packages/ai/src/chat-data.ts`.
-- `toolInput` adds the AI's closing words to every tool, so a finished action doesn't need a second request.
+- `toolInput` adds the AI's closing words to a tool, so a finished action doesn't need a second request. Leave it out when the AI must see the result before it can comment, as in `playEngineMove`.
 - The AI gets the current board with every request, so it doesn't need a tool to look at it.
 - Handlers use the same store actions as the buttons, so undo works the same for both.
 - Prompts live in `packages/ai/src/prompts/`, not inside components or routes.
@@ -224,7 +227,7 @@ We use Vitest, and test files sit beside the code: `apply-move.test.ts`.
 
 ## Dependencies
 
-Before adding a package, check that we don't already have something that does the job, that it's still maintained, and that its license suits us. Stockfish is GPL-3.0, so check what that requires before releasing the app, especially if its code won't be public.
+Before adding a package, check that we don't already have something that does the job, that it's still maintained, and that its license suits us. Stockfish is GPL-3.0 (its files and license are in `apps/web/public/stockfish/`), so check what that requires before releasing the app, especially if its code won't be public.
 
 ## Git
 

@@ -11,12 +11,11 @@ import { MessageList } from "./message-list";
 
 /** The messages, with the message box always visible below them. */
 export function ChatPanel(options: ToolChatOptions) {
-  const { messages, sendText, retry, stop, status, error } =
+  const { messages, sendText, retry, stop, isReplying, errorMessage } =
     useToolChat(options);
   const [draft, setDraft] = useState("");
   const messageBoxRef = useRef<HTMLTextAreaElement>(null);
 
-  const isReplying = status === "submitted" || status === "streaming";
   const lastMessage = messages.at(-1);
   const isWriting =
     lastMessage?.role === "assistant" && endsWithText(lastMessage);
@@ -47,7 +46,7 @@ export function ChatPanel(options: ToolChatOptions) {
           {isReplying && !isWriting && (
             <p className="text-muted-foreground">Thinking</p>
           )}
-          {error && <ChatError error={error} onRetry={retry} />}
+          {errorMessage && <ChatError message={errorMessage} onRetry={retry} />}
         </div>
       </div>
       <MessageForm

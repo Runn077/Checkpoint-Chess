@@ -2,8 +2,10 @@ import type { ChatMessage } from "@chess-chat/ai";
 import { describe, expect, it } from "vitest";
 import {
   hasUsedTool,
+  isToolRunning,
   MAX_STEPS_PER_REPLY,
   shouldContinueReply,
+  toolFailure,
 } from "./reply-steps";
 
 type Part = ChatMessage["parts"][number];
@@ -31,6 +33,13 @@ const UNFINISHED_CALL: Part = {
   state: "input-available",
   input: { move: "e5" },
 };
+const BROKEN_CALL: Part = {
+  type: "tool-playEngineMove",
+  toolCallId: "call-3",
+  state: "output-error",
+  input: { side: "Black" },
+  errorText: "Stockfish couldn't choose a move.",
+};
 
 function reply(...parts: Part[]): ChatMessage[] {
   return [{ id: "1", role: "assistant", parts }];
@@ -43,6 +52,7 @@ describe("shouldContinueReply", () => {
 
   it.each([
     ["a tool is still running", reply(STEP_START, UNFINISHED_CALL)],
+    ["a tool is broken", reply(STEP_START, FINISHED_CALL, BROKEN_CALL)],
     ["the reply ended with words", reply(STEP_START, TEXT)],
     ["there are no messages", []],
   ])("waits when %s", (_name, messages) => {
@@ -65,6 +75,27 @@ describe("shouldContinueReply", () => {
       FINISHED_CALL,
     ]).flat();
     expect(shouldContinueReply(reply(...steps))).toBe(false);
+  });
+});
+
+describe("toolFailure", () => {
+  it("is what the broken tool said", () => {
+    expect(toolFailure(reply(STEP_START, FINISHED_CALL, BROKEN_CALL))).toBe(
+      "Stockfish couldn't choose a move.",
+    );
+  });
+
+  it("is gone once the reply carried on", () => {
+    const messages = reply(STEP_START, BROKEN_CALL, STEP_START, TEXT);
+    expect(toolFailure(messages)).toBeNull();
+  });
+});
+
+describe("isToolRunning", () => {
+  it("is true until every tool has a result", () => {
+    const running = reply(STEP_START, FINISHED_CALL, UNFINISHED_CALL);
+    expect(isToolRunning(running)).toBe(true);
+    expect(isToolRunning(reply(STEP_START, FINISHED_CALL))).toBe(false);
   });
 });
 

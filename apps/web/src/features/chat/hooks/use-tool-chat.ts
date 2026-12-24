@@ -1,9 +1,21 @@
 import { useChat } from "@ai-sdk/react";
-import type { BoardState, ChatMessage, ToolHandlers } from "@chess-chat/ai";
+import type {
+  BoardState,
+  ChatMessage,
+  ChatTools,
+  ToolHandlers,
+} from "@chess-chat/ai";
+import { parseChatErrorCode } from "@chess-chat/ai/chat-error";
 import { DefaultChatTransport } from "ai";
 import { useRef } from "react";
 import { createUserMessage } from "../create-user-message";
-import { hasUsedTool, shouldContinueReply } from "../reply-steps";
+import { ERROR_MESSAGES } from "../error-messages";
+import {
+  hasUsedTool,
+  isToolRunning,
+  shouldContinueReply,
+  toolFailure,
+} from "../reply-steps";
 import { runTool } from "../run-tool";
 
 export type ToolChatOptions = {
@@ -12,49 +24,96 @@ export type ToolChatOptions = {
   getBoardState: () => BoardState;
 };
 
+type ToolCall = {
+  [Name in keyof ChatTools]: {
+    toolName: Name;
+    toolCallId: string;
+    input: ChatTools[Name]["input"];
+  };
+}[keyof ChatTools];
+
 /** A conversation with an AI that can use our tools. */
 export function useToolChat({ toolHandlers, getBoardState }: ToolChatOptions) {
   /** The moves the AI knows about, because it was told or played them. */
   const knownMovesRef = useRef<string[]>([]);
+  /** Ends when the newest tool call is done. */
+  const toolQueueRef = useRef(Promise.resolve());
+  /** Stops the tools of the current reply. */
+  const stopToolsRef = useRef(new AbortController());
 
   // useChat sends messages to /api/chat and adds the reply as it arrives.
-  const { messages, sendMessage, regenerate, addToolOutput, ...chat } =
-    useChat<ChatMessage>({
-      transport: new DefaultChatTransport({
-        body: () => ({ board: getBoardState() }),
-      }),
-      onToolCall: ({ toolCall }) => {
-        // The AI asked for a tool that doesn't exist or gave it invalid input.
-        // The AI SDK has already recorded that error for it.
-        if (toolCall.dynamic) return;
+  const chat = useChat<ChatMessage>({
+    transport: new DefaultChatTransport({
+      body: () => ({ board: getBoardState() }),
+    }),
+    onToolCall: ({ toolCall }) => {
+      // The AI asked for a tool that doesn't exist or gave it invalid input.
+      // The AI SDK has already recorded that error for it.
+      if (toolCall.dynamic) return;
 
-        const output = runTool(toolHandlers, toolCall.toolName, toolCall.input);
-        knownMovesRef.current = getBoardState().moves;
+      // One at a time and in order, because each move depends on the last one.
+      // Not returned: the AI SDK waits for this function before it saves any
+      // output, so waiting here would never end.
+      const { signal } = stopToolsRef.current;
+      toolQueueRef.current = toolQueueRef.current.then(() =>
+        answerToolCall(toolCall, signal),
+      );
+    },
+    sendAutomaticallyWhen: ({ messages }) =>
+      !stopToolsRef.current.signal.aborted && shouldContinueReply(messages),
+  });
+  const { messages, status, error } = chat;
 
-        // Not awaited: the AI SDK waits for this function before it saves the
-        // output, so waiting here would never end.
-        void addToolOutput({
-          tool: toolCall.toolName,
-          toolCallId: toolCall.toolCallId,
-          output,
-        });
-      },
-      sendAutomaticallyWhen: ({ messages }) => shouldContinueReply(messages),
+  async function answerToolCall(
+    { toolName, toolCallId, input }: ToolCall,
+    abortSignal: AbortSignal,
+  ) {
+    const outcome = await runTool(toolHandlers, toolName, input, {
+      abortSignal,
     });
+    if (outcome.ok) knownMovesRef.current = getBoardState().moves;
+
+    const call = { tool: toolName, toolCallId };
+    void chat.addToolOutput(
+      "failure" in outcome
+        ? { ...call, state: "output-error", errorText: outcome.failure }
+        : { ...call, output: outcome },
+    );
+  }
 
   function sendText(text: string) {
     const { moves } = getBoardState();
     const newMoves = moves.slice(knownMovesRef.current.length);
     knownMovesRef.current = moves;
-    return sendMessage(createUserMessage(text, newMoves));
+    stopToolsRef.current = new AbortController();
+    return chat.sendMessage(createUserMessage(text, newMoves));
   }
 
   /** Tries again after an error. */
   function retry() {
+    stopToolsRef.current = new AbortController();
     // Starting the reply over would repeat moves that are already on the
     // board, so carry on from the last one instead.
-    return hasUsedTool(messages) ? sendMessage() : regenerate();
+    return hasUsedTool(messages) ? chat.sendMessage() : chat.regenerate();
   }
 
-  return { ...chat, messages, sendText, retry };
+  function stop() {
+    stopToolsRef.current.abort();
+    return chat.stop();
+  }
+
+  const isReplying =
+    status === "submitted" || status === "streaming" || isToolRunning(messages);
+  const errorMessage = error
+    ? ERROR_MESSAGES[parseChatErrorCode(error.message)]
+    : toolFailure(messages);
+
+  return {
+    messages,
+    sendText,
+    retry,
+    stop,
+    isReplying,
+    errorMessage: isReplying ? null : errorMessage,
+  };
 }
