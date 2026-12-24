@@ -11,7 +11,7 @@ If a request conflicts with a guide, say so and ask. If a decision changes a gui
 
 ## Stack
 
-Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Zustand, react-chessboard, chess.js, Stockfish in a Web Worker. Turborepo and pnpm. Biome for formatting and linting, Vitest for tests.
+Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Zustand, react-chessboard, chess.js, Stockfish in a Web Worker, AI SDK with Google Gemini. Turborepo and pnpm. Biome for formatting and linting, Vitest for tests.
 
 ## Rules that matter most
 

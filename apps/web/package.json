@@ -9,8 +9,11 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/react": "^3.0.355",
+    "@chess-chat/ai": "workspace:*",
     "@chess-chat/chess-core": "workspace:*",
     "@chess-chat/ui": "workspace:*",
+    "ai": "^6.0.352",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-chessboard": "^5.12.4",
