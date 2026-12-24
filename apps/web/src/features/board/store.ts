@@ -25,6 +25,8 @@ type GameStore = {
   aiSide: AiSide;
   /** Whether the AI holds its moves until the person resumes it. */
   isAiPaused: boolean;
+  /** Goes up when the person starts a new game, but not when the AI does. */
+  newGameCount: number;
   /**
    * Plays a move for the side to move, given as squares or in standard
    * notation. An illegal move changes nothing.
@@ -46,6 +48,8 @@ type GameStore = {
   setIsAiPaused: (isAiPaused: boolean) => void;
   /** Clears the game but keeps the side the AI plays, paused or not. */
   resetBoard: () => void;
+  /** Resets the board for the person, which also ends a running chat reply. */
+  startNewGame: () => void;
 };
 
 /** The side the AI moves for right now, which is none while it is paused. */
@@ -62,6 +66,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   undoneMoves: [],
   aiSide: "none",
   isAiPaused: false,
+  newGameCount: 0,
   playMove: (move, { isAiMove } = { isAiMove: false }) => {
     const { fen, moves } = get();
     const result = applyMove(fen, move);
@@ -111,4 +116,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setAiSide: (aiSide) => set({ aiSide, isAiPaused: false }),
   setIsAiPaused: (isAiPaused) => set({ isAiPaused }),
   resetBoard: () => set({ fen: STARTING_FEN, moves: [], undoneMoves: [] }),
+  startNewGame: () => {
+    get().resetBoard();
+    set(({ newGameCount }) => ({ newGameCount: newGameCount + 1 }));
+  },
 }));

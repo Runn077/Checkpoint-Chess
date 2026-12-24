@@ -1,5 +1,11 @@
-import { BoardPanel } from "@/features/board";
+import {
+  BoardPanel,
+  FlipBoardButton,
+  NewGameButton,
+  SidePicker,
+} from "@/features/board";
 import { AutoPlayStatus, EngineControls } from "@/features/engine";
+import { OptionsMenu } from "@/features/options";
 import { BoardChat } from "@/lib/board-chat";
 
 // Next.js: app/page.tsx is the "/" route. It renders on the server by default.
@@ -9,7 +15,16 @@ export default function HomePage() {
       <h1 className="sr-only">Chess Chat</h1>
       <div className="max-h-3/5 w-full p-4 lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">
         <BoardPanel
-          extraControls={<EngineControls />}
+          extraControls={
+            <>
+              <EngineControls />
+              <OptionsMenu>
+                <SidePicker />
+                <FlipBoardButton />
+                <NewGameButton />
+              </OptionsMenu>
+            </>
+          }
           status={<AutoPlayStatus />}
         />
       </div>

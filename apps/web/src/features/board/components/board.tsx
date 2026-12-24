@@ -8,6 +8,7 @@ import { usePieceSelection } from "../hooks/use-piece-selection";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
 import { squareHighlights } from "../square-highlights";
 import { useGameStore } from "../store";
+import { useBoardViewStore } from "../view-store";
 import { boardPieces } from "./board-pieces";
 
 const PIECE_MOVE_MS = 200;
@@ -19,6 +20,7 @@ export function Board() {
   const fen = useGameStore((state) => state.fen);
   const playMove = useGameStore((state) => state.playMove);
   const lastMove = useGameStore((state) => state.moves.at(-1));
+  const isFlipped = useBoardViewStore((state) => state.isFlipped);
   const { selectedSquare, targets, selectSquare, clickSquare } =
     usePieceSelection();
   const isReducedMotion = useReducedMotion();
@@ -45,6 +47,7 @@ export function Board() {
             ...boardTheme,
             pieces: boardPieces,
             position: fen,
+            boardOrientation: isFlipped ? "black" : "white",
             squareStyles: squareHighlights({
               lastMove,
               selectedSquare,

@@ -1,3 +1,6 @@
+// Next.js: this file runs in the browser because the picker changes the game.
+"use client";
+
 import { AI_SIDES } from "@chess-chat/chess-core";
 import { SegmentedControl } from "@chess-chat/ui/components/segmented-control";
 import { useId } from "react";
@@ -16,8 +19,8 @@ export function SidePicker() {
   const setAiSide = useGameStore((state) => state.setAiSide);
 
   return (
-    <div className="flex items-center gap-2">
-      <span id={labelId} className="font-medium text-muted-foreground text-sm">
+    <div className="flex flex-col gap-2">
+      <span id={labelId} className="font-medium text-sm">
         AI plays
       </span>
       <SegmentedControl

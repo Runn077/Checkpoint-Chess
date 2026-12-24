@@ -25,6 +25,7 @@
   --primary-foreground: oklch(0.17 0.02 255);
   --ring: var(--primary);
   --destructive: oklch(0.7 0.17 22);
+  --destructive-foreground: var(--primary-foreground);
   --success: oklch(0.76 0.14 155);
   --warning: oklch(0.82 0.13 85);
 
@@ -64,6 +65,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
 

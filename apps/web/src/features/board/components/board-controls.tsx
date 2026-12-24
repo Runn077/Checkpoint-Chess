@@ -2,7 +2,7 @@ import { IconButton } from "@chess-chat/ui/components/icon-button";
 import { Redo2, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useGameStore } from "../store";
-import { SidePicker } from "./side-picker";
+import { AiSideLabel } from "./ai-side-label";
 
 type BoardControlsProps = { children?: ReactNode };
 
@@ -14,8 +14,11 @@ export function BoardControls({ children }: BoardControlsProps) {
   const redoMove = useGameStore((state) => state.redoMove);
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-      <SidePicker />
+    // Equal outer columns keep the buttons in place when the label changes.
+    <div className="grid items-center justify-items-center gap-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
+      <div className="sm:justify-self-end">
+        <AiSideLabel />
+      </div>
       <div className="flex sm:gap-2">
         <IconButton
           label="Undo move"

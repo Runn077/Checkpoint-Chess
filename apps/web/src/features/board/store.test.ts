@@ -3,8 +3,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "./store";
 import { boardToolHandlers } from "./tool-handlers";
 
-const { playMove, undoMove, redoMove, setAiSide, setIsAiPaused, resetBoard } =
-  useGameStore.getState();
+const {
+  playMove,
+  undoMove,
+  redoMove,
+  setAiSide,
+  setIsAiPaused,
+  resetBoard,
+  startNewGame,
+} = useGameStore.getState();
 const AI_MOVE = { isAiMove: true };
 
 function movesPlayed() {
@@ -74,6 +81,29 @@ describe("setAiSide", () => {
     setIsAiPaused(true);
     setAiSide("black");
     expect(useGameStore.getState().isAiPaused).toBe(false);
+  });
+});
+
+describe("startNewGame", () => {
+  it("clears the game but keeps the side the AI plays and its pause", () => {
+    setAiSide("both");
+    playMove("e4", AI_MOVE);
+    setIsAiPaused(true);
+    startNewGame();
+    expect(useGameStore.getState()).toMatchObject({
+      fen: STARTING_FEN,
+      moves: [],
+      aiSide: "both",
+      isAiPaused: true,
+    });
+  });
+
+  it("can be told apart from a reset by the AI", () => {
+    const { newGameCount } = useGameStore.getState();
+    boardToolHandlers.resetBoard();
+    expect(useGameStore.getState().newGameCount).toBe(newGameCount);
+    startNewGame();
+    expect(useGameStore.getState().newGameCount).toBe(newGameCount + 1);
   });
 });
 
