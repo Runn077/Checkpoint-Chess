@@ -10,12 +10,19 @@ describe("boardContext", () => {
     const position = describePosition(CHECKMATE_FEN);
     if (!position.ok) throw new Error(position.error);
 
-    const board = { fen: CHECKMATE_FEN, moves: ["f3", "e5", "g4", "Qh4#"] };
+    const moves = [
+      { san: "f3", isAiMove: false },
+      { san: "e5", isAiMove: true },
+      { san: "g4", isAiMove: false },
+      { san: "Qh4#", isAiMove: true },
+    ];
+    const board = { fen: CHECKMATE_FEN, moves, aiSide: "black" } as const;
     expect(boardContext(board, position.value)).toBe(`Current board
 FEN: ${CHECKMATE_FEN}
 Side to move: White
+You play: Black
 Status: checkmate
-Moves so far: f3 e5 g4 Qh4#
+Moves so far: f3 e5 (yours) g4 Qh4# (yours)
 Legal moves: none`);
   });
 });

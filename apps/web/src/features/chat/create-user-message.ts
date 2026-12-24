@@ -1,7 +1,7 @@
 import type { ChatData, ChatMessage } from "@chess-chat/ai";
 
 /**
- * The person's words, plus what they changed on the board since the AI's last
+ * The person's words, plus what changed on the board since the AI's last
  * reply. Without that, the AI can take a change for a mistake and reverse it.
  */
 export function createUserMessage(

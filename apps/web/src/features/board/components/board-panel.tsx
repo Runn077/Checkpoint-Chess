@@ -2,11 +2,17 @@
 // share the game store.
 "use client";
 
+import type { ReactNode } from "react";
 import { Board } from "./board";
 import { BoardControls } from "./board-controls";
 
+type BoardPanelProps = {
+  /** Shown under the controls, such as a problem with the AI's move. */
+  status?: ReactNode;
+};
+
 /** The board with its controls directly below, centered in its parent. */
-export function BoardPanel() {
+export function BoardPanel({ status }: BoardPanelProps) {
   return (
     <div className="flex size-full flex-col justify-center gap-4">
       {/* Starts as a full-width square and shrinks if the height is short. */}
@@ -14,6 +20,7 @@ export function BoardPanel() {
         <Board />
       </div>
       <BoardControls />
+      {status}
     </div>
   );
 }

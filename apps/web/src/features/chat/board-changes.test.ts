@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { boardChanges } from "./board-changes";
 
+function records(moves: string[]) {
+  return moves.map((san) => ({ san, isAiMove: false }));
+}
+
 describe("boardChanges", () => {
   it.each([
     ["nothing changed", ["e4"], ["e4"], [], []],
@@ -15,6 +19,9 @@ describe("boardChanges", () => {
       ["d4", "e5"],
     ],
   ])("reports when %s", (_name, before, after, takenBack, played) => {
-    expect(boardChanges(before, after)).toEqual({ takenBack, played });
+    expect(boardChanges(records(before), records(after))).toEqual({
+      takenBack: records(takenBack),
+      played: records(played),
+    });
   });
 });

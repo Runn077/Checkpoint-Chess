@@ -1,6 +1,7 @@
 import { IconButton } from "@chess-chat/ui/components/icon-button";
 import { Redo2, Undo2 } from "lucide-react";
 import { useGameStore } from "../store";
+import { SidePicker } from "./side-picker";
 
 /** The buttons under the board. */
 export function BoardControls() {
@@ -10,19 +11,22 @@ export function BoardControls() {
   const redoMove = useGameStore((state) => state.redoMove);
 
   return (
-    <div className="flex justify-center gap-2">
-      <IconButton
-        label="Undo move"
-        icon={<Undo2 className="size-4" />}
-        disabled={!canUndo}
-        onClick={undoMove}
-      />
-      <IconButton
-        label="Redo move"
-        icon={<Redo2 className="size-4" />}
-        disabled={!canRedo}
-        onClick={redoMove}
-      />
+    <div className="flex items-center justify-center gap-2 sm:gap-4">
+      <SidePicker />
+      <div className="flex sm:gap-2">
+        <IconButton
+          label="Undo move"
+          icon={<Undo2 className="size-4" />}
+          disabled={!canUndo}
+          onClick={undoMove}
+        />
+        <IconButton
+          label="Redo move"
+          icon={<Redo2 className="size-4" />}
+          disabled={!canRedo}
+          onClick={redoMove}
+        />
+      </div>
     </div>
   );
 }

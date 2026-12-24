@@ -3,6 +3,7 @@ import type {
   BoardState,
   ChatMessage,
   ChatTools,
+  MoveRecord,
   ToolHandlers,
 } from "@chess-chat/ai";
 import { parseChatErrorCode } from "@chess-chat/ai/chat-error";
@@ -19,7 +20,7 @@ import {
 } from "../reply-steps";
 import { runTool } from "../run-tool";
 
-export type ToolChatOptions = {
+type ToolChatOptions = {
   toolHandlers: ToolHandlers;
   /** Read again for every request, so the AI always sees the latest board. */
   getBoardState: () => BoardState;
@@ -33,10 +34,12 @@ type ToolCall = {
   };
 }[keyof ChatTools];
 
+export type ToolChat = ReturnType<typeof useToolChat>;
+
 /** A conversation with an AI that can use our tools. */
 export function useToolChat({ toolHandlers, getBoardState }: ToolChatOptions) {
   /** The moves the AI knows about, because it was told or played them. */
-  const knownMovesRef = useRef<string[]>([]);
+  const knownMovesRef = useRef<MoveRecord[]>([]);
   /** Ends when the newest tool call is done. */
   const toolQueueRef = useRef(Promise.resolve());
   /** Stops the tools of the current reply. */

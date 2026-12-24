@@ -192,7 +192,7 @@ Rules:
 - Handlers return a `Result<string>`. The chat shows the value, such as "Played 3. Bc4". The error text goes back to the AI, so write it to help the AI correct itself.
 - When the AI can't correct a problem, such as Stockfish not starting, return `{ ok: false, failure }` instead. The chat shows that text to the person with a "Try again" button.
 - Handlers may be async. The chat runs them one at a time, in order. Pass `abortSignal` to slow work so that Stop ends it.
-- The AI never chooses its own moves. `playEngineMove` lets Stockfish do that.
+- The AI never chooses its own moves. Stockfish does, either through `playEngineMove` or by itself for the side set in "AI plays" (`features/engine/hooks/use-auto-play.ts`). Automatic moves cost no AI request and wait while a chat reply is running.
 - When the user does something outside the chat that the AI should know about, such as moving a piece, add it to their next message as data in `packages/ai/src/chat-data.ts`.
 - `toolInput` adds the AI's closing words to a tool, so a finished action doesn't need a second request. Leave it out when the AI must see the result before it can comment, as in `playEngineMove`.
 - The AI gets the current board with every request, so it doesn't need a tool to look at it.

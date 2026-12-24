@@ -4,14 +4,20 @@ import { describeChatData } from "./chat-data";
 import type { ChatMessage } from "./tools";
 
 describe("describeChatData", () => {
-  it("tells the AI what the user changed, next to their words", async () => {
+  it("tells the AI what changed and which moves were its own", async () => {
     const message: ChatMessage = {
       id: "1",
       role: "user",
       parts: [
         {
           type: "data-boardChanges",
-          data: { takenBack: ["Nf3"], played: ["Nc3"] },
+          data: {
+            takenBack: [{ san: "Nf3", isAiMove: false }],
+            played: [
+              { san: "Nc3", isAiMove: false },
+              { san: "e5", isAiMove: true },
+            ],
+          },
         },
         { type: "text", text: "Make a move" },
       ],
@@ -28,7 +34,7 @@ describe("describeChatData", () => {
     expect(modelMessage?.content).toEqual([
       {
         type: "text",
-        text: "Since your last reply, the user changed the board.\nMoves taken back: Nf3\nMoves played: Nc3",
+        text: "Since your last reply, the board changed.\nMoves the user took back: Nf3\nMoves played: Nc3 e5 (yours)",
       },
       { type: "text", text: "Make a move" },
     ]);

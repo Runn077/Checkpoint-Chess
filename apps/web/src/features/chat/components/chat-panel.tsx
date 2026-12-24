@@ -1,18 +1,19 @@
-// Next.js: this file runs in the browser because it keeps the conversation.
+// Next.js: this file runs in the browser because it keeps the unsent message.
 "use client";
 
 import { useRef, useState } from "react";
-import { type ToolChatOptions, useToolChat } from "../hooks/use-tool-chat";
+import type { ToolChat } from "../hooks/use-tool-chat";
 import { endsWithText } from "../message-parts";
 import { ChatError } from "./chat-error";
 import { EmptyChat } from "./empty-chat";
 import { MessageForm } from "./message-form";
 import { MessageList } from "./message-list";
 
+type ChatPanelProps = { chat: ToolChat };
+
 /** The messages, with the message box always visible below them. */
-export function ChatPanel(options: ToolChatOptions) {
-  const { messages, sendText, retry, stop, isReplying, errorMessage } =
-    useToolChat(options);
+export function ChatPanel({ chat }: ChatPanelProps) {
+  const { messages, sendText, retry, stop, isReplying, errorMessage } = chat;
   const [draft, setDraft] = useState("");
   const messageBoxRef = useRef<HTMLTextAreaElement>(null);
 

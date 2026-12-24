@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createUserMessage } from "./create-user-message";
 
+const KNIGHT_MOVE = { san: "Nf3", isAiMove: false };
+
 describe("createUserMessage", () => {
   it.each([
-    ["played", { takenBack: [], played: ["Nf3"] }],
-    ["taken back", { takenBack: ["Nf3"], played: [] }],
+    ["played", { takenBack: [], played: [KNIGHT_MOVE] }],
+    ["taken back", { takenBack: [KNIGHT_MOVE], played: [] }],
   ])("includes moves %s on the board", (_name, changes) => {
     expect(createUserMessage("Make a move", changes).parts).toEqual([
       { type: "data-boardChanges", data: changes },

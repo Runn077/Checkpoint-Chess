@@ -2,7 +2,7 @@ import { STARTING_FEN } from "@chess-chat/chess-core";
 import { describe, expect, it } from "vitest";
 import { parseChatRequest } from "./parse-chat-request";
 
-const BOARD = { fen: STARTING_FEN, moves: [] };
+const BOARD = { fen: STARTING_FEN, moves: [], aiSide: "none" };
 const QUESTION = {
   id: "1",
   role: "user",
@@ -45,7 +45,11 @@ describe("parseChatRequest", () => {
     ],
     [
       "an invalid position",
-      { messages: [QUESTION], board: { fen: "nonsense", moves: [] } },
+      { messages: [QUESTION], board: { ...BOARD, fen: "nonsense" } },
+    ],
+    [
+      "an unknown side for the AI",
+      { messages: [QUESTION], board: { ...BOARD, aiSide: "red" } },
     ],
     [
       "board moves in the wrong form",

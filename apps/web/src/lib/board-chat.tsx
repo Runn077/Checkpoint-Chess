@@ -3,12 +3,15 @@
 "use client";
 
 import { getBoardState } from "@/features/board";
-import { ChatPanel } from "@/features/chat";
+import { ChatPanel, useToolChat } from "@/features/chat";
+import { useAutoPlay } from "@/features/engine";
 import { toolHandlers } from "./tool-handlers";
 
 /** The chat, with an AI that can see and change the board. */
 export function BoardChat() {
-  return (
-    <ChatPanel toolHandlers={toolHandlers} getBoardState={getBoardState} />
-  );
+  const chat = useToolChat({ toolHandlers, getBoardState });
+  // One at a time: a reply is about the board it was sent, and it may move too.
+  useAutoPlay({ isPaused: chat.isReplying });
+
+  return <ChatPanel chat={chat} />;
 }

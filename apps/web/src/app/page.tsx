@@ -1,4 +1,5 @@
 import { BoardPanel } from "@/features/board";
+import { AutoPlayStatus } from "@/features/engine";
 import { BoardChat } from "@/lib/board-chat";
 
 // Next.js: app/page.tsx is the "/" route. It renders on the server by default.
@@ -7,7 +8,7 @@ export default function HomePage() {
     <main className="flex h-dvh flex-col lg:flex-row">
       <h1 className="sr-only">Chess Chat</h1>
       <div className="max-h-3/5 w-full p-4 lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">
-        <BoardPanel />
+        <BoardPanel status={<AutoPlayStatus />} />
       </div>
       <div className="min-h-0 flex-1 border-border border-t lg:w-100 lg:flex-none lg:border-t-0 lg:border-l 2xl:w-120">
         <BoardChat />

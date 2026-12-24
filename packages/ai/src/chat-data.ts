@@ -1,14 +1,15 @@
 import type { DataUIPart } from "ai";
 import { z } from "zod";
+import { describeMoves, moveRecordSchema } from "./move-record";
 
 /** Facts the app adds to a message for the AI. The chat doesn't show them. */
 export const chatDataSchemas = {
-  /** What the user changed on the board since the AI's last reply. */
+  /** What changed on the board since the AI's last reply. */
   boardChanges: z.object({
     /** Moves the user undid, oldest first. */
-    takenBack: z.array(z.string()),
-    /** Moves the user then played, oldest first. */
-    played: z.array(z.string()),
+    takenBack: z.array(moveRecordSchema),
+    /** Moves played after that by either side, oldest first. */
+    played: z.array(moveRecordSchema),
   }),
 };
 
@@ -20,12 +21,12 @@ export type ChatData = {
 
 /** Puts one of those facts into words for the AI. */
 export function describeChatData({ data }: DataUIPart<ChatData>): string {
-  const lines = ["Since your last reply, the user changed the board."];
+  const lines = ["Since your last reply, the board changed."];
   if (data.takenBack.length > 0) {
-    lines.push(`Moves taken back: ${data.takenBack.join(" ")}`);
+    lines.push(`Moves the user took back: ${describeMoves(data.takenBack)}`);
   }
   if (data.played.length > 0) {
-    lines.push(`Moves played: ${data.played.join(" ")}`);
+    lines.push(`Moves played: ${describeMoves(data.played)}`);
   }
   return lines.join("\n");
 }

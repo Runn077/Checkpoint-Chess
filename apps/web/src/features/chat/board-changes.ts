@@ -1,15 +1,15 @@
-import type { ChatData } from "@chess-chat/ai";
+import type { ChatData, MoveRecord } from "@chess-chat/ai";
 
 /**
  * What happened on the board between two lists of moves. Undoing a move and
  * then redoing it counts as no change.
  */
 export function boardChanges(
-  before: string[],
-  after: string[],
+  before: MoveRecord[],
+  after: MoveRecord[],
 ): ChatData["boardChanges"] {
   const firstDifference = before.findIndex(
-    (move, index) => move !== after[index],
+    ({ san }, index) => san !== after[index]?.san,
   );
   const sharedCount = firstDifference === -1 ? before.length : firstDifference;
   return {

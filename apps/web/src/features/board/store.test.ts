@@ -3,13 +3,56 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "./store";
 import { boardToolHandlers } from "./tool-handlers";
 
-const { playMove, undoMove, redoMove, resetBoard } = useGameStore.getState();
+const { playMove, undoMove, redoMove, setAiSide, resetBoard } =
+  useGameStore.getState();
+const AI_MOVE = { isAiMove: true };
 
 function movesPlayed() {
   return useGameStore.getState().moves.map(({ san }) => san);
 }
 
-beforeEach(() => resetBoard());
+beforeEach(() => {
+  resetBoard();
+  setAiSide("none");
+});
+
+describe("undoMove", () => {
+  it("goes back to the person's turn, and redo returns to the same place", () => {
+    setAiSide("black");
+    for (const move of ["e4", "d4"]) {
+      playMove(move);
+      playMove(move === "e4" ? "e5" : "exd4", AI_MOVE);
+    }
+    undoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5"]);
+    redoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5", "d4", "exd4"]);
+    expect(useGameStore.getState().aiSide).toBe("black");
+  });
+
+  it("takes back only the person's move while the AI is thinking", () => {
+    setAiSide("black");
+    playMove("e4");
+    playMove("e5", AI_MOVE);
+    playMove("d4");
+    undoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5"]);
+  });
+
+  it.each([
+    ["both sides", "both", ["e4", "e5"], ["e4"]],
+    ["the only move", "white", ["e4"], []],
+  ] as const)(
+    "stops the AI when it played %s",
+    (_name, side, played, remaining) => {
+      setAiSide(side);
+      for (const move of played) playMove(move, AI_MOVE);
+      undoMove();
+      expect(movesPlayed()).toEqual(remaining);
+      expect(useGameStore.getState().aiSide).toBe("none");
+    },
+  );
+});
 
 describe("redoMove", () => {
   it("replays undone moves in their original order", () => {

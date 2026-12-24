@@ -1,3 +1,4 @@
+export { AI_SIDES, type AiSide, isAiTurn } from "./ai-side";
 export { applyMove, type Move, type PlayedMove } from "./apply-move";
 export {
   describePosition,

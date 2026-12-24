@@ -1,10 +1,14 @@
+import { AI_SIDES } from "@chess-chat/chess-core";
 import { z } from "zod";
+import { moveRecordSchema } from "./move-record";
 
 /** The game as the browser sends it with every chat request. */
 export const boardStateSchema = z.object({
   fen: z.string(),
-  /** The moves so far in standard notation, oldest first. */
-  moves: z.array(z.string()),
+  /** The moves so far, oldest first. */
+  moves: z.array(moveRecordSchema),
+  /** The side the AI plays by itself. */
+  aiSide: z.enum(AI_SIDES),
 });
 
 export type BoardState = z.infer<typeof boardStateSchema>;

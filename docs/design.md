@@ -118,7 +118,8 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
-- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue.
+- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Phones show only "AI" beside it, so the controls stay on one line.
+- **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo sets "AI plays" to None.
 
 ### Chat
 

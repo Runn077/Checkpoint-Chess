@@ -9,6 +9,7 @@ function handlersWith(undoMove: ToolHandlers["undoMove"]): ToolHandlers {
   return {
     playMove: unused,
     playEngineMove: unused,
+    setAiSide: unused,
     resetBoard: unused,
     undoMove,
   };
