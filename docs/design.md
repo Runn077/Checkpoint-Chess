@@ -124,7 +124,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **Stockfish rating.** Shown when Rating is selected. A slider over the ratings Stockfish supports, with full strength, the default, at the right end. A box beside it takes an exact rating. Empty means full strength, and a number outside the range becomes the nearest supported rating. A line below says that ratings are approximate.
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI.
-- **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label has its own line above the buttons.
+- **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label has its own line above the buttons.
+
+### Opening practice
+
+- It starts from the chat. A panel above the messages names the opening and has a button to stop practicing.
+- The other side answers with the known move that has the most named lines after it.
+- After a move that isn't known, the AI waits. The panel names up to three known moves, with "Try again" and "Explain why". Only the explanation uses the AI.
+- When the known moves run out, the AI waits too. The panel offers to play on against Stockfish or start over.
+- It lasts through undo, pause and new games. Stopping it keeps the game and the side the AI plays.
 
 ### Chat
 

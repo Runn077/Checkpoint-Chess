@@ -4,6 +4,8 @@ import { playEngineMove } from "./play-engine-move";
 import { playMove } from "./play-move";
 import { resetBoard } from "./reset-board";
 import { setAiSide } from "./set-ai-side";
+import { startOpeningPractice } from "./start-opening-practice";
+import { stopOpeningPractice } from "./stop-opening-practice";
 import type { ToolOutcome } from "./tool-result";
 import { undoMove } from "./undo-move";
 
@@ -17,6 +19,8 @@ export const tools = {
   setAiSide,
   undoMove,
   resetBoard,
+  startOpeningPractice,
+  stopOpeningPractice,
 };
 
 export type ChatTools = InferUITools<typeof tools>;

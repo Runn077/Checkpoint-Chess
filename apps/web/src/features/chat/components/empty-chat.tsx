@@ -3,7 +3,7 @@ import { Button } from "@chess-chat/ui/components/button";
 const EXAMPLE_PROMPTS = [
   "Play Black against me",
   "What is a good plan here?",
-  "Show me the Italian Game",
+  "Practice the Italian Game as White",
 ];
 
 type EmptyChatProps = {

@@ -1,6 +1,7 @@
 import type { AiSide, PositionDescription } from "@chess-chat/chess-core";
 import type { BoardState } from "../board-state";
 import { describeMoves } from "../move-record";
+import { practiceContext } from "./practice-context";
 
 const NONE = "none";
 
@@ -13,14 +14,15 @@ const AI_SIDE_WORDS: Record<AiSide, string> = {
 
 /** Describes the current game to the AI. */
 export function boardContext(
-  { fen, moves, aiSide, isAiPaused }: BoardState,
+  { fen, moves, aiSide, isAiPaused, practice }: BoardState,
   { turn, status, legalMoves }: PositionDescription,
 ): string {
-  return `Current board
+  const board = `Current board
 FEN: ${fen}
 Side to move: ${turn}
 You play: ${AI_SIDE_WORDS[aiSide]}${isAiPaused ? " (paused by the user)" : ""}
 Status: ${status}
 Moves so far: ${describeMoves(moves) || NONE}
 Legal moves: ${legalMoves.join(", ") || NONE}`;
+  return practice ? `${board}\n${practiceContext(practice)}` : board;
 }

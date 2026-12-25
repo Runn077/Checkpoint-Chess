@@ -6,5 +6,13 @@ export {
   type PositionDescription,
 } from "./describe-position";
 export { type LegalTarget, legalTargets } from "./legal-targets";
+export { findOpening } from "./openings/find-opening";
+export {
+  type BookProgress,
+  followBook,
+  type KnownMove,
+} from "./openings/follow-book";
+export { createOpeningBook, type OpeningBook } from "./openings/opening-book";
+export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
 export type { Result } from "./result";
 export { STARTING_FEN } from "./starting-fen";

@@ -11,6 +11,8 @@ function handlersWith(undoMove: ToolHandlers["undoMove"]): ToolHandlers {
     playEngineMove: unused,
     setAiSide: unused,
     resetBoard: unused,
+    startOpeningPractice: unused,
+    stopOpeningPractice: unused,
     undoMove,
   };
 }

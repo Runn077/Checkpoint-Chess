@@ -2,6 +2,7 @@ export type { BoardState } from "./board-state";
 export type { ChatData } from "./chat-data";
 export type { MoveRecord } from "./move-record";
 export { parseChatRequest } from "./parse-chat-request";
+export type { PracticeState } from "./practice-state";
 export { replyToChat } from "./reply-to-chat";
 export type {
   ChatMessage,

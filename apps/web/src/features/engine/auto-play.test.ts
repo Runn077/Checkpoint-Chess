@@ -1,7 +1,12 @@
 import { STARTING_FEN } from "@chess-chat/chess-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameStore } from "@/features/board";
-import { SLOW_MOVE_MS, startAutoMove } from "./auto-play";
+import {
+  KNOWN_MOVE_DELAY_MS,
+  SLOW_MOVE_MS,
+  startAutoMove,
+  startKnownMove,
+} from "./auto-play";
 import { findBestMove } from "./find-best-move";
 import { useAutoPlayStore } from "./store";
 
@@ -62,5 +67,24 @@ describe("startAutoMove", () => {
       isSlow: false,
       failedFen: null,
     });
+  });
+});
+
+describe("startKnownMove", () => {
+  it("plays the move after a short delay, without Stockfish", () => {
+    startKnownMove(STARTING_FEN, "e4");
+    expect(useGameStore.getState().moves).toEqual([]);
+    vi.advanceTimersByTime(KNOWN_MOVE_DELAY_MS);
+    expect(useGameStore.getState().moves).toMatchObject([
+      { san: "e4", isAiMove: false },
+    ]);
+    expect(findBestMove).not.toHaveBeenCalled();
+  });
+
+  it("plays nothing after it is canceled", () => {
+    const cancel = startKnownMove(STARTING_FEN, "e4");
+    cancel();
+    vi.advanceTimersByTime(KNOWN_MOVE_DELAY_MS);
+    expect(useGameStore.getState().moves).toEqual([]);
   });
 });
