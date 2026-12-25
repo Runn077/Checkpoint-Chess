@@ -8,8 +8,12 @@ export async function playBestMove(
   fen: string,
   abortSignal: AbortSignal,
 ): Promise<ToolOutcome> {
-  const { rating } = useStrengthStore.getState();
-  const bestMove = await findBestMove(fen, { rating, abortSignal });
+  const { rating, level } = useStrengthStore.getState();
+  const bestMove = await findBestMove(fen, {
+    rating,
+    level,
+    abortSignal,
+  });
   if (!bestMove.ok) {
     // Stopping it is not a problem to look into.
     if (!abortSignal.aborted) console.error(bestMove.error);

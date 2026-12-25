@@ -1,7 +1,17 @@
 // Stockfish talks in lines of text called UCI, the standard for chess engines.
 
 const BEST_MOVE_LINE = /^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/;
+const SCORED_MOVE_LINE =
+  /^info depth (\d+) .*\bscore (cp|mate) (-?\d+) .*\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/;
 const RATING_LIMITS_LINE = /^option name UCI_Elo .*\bmin (\d+) max (\d+)/;
+
+/** No chess position has more legal moves than this. */
+const MOST_LEGAL_MOVES = 218;
+
+/** What a checkmate is worth, in hundredths of a pawn. Above any other score. */
+const MATE_SCORE = 100_000;
+/** Makes a quick checkmate better than a slow one. */
+const MATE_DELAY_COST = 100;
 
 /** The lowest and highest rating that Stockfish can play at. */
 export type RatingLimits = { min: number; max: number };
@@ -12,15 +22,37 @@ export type Rating = number | null;
 /** Asks which options the engine has. One of them is the rating. */
 export const LIST_OPTIONS_COMMAND = "uci";
 
-type Search = { fen: string; rating: Rating; thinkMs: number };
+type Search = { fen: string; thinkMs: number };
 
 /** The commands that ask for the best move in a position. */
-export function searchCommands({ fen, rating, thinkMs }: Search): string[] {
+export function searchCommands({
+  rating,
+  ...search
+}: Search & { rating: Rating }): string[] {
   return [
     ...ratingCommands(rating),
-    `position fen ${fen}`,
-    `go movetime ${thinkMs}`,
+    scoredMovesCommand(1),
+    ...startCommands(search),
   ];
+}
+
+/** The commands that ask for a score for every legal move in a position. */
+export function scoreMovesCommands(search: Search): string[] {
+  return [
+    ...ratingCommands(null),
+    scoredMovesCommand(MOST_LEGAL_MOVES),
+    // Forgets earlier searches, which would tell it more than its depth shows.
+    "setoption name Clear Hash",
+    ...startCommands(search),
+  ];
+}
+
+function startCommands({ fen, thinkMs }: Search): string[] {
+  return [`position fen ${fen}`, `go movetime ${thinkMs}`];
+}
+
+function scoredMovesCommand(count: number): string {
+  return `setoption name MultiPV value ${count}`;
 }
 
 /** The engine remembers its options, so full strength has to be set as well. */
@@ -35,6 +67,32 @@ function ratingCommands(rating: Rating): string[] {
 /** Reads the chosen move, such as "e2e4" or "e7e8q". Null for any other line. */
 export function parseBestMove(line: string): string | null {
   return BEST_MOVE_LINE.exec(line)?.[1] ?? null;
+}
+
+type ScoredMove = {
+  move: string;
+  /** For the side to move, in hundredths of a pawn. */
+  score: number;
+  /** How many moves ahead the engine had looked. */
+  depth: number;
+};
+
+/** Reads a move's score while the engine searches. Null for any other line. */
+export function parseScoredMove(line: string): ScoredMove | null {
+  const [, depth, unit, amount, move] = SCORED_MOVE_LINE.exec(line) ?? [];
+  if (move === undefined) return null;
+  const score = Number(amount);
+  return {
+    move,
+    score: unit === "mate" ? mateScore(score) : score,
+    depth: Number(depth),
+  };
+}
+
+/** Negative moves to mate mean that the side to move gets checkmated. */
+function mateScore(movesToMate: number): number {
+  const delayCost = Math.abs(movesToMate) * MATE_DELAY_COST;
+  return Math.sign(movesToMate) * (MATE_SCORE - delayCost);
 }
 
 /** Reads the ratings the engine supports. Null for any other line. */

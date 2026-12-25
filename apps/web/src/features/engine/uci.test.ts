@@ -1,6 +1,12 @@
 import { applyMove, STARTING_FEN } from "@chess-chat/chess-core";
 import { describe, expect, it } from "vitest";
-import { parseBestMove, parseRatingLimits, searchCommands } from "./uci";
+import {
+  parseBestMove,
+  parseRatingLimits,
+  parseScoredMove,
+  scoreMovesCommands,
+  searchCommands,
+} from "./uci";
 
 const CASTLING_FEN = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
 const PROMOTION_FEN = "7k/P7/8/8/8/8/8/K7 w - - 0 1";
@@ -44,10 +50,54 @@ describe("searchCommands", () => {
   ])("%s before it searches", (_name, rating, ratingCommands) => {
     expect(searchCommands({ fen: STARTING_FEN, rating, thinkMs: 50 })).toEqual([
       ...ratingCommands,
+      "setoption name MultiPV value 1",
       `position fen ${STARTING_FEN}`,
       "go movetime 50",
     ]);
   });
+});
+
+describe("scoreMovesCommands", () => {
+  it("asks for every move at full strength, without earlier searches", () => {
+    const commands = scoreMovesCommands({ fen: STARTING_FEN, thinkMs: 50 });
+    expect(commands).toEqual([
+      "setoption name UCI_LimitStrength value false",
+      "setoption name MultiPV value 218",
+      "setoption name Clear Hash",
+      `position fen ${STARTING_FEN}`,
+      "go movetime 50",
+    ]);
+  });
+});
+
+describe("parseScoredMove", () => {
+  function scoreLine(score: string) {
+    return `info depth 3 seldepth 5 multipv 2 score ${score} nodes 9 time 5 pv a7a8q h7h5`;
+  }
+
+  it("reads the move, its score and the depth", () => {
+    expect(parseScoredMove(scoreLine("cp -35"))).toEqual({
+      move: "a7a8q",
+      score: -35,
+      depth: 3,
+    });
+  });
+
+  it("ranks checkmates around the other scores", () => {
+    const fromBest = ["mate 1", "mate 4", "cp 900", "mate -4", "mate -1"];
+    const scores = fromBest.map(
+      (score) => parseScoredMove(scoreLine(score))?.score ?? Number.NaN,
+    );
+    expect(scores).toEqual(scores.toSorted((a, b) => b - a));
+    expect(new Set(scores).size).toBe(fromBest.length);
+  });
+
+  it.each(["info depth 3 currmove e2e4 currmovenumber 1", "bestmove e2e4"])(
+    "ignores %s",
+    (line) => {
+      expect(parseScoredMove(line)).toBeNull();
+    },
+  );
 });
 
 describe("parseRatingLimits", () => {

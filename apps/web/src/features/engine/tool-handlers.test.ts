@@ -21,7 +21,7 @@ function movesPlayed() {
 beforeEach(() => {
   vi.resetAllMocks();
   useGameStore.getState().resetBoard();
-  useStrengthStore.setState({ rating: null });
+  useStrengthStore.setState({ rating: null, level: null });
 });
 
 describe("playEngineMove", () => {
@@ -41,6 +41,16 @@ describe("playEngineMove", () => {
     expect(findBestMove).toHaveBeenCalledWith(
       STARTING_FEN,
       expect.objectContaining({ rating: 1500 }),
+    );
+  });
+
+  it("plays at the chosen level", async () => {
+    vi.mocked(findBestMove).mockResolvedValue({ ok: true, value: "g1f3" });
+    useStrengthStore.setState({ level: "easy" });
+    await playEngineMove("White");
+    expect(findBestMove).toHaveBeenCalledWith(
+      STARTING_FEN,
+      expect.objectContaining({ level: "easy" }),
     );
   });
 

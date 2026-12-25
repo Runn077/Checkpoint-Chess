@@ -1,78 +1,51 @@
-// Next.js: this file runs in the browser because its fields change a setting.
+// Next.js: this file runs in the browser because the picker changes a setting.
 "use client";
 
-import { Button } from "@chess-chat/ui/components/button";
-import { Slider } from "@chess-chat/ui/components/slider";
+import { SegmentedControl } from "@chess-chat/ui/components/segmented-control";
 import { useId } from "react";
-import { useRatingLimits } from "../hooks/use-rating-limits";
-import {
-  fullStrengthPosition,
-  positionToRating,
-  RATING_STEP,
-  ratingToPosition,
-} from "../rating-scale";
+import { LEVEL_LABELS } from "../level-labels";
+import { LEVEL_SETTINGS, LEVELS } from "../levels";
 import { useStrengthStore } from "../strength-store";
-import { RatingInput } from "./rating-input";
+import { RatingPicker } from "./rating-picker";
 
-/** Chooses how strong Stockfish plays. */
+/** The choice that uses a rating instead of a level. */
+const RATING = "rating";
+
+const OPTIONS = [
+  ...LEVELS.map((level) => ({ value: level, label: LEVEL_LABELS[level].name })),
+  { value: RATING, label: "Rating" },
+] as const;
+
+/** Chooses how strong Stockfish plays: an easier level, or a rating. */
 export function StrengthPicker() {
-  const sliderId = useId();
-  const hintId = useId();
-  const rating = useStrengthStore((state) => state.rating);
-  const setRating = useStrengthStore((state) => state.setRating);
-  const { limits, hasFailed } = useRatingLimits();
+  const labelId = useId();
+  const level = useStrengthStore((state) => state.level);
+  const setLevel = useStrengthStore((state) => state.setLevel);
 
-  if (hasFailed) {
-    return (
-      <div role="alert" className="flex flex-col gap-2 text-sm">
-        <p className="text-destructive">Couldn't load Stockfish's ratings.</p>
-        <Button
-          variant="secondary"
-          onClick={() => useStrengthStore.setState({ hasLimitsFailed: false })}
-        >
-          Try again
-        </Button>
-      </div>
-    );
-  }
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <div className="flex min-h-9 items-center justify-between gap-2">
-        <label htmlFor={sliderId} className="font-medium">
-          Stockfish rating
-        </label>
-        {limits && (
-          <RatingInput
-            aria-label="Type a Stockfish rating"
-            aria-describedby={hintId}
-            className="w-20"
-            rating={rating}
-            limits={limits}
-            onRatingChange={setRating}
-          />
+      <span id={labelId} className="font-medium">
+        Stockfish strength
+      </span>
+      <SegmentedControl
+        aria-labelledby={labelId}
+        options={OPTIONS}
+        value={level ?? RATING}
+        onValueChange={(value) => setLevel(value === RATING ? null : value)}
+      />
+      {/* Both share one grid cell, so switching doesn't move the options. It has
+          no width of its own, so the text wraps instead of widening them. */}
+      <div className="grid w-0 min-w-full *:col-start-1 *:row-start-1">
+        <div className={level === null ? undefined : "invisible"}>
+          <RatingPicker />
+        </div>
+        {level !== null && (
+          <p role="status" className="text-muted-foreground">
+            About {LEVEL_SETTINGS[level].approximateRating} Elo.{" "}
+            {LEVEL_LABELS[level].description}
+          </p>
         )}
       </div>
-      {limits ? (
-        <Slider
-          id={sliderId}
-          min={limits.min}
-          max={fullStrengthPosition(limits)}
-          step={RATING_STEP}
-          value={ratingToPosition(rating, limits)}
-          valueText={rating === null ? "Full strength" : `About ${rating}`}
-          onValueChange={(position) =>
-            setRating(positionToRating(position, limits))
-          }
-        />
-      ) : (
-        <p role="status" className="text-muted-foreground">
-          Loading ratings
-        </p>
-      )}
-      {/* No width of its own, so it wraps instead of widening the options. */}
-      <p id={hintId} className="w-0 min-w-full text-muted-foreground">
-        Ratings are approximate. Leave the box empty for full strength.
-      </p>
     </div>
   );
 }

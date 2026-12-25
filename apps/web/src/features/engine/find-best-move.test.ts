@@ -2,6 +2,7 @@ import { STARTING_FEN } from "@chess-chat/chess-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGINE_TIMEOUT_MS } from "./ask-engine";
 import { findBestMove } from "./find-best-move";
+import type { Level } from "./levels";
 import { readRatingLimits } from "./read-rating-limits";
 
 /** Stands in for the browser's Worker, which Node.js doesn't have. */
@@ -26,8 +27,11 @@ function newestWorker() {
   return newest;
 }
 
-function search(abortSignal = new AbortController().signal) {
-  return findBestMove(STARTING_FEN, { rating: null, abortSignal });
+function search(
+  abortSignal = new AbortController().signal,
+  level: Level | null = null,
+) {
+  return findBestMove(STARTING_FEN, { rating: null, level, abortSignal });
 }
 
 beforeEach(() => {
@@ -52,6 +56,14 @@ describe("findBestMove", () => {
     expect(newestWorker()).toBe(engine);
     engine.say("bestmove d2d4");
     expect(await second).toEqual({ ok: true, value: "d2d4" });
+  });
+
+  it("lets a level choose from the scored moves", async () => {
+    const easy = search(undefined, "easy");
+    const engine = newestWorker();
+    engine.say("info depth 1 multipv 1 score cp 20 pv a2a3");
+    engine.say("bestmove e2e4");
+    expect(await easy).toEqual({ ok: true, value: "a2a3" });
   });
 
   it.each([
