@@ -4,7 +4,8 @@
 import { nameOpening } from "@chess-chat/chess-core";
 import { Button } from "@chess-chat/ui/components/button";
 import { useGameStore } from "@/features/board";
-import { useOpeningNames } from "../hooks/use-opening-names";
+import { useLoadOpeningIndex } from "../hooks/use-load-opening-index";
+import { useOpeningIndexStore } from "../opening-index-store";
 import { usePracticeStore } from "../store";
 
 /**
@@ -12,7 +13,8 @@ import { usePracticeStore } from "../store";
  * or during practice, where the panel already names the opening.
  */
 export function OpeningName() {
-  const { result, tryAgain } = useOpeningNames();
+  useLoadOpeningIndex();
+  const result = useOpeningIndexStore((state) => state.result);
   const moves = useGameStore((state) => state.moves);
   const isPracticing = usePracticeStore((state) => state.book !== null);
   if (isPracticing || moves.length === 0) return null;
@@ -21,14 +23,19 @@ export function OpeningName() {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
         <p className="text-destructive">Openings didn't load.</p>
-        <Button variant="secondary" onClick={tryAgain}>
+        <Button
+          variant="secondary"
+          onClick={() => useOpeningIndexStore.setState({ result: null })}
+        >
           Try again
         </Button>
       </div>
     );
   }
 
-  const name = result ? nameOpening(result.value, moves) : "Loading openings";
+  const name = result
+    ? nameOpening(result.value.names, moves)
+    : "Loading openings";
   return (
     <p
       role="status"

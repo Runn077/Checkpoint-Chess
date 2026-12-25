@@ -36,11 +36,14 @@ afterEach(() => {
 });
 
 describe("evaluatePosition", () => {
-  it("gives the last exact score from White's side", async () => {
+  it("gives the last exact score from White's side, and the best move", async () => {
     const { signal } = new AbortController();
     expect(await evaluatePosition(AFTER_E4_FEN, signal)).toEqual({
       ok: true,
-      value: { kind: "score", centipawns: -30 },
+      value: {
+        evaluation: { kind: "score", centipawns: -30 },
+        bestMove: "e7e5",
+      },
     });
   });
 

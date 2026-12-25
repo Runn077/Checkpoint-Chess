@@ -1,7 +1,7 @@
-import { createOpeningNames, type OpeningLine } from "@chess-chat/chess-core";
+import { createOpeningIndex, type OpeningLine } from "@chess-chat/chess-core";
 
 // Runs in its own thread, because playing through the whole list takes more
 // than a second and would freeze the board.
 self.onmessage = ({ data }: MessageEvent<OpeningLine[]>) => {
-  self.postMessage(createOpeningNames(data));
+  self.postMessage(createOpeningIndex(data));
 };

@@ -1,6 +1,7 @@
 import { Button } from "@chess-chat/ui/components/button";
 import { useEffect, useRef } from "react";
 import type { GameMove } from "@/features/board";
+import { RatingLabel, ratingLook, useMoveRating } from "@/features/ratings";
 
 type MoveButtonProps = {
   move: GameMove;
@@ -11,13 +12,18 @@ type MoveButtonProps = {
   onSelect: () => void;
 };
 
-/** One move in the list. It scrolls into view when the board reaches it. */
+/**
+ * One move in the list, with its rating. It scrolls into view when the board
+ * reaches it.
+ */
 export function MoveButton({
   move,
   isCurrent,
   isTakenBack,
   onSelect,
 }: MoveButtonProps) {
+  const rating = useMoveRating(move);
+  const { name, description } = ratingLook(rating);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -30,14 +36,14 @@ export function MoveButton({
       ref={buttonRef}
       variant={isCurrent ? "current" : "ghost"}
       size="compact"
-      aria-label={move.label}
+      aria-label={name ? `${move.label}, ${name}` : move.label}
+      title={description}
       aria-current={isCurrent}
       onClick={onSelect}
-      className="scroll-my-2"
+      className={`scroll-my-2 gap-1 ${isTakenBack ? "text-muted-foreground" : ""}`}
     >
-      <span className={isTakenBack ? "text-muted-foreground" : undefined}>
-        {move.san}
-      </span>
+      {move.san}
+      <RatingLabel rating={rating} />
     </Button>
   );
 }

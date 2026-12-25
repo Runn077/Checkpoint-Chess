@@ -72,7 +72,10 @@ export function SidePanel({ analysis }: SidePanelProps) {
           <TabsTrigger value={TABS.analysis}>Analysis</TabsTrigger>
           <TabsTrigger value={TABS.chat}>Chat</TabsTrigger>
         </TabsList>
-        <TabsContent value={TABS.analysis} className="min-h-0 flex-1">
+        <TabsContent
+          value={TABS.analysis}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           {analysis}
         </TabsContent>
         {/* Stays mounted, so switching tabs keeps an unsent message. */}

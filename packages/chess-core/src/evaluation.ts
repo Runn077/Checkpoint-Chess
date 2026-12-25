@@ -11,6 +11,13 @@ export type Evaluation =
   /** The game is over. The winner is null after a draw. */
   | { kind: "over"; winner: Side | null };
 
+/** What an engine found out about a position where the game goes on. */
+export type PositionAnalysis = {
+  evaluation: Evaluation;
+  /** The move it would play, such as "e2e4". */
+  bestMove: string;
+};
+
 /** An engine's score for the side to move, which is negative when it's behind. */
 export type EngineScore = { unit: "centipawns" | "mate"; amount: number };
 

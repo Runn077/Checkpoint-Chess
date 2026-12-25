@@ -1,7 +1,7 @@
 import {
   type EngineScore,
-  type Evaluation,
   evaluationFromScore,
+  type PositionAnalysis,
   type Result,
 } from "@chess-chat/chess-core";
 import { askEngine, startEngine } from "./ask-engine";
@@ -15,13 +15,13 @@ let worker: Worker | null = null;
 let lastSearch: Promise<unknown> = Promise.resolve();
 
 /**
- * Asks Stockfish at full strength who is ahead. Searches wait for each other,
- * and one that was aborted before its turn is skipped.
+ * Asks Stockfish at full strength who is ahead and which move is best. Searches
+ * wait for each other, and one that was aborted before its turn is skipped.
  */
 export function evaluatePosition(
   fen: string,
   abortSignal: AbortSignal,
-): Promise<Result<Evaluation>> {
+): Promise<Result<PositionAnalysis>> {
   // A search that has started may finish, because stopping it would mean
   // loading the engine again.
   const search = lastSearch.then(() =>
@@ -33,25 +33,31 @@ export function evaluatePosition(
   return search;
 }
 
-async function searchPosition(fen: string): Promise<Result<Evaluation>> {
+async function searchPosition(fen: string): Promise<Result<PositionAnalysis>> {
   worker ??= startEngine();
-  const score = await askEngine(worker, {
+  const answer = await askEngine(worker, {
     commands: searchCommands({ fen, rating: null, thinkMs: EVALUATE_MS }),
-    parseAnswer: createScoreReader(),
+    parseAnswer: createAnswerReader(),
     onShutDown: () => {
       worker = null;
     },
   });
-  return score.ok
-    ? { ok: true, value: evaluationFromScore(fen, score.value) }
-    : score;
+  if (!answer.ok) return answer;
+  const { score, bestMove } = answer.value;
+  return {
+    ok: true,
+    value: { evaluation: evaluationFromScore(fen, score), bestMove },
+  };
 }
 
-/** Makes a reader that gives the last score once the search ends. */
-function createScoreReader(): (line: string) => EngineScore | null {
+type SearchAnswer = { score: EngineScore; bestMove: string };
+
+/** Makes a reader that gives the last score and the move once the search ends. */
+function createAnswerReader(): (line: string) => SearchAnswer | null {
   let lastScore: EngineScore | null = null;
   return (line) => {
     lastScore = parseScore(line) ?? lastScore;
-    return parseBestMove(line) === null ? null : lastScore;
+    const bestMove = parseBestMove(line);
+    return lastScore && bestMove ? { score: lastScore, bestMove } : null;
   };
 }

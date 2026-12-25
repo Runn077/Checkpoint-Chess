@@ -1,18 +1,18 @@
-import type { OpeningLine, OpeningNames, Result } from "@chess-chat/chess-core";
+import type { OpeningIndex, OpeningLine, Result } from "@chess-chat/chess-core";
 import { loadOpenings } from "./load-openings";
 
-/** Loads the openings list and works out which position has which name. */
-export async function loadOpeningNames(
+/** Loads the openings list and works out which positions they have. */
+export async function loadOpeningIndex(
   abortSignal: AbortSignal,
-): Promise<Result<OpeningNames>> {
+): Promise<Result<OpeningIndex>> {
   const lines = await loadOpenings(abortSignal);
-  return lines.ok ? createNamesInWorker(lines.value, abortSignal) : lines;
+  return lines.ok ? createIndexInWorker(lines.value, abortSignal) : lines;
 }
 
-function createNamesInWorker(
+function createIndexInWorker(
   lines: OpeningLine[],
   abortSignal: AbortSignal,
-): Promise<Result<OpeningNames>> {
+): Promise<Result<OpeningIndex>> {
   return new Promise((resolve) => {
     if (abortSignal.aborted) {
       resolve({ ok: false, error: "Stopped." });
@@ -20,10 +20,10 @@ function createNamesInWorker(
     }
     // Next.js: it finds the worker by this exact form and bundles it by itself.
     const worker = new Worker(
-      new URL("./opening-names.worker.ts", import.meta.url),
+      new URL("./opening-index.worker.ts", import.meta.url),
     );
 
-    function finish(result: Result<OpeningNames>) {
+    function finish(result: Result<OpeningIndex>) {
       worker.terminate();
       resolve(result);
     }
@@ -32,8 +32,11 @@ function createNamesInWorker(
       finish({ ok: false, error: "Stopped." }),
     );
     worker.onerror = ({ message }) =>
-      finish({ ok: false, error: `Naming the openings failed: ${message}` });
-    worker.onmessage = ({ data }: MessageEvent<OpeningNames>) =>
+      finish({
+        ok: false,
+        error: `Working through the openings failed: ${message}`,
+      });
+    worker.onmessage = ({ data }: MessageEvent<OpeningIndex>) =>
       finish({ ok: true, value: data });
     worker.postMessage(lines);
   });

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { applyMove, type PlayedMove } from "../apply-move";
 import { STARTING_FEN } from "../starting-fen";
-import { createOpeningNames, nameOpening } from "./name-opening";
+import { nameOpening } from "./name-opening";
+import { createOpeningIndex } from "./opening-index";
 
-const NAMES = createOpeningNames(
+const { names: NAMES } = createOpeningIndex(
   [
     { name: "King's Pawn Game", moves: "e4" },
     { name: "Italian Game", moves: "e4 e5 Nf3 Nc6 Bc4" },

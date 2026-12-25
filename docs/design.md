@@ -56,6 +56,19 @@ Board coordinates use `background` on light squares and `foreground` on dark squ
 
 Show at most three arrows at once.
 
+### Rating colors
+
+Only for [move ratings](#move-ratings), in the order people know from chess sites. Teal is kept free for a later Brilliant rating.
+
+| Token               | Value                  | Color       |
+| ------------------- | ---------------------- | ----------- |
+| `rating-textbook`   | `oklch(0.7 0.06 60)`   | Brown       |
+| `rating-best`       | `oklch(0.68 0.17 148)` | Green       |
+| `rating-good`       | `oklch(0.86 0.1 140)`  | Light green |
+| `rating-inaccuracy` | `oklch(0.88 0.15 98)`  | Yellow      |
+| `rating-mistake`    | `oklch(0.75 0.16 55)`  | Orange      |
+| `rating-blunder`    | `destructive`          | Red         |
+
 ### Setup in `globals.css`
 
 ```css
@@ -138,6 +151,14 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - The list of moves is in the Analysis tab, one numbered pair per row. It scrolls to keep the current move visible.
 - Selecting a move shows the position after it. That move has the board's `board-last-move` blue. Later moves turn `muted-foreground` and stay until a new move replaces them.
 - If it is the AI's turn at an earlier move, the AI pauses so it can't replace the later moves. It resumes by itself after a new move, or when the board reaches a position where it has nothing to replace.
+
+### Move ratings
+
+- Each move in the list has its rating beside it, in one word: Textbook, Best, Good, Inaccuracy, Mistake or Blunder. A tooltip explains it.
+- The word is `text-xs` Geist Sans. Each rating has its own [color](#rating-colors), on a `card` background so it stays readable on the current move's blue.
+- A rating goes by how much of the chance to win the move gave away, not by pawns, so a slip in a decided game stays small. Textbook means the position is in the openings list, but a mistake or blunder keeps its own rating.
+- "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
+- `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
 
 ### Evaluation bar
 

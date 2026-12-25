@@ -11,6 +11,7 @@ export {
   type Evaluation,
   evaluationFromScore,
   finalEvaluation,
+  type PositionAnalysis,
   whiteShare,
 } from "./evaluation";
 export { type LegalTarget, legalTargets } from "./legal-targets";
@@ -21,12 +22,15 @@ export {
   followBook,
   type KnownMove,
 } from "./openings/follow-book";
-export {
-  createOpeningNames,
-  nameOpening,
-  type OpeningNames,
-} from "./openings/name-opening";
+export { nameOpening } from "./openings/name-opening";
 export { createOpeningBook, type OpeningBook } from "./openings/opening-book";
+export {
+  createOpeningIndex,
+  isOpeningMove,
+  type OpeningIndex,
+  type OpeningNames,
+} from "./openings/opening-index";
 export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
+export { type MoveRating, rateMove } from "./rate-move";
 export type { Result } from "./result";
 export { STARTING_FEN } from "./starting-fen";

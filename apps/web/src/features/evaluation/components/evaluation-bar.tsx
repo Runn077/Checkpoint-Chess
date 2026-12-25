@@ -8,8 +8,8 @@ import {
   leadingSide,
   shortScore,
 } from "../evaluation-words";
+import { useAnalyzeGame } from "../hooks/use-analyze-game";
 import { useEvaluation } from "../hooks/use-evaluation";
-import { useScoreGame } from "../hooks/use-score-game";
 
 /** Shown before the first score, as if the position were even. */
 const EVEN_SHARE = 0.5;
@@ -19,7 +19,7 @@ const EVEN_SHARE = 0.5;
  * the end of the side that leads.
  */
 export function EvaluationBar() {
-  useScoreGame();
+  useAnalyzeGame();
   const evaluation = useEvaluation();
   const isFlipped = useBoardViewStore((state) => state.isFlipped);
 
