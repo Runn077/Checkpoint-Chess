@@ -1,4 +1,5 @@
 import type { PlayedMove } from "../apply-move";
+import { type Continuation, collectContinuations } from "./continuations";
 import type { OpeningLine } from "./parse-openings";
 import { playLines } from "./play-lines";
 import { positionKey } from "./position-key";
@@ -11,13 +12,16 @@ export type OpeningIndex = {
   names: OpeningNames;
   /** Every position on the way through a line, with or without its own name. */
   positions: ReadonlySet<string>;
+  /** The known moves of each position, most usual first. */
+  continuations: ReadonlyMap<string, Continuation[]>;
 };
 
 /** Slow for the whole list, so do it once and away from the page. */
 export function createOpeningIndex(lines: OpeningLine[]): OpeningIndex {
   const names = new Map<string, string>();
   const positions = new Set<string>();
-  for (const [index, played] of playLines(lines).entries()) {
+  const playedLines = playLines(lines);
+  for (const [index, played] of playedLines.entries()) {
     for (const { fenAfter } of played) positions.add(positionKey(fenAfter));
 
     const line = lines[index];
@@ -26,7 +30,11 @@ export function createOpeningIndex(lines: OpeningLine[]): OpeningIndex {
     if (!line || !end || played.length < line.moves.length) continue;
     names.set(positionKey(end.fenAfter), line.name);
   }
-  return { names, positions };
+  return {
+    names,
+    positions,
+    continuations: collectContinuations(playedLines),
+  };
 }
 
 /** Whether a move leads to a position from the openings list. */

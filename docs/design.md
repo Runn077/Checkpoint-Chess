@@ -167,6 +167,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
 - `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
 
+### Variations
+
+- A tree in the Analysis tab, below the moves, of the known moves that lead from the current position to named openings. It uses no AI request.
+- Each row is a move and the opening it reaches, without the part of the name its parent already says. A move without its own name says how many named lines it leads to, in `muted-foreground`.
+- The move with the most named lines comes first and starts unfolded. The others unfold with a chevron. Each branch shows five moves, then "Show more".
+- Selecting a row plays every move up to it, for both sides, even on the AI's turn. The AI and opening practice then carry on as after any move. Following the game's own later moves keeps them, and leaving them replaces them.
+- It goes by the position, not the order of the moves. Where no named openings are left, one sentence says so.
+- The tree takes half of the tab at first. Dragging the divider above it, or pressing the up and down arrow keys on it, gives the tree or the moves more room, up to 80%. Its heading folds it away to give the moves the room, mostly for phones.
+
 ### Evaluation bar
 
 - A narrow bar along the left edge of the board shows who is ahead: `foreground` for White and `secondary` for Black. White's part is at White's side of the board, so it turns with the board.

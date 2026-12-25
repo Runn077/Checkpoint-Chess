@@ -1,6 +1,6 @@
+import { collectContinuations } from "./continuations";
 import type { OpeningLine } from "./parse-openings";
 import { playLines } from "./play-lines";
-import { positionKey } from "./position-key";
 
 export type OpeningBook = {
   name: string;
@@ -21,9 +21,12 @@ export function createOpeningBook(
     starts.some((start) => start.every((san, index) => san === moves[index])),
   );
 
-  const lineCounts = countLines(bookLines);
+  const continuations = collectContinuations(playLines(bookLines));
   const movesByPosition = new Map(
-    [...lineCounts].map(([key, counts]) => [key, mostUsualFirst(counts)]),
+    [...continuations].map(([key, moves]) => [
+      key,
+      moves.map(({ san }) => san),
+    ]),
   );
   return { name, movesByPosition };
 }
@@ -42,35 +45,4 @@ function startsOf(lines: OpeningLine[], name: string): string[][] {
     }
   }
   return [...shortest.values()];
-}
-
-/** For each position, how many lines continue with each move. */
-function countLines(lines: OpeningLine[]): Map<string, Map<string, number>> {
-  const counts = new Map<string, Map<string, number>>();
-  for (const { san, fenBefore, fenAfter } of playLines(lines).flat()) {
-    const moveCounts = movesAt(counts, fenBefore);
-    moveCounts.set(san, (moveCounts.get(san) ?? 0) + 1);
-    movesAt(counts, fenAfter);
-  }
-  return counts;
-}
-
-function movesAt(
-  counts: Map<string, Map<string, number>>,
-  fen: string,
-): Map<string, number> {
-  const key = positionKey(fen);
-  const moves = counts.get(key) ?? new Map<string, number>();
-  counts.set(key, moves);
-  return moves;
-}
-
-/**
- * The list doesn't say how often a move is played. The moves with the most
- * named lines after them are close to that.
- */
-function mostUsualFirst(counts: Map<string, number>): string[] {
-  return [...counts]
-    .sort(([, countA], [, countB]) => countB - countA)
-    .map(([san]) => san);
 }

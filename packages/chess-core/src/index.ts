@@ -31,6 +31,11 @@ export {
   type OpeningNames,
 } from "./openings/opening-index";
 export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
+export {
+  shortVariationName,
+  type Variation,
+  variationsAt,
+} from "./openings/variations";
 export { type MoveRating, rateMove } from "./rate-move";
 export type { Result } from "./result";
 export { STARTING_FEN } from "./starting-fen";

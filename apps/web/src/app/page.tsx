@@ -7,6 +7,7 @@ import {
 } from "@/features/engine";
 import { EvaluationBar, EvaluationError } from "@/features/evaluation";
 import { MoveHistory } from "@/features/history";
+import { OpeningTree } from "@/features/opening-tree";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { RatingError } from "@/features/ratings";
@@ -48,6 +49,7 @@ export default function HomePage() {
             <>
               <RatingError />
               <MoveHistory />
+              <OpeningTree />
             </>
           }
         />
