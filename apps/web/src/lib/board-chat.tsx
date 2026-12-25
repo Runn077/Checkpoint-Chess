@@ -8,6 +8,7 @@ import { ChatPanel, useToolChat } from "@/features/chat";
 import { useAutoPlay } from "@/features/engine";
 import {
   getPracticeState,
+  NextMoveButton,
   PracticePanel,
   usePracticeReply,
 } from "@/features/openings";
@@ -44,7 +45,7 @@ export function BoardChat() {
     <div className="flex size-full flex-col">
       <PracticePanel onAsk={chat.sendText} canAsk={!chat.isReplying} />
       <div className="min-h-0 flex-1">
-        <ChatPanel chat={chat} />
+        <ChatPanel chat={chat} replyActions={<NextMoveButton />} />
       </div>
     </div>
   );

@@ -144,6 +144,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - It starts from the chat. A panel above the messages names the opening and has a button to stop practicing.
 - The other side answers with the known move that has the most named lines after it.
 - After a move that isn't known, the AI waits. The panel names up to three known moves, with "Try again" and "Explain why". Only the explanation uses the AI.
+- "Play next move" under the AI's newest reply plays the opening's next move for the person, and the AI answers as usual. It shows only while known moves remain.
 - When the known moves run out, the AI waits too. The panel offers to play on against Stockfish or start over.
 - It lasts through undo, pause and new games. Stopping it keeps the game and the side the AI plays.
 
@@ -153,6 +154,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - AI messages are plain text across the full width, with no bubble or avatar.
 - Moves in AI text use Geist Mono. Selecting one shows that position on the board.
 - When the AI changes the board, show a small `muted-foreground` line such as "Played 3. Bc4". It sits in the message at the point where it happened.
+- Buttons for what to do next sit under the AI's newest reply, never under older ones, so they always fit the board. They are `secondary` and act without an AI request. `board-chat.tsx` lists them.
 - Stream replies as they arrive. The send button becomes a stop button while the AI is replying.
 
 ## Motion

@@ -5,7 +5,7 @@ import { toolResultSchema } from "./tool-result";
 
 export const startOpeningPractice = tool({
   description:
-    "Start practicing an opening from its first move, or start it over. This clears the current game and sets the side you play. The app then answers the user's moves with the opening's known moves.",
+    "Set up an opening to play through from its first move, or start it over. This clears the current game and sets the side you play. The app then answers the user's moves with the opening's known moves.",
   inputSchema: toolInput({
     opening: z
       .string()

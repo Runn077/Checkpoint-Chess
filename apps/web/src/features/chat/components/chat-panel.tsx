@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it keeps the unsent message.
 "use client";
 
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { ToolChat } from "../hooks/use-tool-chat";
 import { endsWithText } from "../message-parts";
 import { ChatError } from "./chat-error";
@@ -9,10 +9,17 @@ import { EmptyChat } from "./empty-chat";
 import { MessageForm } from "./message-form";
 import { MessageList } from "./message-list";
 
-type ChatPanelProps = { chat: ToolChat };
+type ChatPanelProps = {
+  chat: ToolChat;
+  /**
+   * Buttons under the AI's newest reply. Older replies have none, so a button
+   * always fits the current board.
+   */
+  replyActions?: ReactNode;
+};
 
 /** The messages, with the message box always visible below them. */
-export function ChatPanel({ chat }: ChatPanelProps) {
+export function ChatPanel({ chat, replyActions }: ChatPanelProps) {
   const { messages, sendText, retry, stop, isReplying, errorMessage } = chat;
   const [draft, setDraft] = useState("");
   const messageBoxRef = useRef<HTMLTextAreaElement>(null);
@@ -20,6 +27,8 @@ export function ChatPanel({ chat }: ChatPanelProps) {
   const lastMessage = messages.at(-1);
   const isWriting =
     lastMessage?.role === "assistant" && endsWithText(lastMessage);
+  const hasFinishedReply =
+    lastMessage?.role === "assistant" && !isReplying && !errorMessage;
 
   function handleExampleSelect(prompt: string) {
     setDraft(prompt);
@@ -43,6 +52,11 @@ export function ChatPanel({ chat }: ChatPanelProps) {
             <EmptyChat onExampleSelect={handleExampleSelect} />
           ) : (
             <MessageList messages={messages} />
+          )}
+          {hasFinishedReply && (
+            <div className="flex flex-wrap gap-2 empty:hidden">
+              {replyActions}
+            </div>
           )}
           {isReplying && !isWriting && (
             <p className="text-muted-foreground">Thinking</p>
