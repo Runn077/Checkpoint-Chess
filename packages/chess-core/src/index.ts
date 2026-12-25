@@ -1,5 +1,6 @@
 export { AI_SIDES, type AiSide, isAiTurn, isGameOver } from "./ai-side";
 export { applyMove, type Move, type PlayedMove } from "./apply-move";
+export { type CapturedPiece, capturedPiece } from "./captured-piece";
 export {
   describePosition,
   type GameStatus,

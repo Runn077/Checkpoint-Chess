@@ -1,6 +1,7 @@
 import { IconButton } from "@chess-chat/ui/components/icon-button";
 import { Redo2, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useShortcuts } from "../hooks/use-shortcuts";
 import { useGameStore } from "../store";
 import { AiSideLabel } from "./ai-side-label";
 
@@ -17,6 +18,7 @@ export function BoardControls({ children, gameInfo }: BoardControlsProps) {
   const canRedo = useGameStore((state) => state.undoneMoves.length > 0);
   const undoMove = useGameStore((state) => state.undoMove);
   const redoMove = useGameStore((state) => state.redoMove);
+  useShortcuts();
 
   return (
     // Equal outer columns keep the buttons in place when the text changes. On

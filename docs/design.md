@@ -123,7 +123,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **Stockfish strength.** A segmented control with Beginner, Easy, Casual and Rating, the default. The first three are easier than Stockfish's lowest rating. They show a short description and an approximate rating, estimated from games against Stockfish at its lowest rating. A change applies from Stockfish's next move and lasts through new games.
 - **Stockfish rating.** Shown when Rating is selected. A slider over the ratings Stockfish supports, with full strength, the default, at the right end. A box beside it takes an exact rating. Empty means full strength, and a number outside the range becomes the nearest supported rating. A line below says that ratings are approximate.
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
-- **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI.
+- **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI. The left and right arrow keys do the same as the buttons, except in a slider, a menu or a message being typed. An empty message box doesn't block them. `features/board/shortcuts.ts` lists the keys.
 - **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label is on the line above the buttons.
 
 ### Evaluation bar
@@ -160,6 +160,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ## Motion
 
 - A piece moves in 200ms. Hovers, menus and dialogs take 150ms. Use `ease-out`.
+- Undo and redo show one move at a time. A taken piece stays until the other piece lands on it, and an undone capture uncovers it again. Quick presses skip ahead.
 - Animate only to show what changed. No bouncing, confetti or looping effects.
 - With `prefers-reduced-motion`, pieces and panels change instantly.
 

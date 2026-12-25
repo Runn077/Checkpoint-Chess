@@ -2,17 +2,20 @@
 // mouse, touch or keyboard. Next.js still sends its first HTML from the server.
 "use client";
 
+import { STARTING_FEN } from "@chess-chat/chess-core";
 import type { ReactNode } from "react";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { boardTheme } from "../board-theme";
+import { PIECE_MOVE_MS } from "../constants";
 import { usePieceSelection } from "../hooks/use-piece-selection";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
+import { useShownGame } from "../hooks/use-shown-game";
 import { squareHighlights } from "../square-highlights";
 import { useGameStore } from "../store";
 import { useBoardViewStore } from "../view-store";
 import { boardPieces } from "./board-pieces";
+import { SquareContent } from "./square-content";
 
-const PIECE_MOVE_MS = 200;
 /** How far the pointer moves before a click becomes a drag. */
 const DRAG_START_PX = 4;
 
@@ -23,13 +26,16 @@ type BoardProps = {
 
 /** The largest square board that fits its parent. */
 export function Board({ sideBar }: BoardProps) {
-  const fen = useGameStore((state) => state.fen);
   const playMove = useGameStore((state) => state.playMove);
-  const lastMove = useGameStore((state) => state.moves.at(-1));
   const isFlipped = useBoardViewStore((state) => state.isFlipped);
   const { selectedSquare, targets, selectSquare, clickSquare } =
     usePieceSelection();
   const isReducedMotion = useReducedMotion();
+  const { moves, returningPiece } = useShownGame({
+    isInstant: isReducedMotion,
+  });
+  const lastMove = moves.at(-1);
+  const highlights = squareHighlights({ lastMove, selectedSquare, targets });
 
   // Returning false tells the library to put the piece back.
   function handlePieceDrop({
@@ -54,13 +60,21 @@ export function Board({ sideBar }: BoardProps) {
             options={{
               ...boardTheme,
               pieces: boardPieces,
-              position: fen,
+              position: lastMove?.fenAfter ?? STARTING_FEN,
               boardOrientation: isFlipped ? "black" : "white",
-              squareStyles: squareHighlights({
-                lastMove,
-                selectedSquare,
-                targets,
-              }),
+              squareRenderer: ({ square, piece, children }) => (
+                <SquareContent
+                  style={highlights[square]}
+                  returningPiece={
+                    returningPiece?.square === square &&
+                    returningPiece.piece !== piece?.pieceType
+                      ? returningPiece.piece
+                      : null
+                  }
+                >
+                  {children}
+                </SquareContent>
+              ),
               onSquareClick: ({ square }) => clickSquare(square),
               onPieceDrag: ({ square }) => selectSquare(square),
               onPieceDrop: handlePieceDrop,
