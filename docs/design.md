@@ -102,13 +102,13 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Layout
 
-**1024px and wider:** the board is on the left and the chat is on the right.
+**1024px and wider:** the board is on the left and the side panel is on the right.
 
-- The board is centered in the space left of the chat and grows as large as the height and width allow. It always stays square.
-- The chat panel is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
+- The board is centered in the space left of the side panel and grows as large as the height and width allow. It always stays square.
+- The [side panel](#side-panel) is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
 - Board controls sit directly below the board: which side the AI plays, undo, redo, play next move, pause, options.
 
-**Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the chat fills the rest.
+**Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the side panel fills the rest.
 
 New features go in the right-hand panel or in the controls under the board. The board doesn't move or shrink to make room for them, except for the [evaluation bar](#evaluation-bar).
 
@@ -126,6 +126,19 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI. The left and right arrow keys do the same as the buttons, except in a slider, a menu or a message being typed. An empty message box doesn't block them. `features/board/shortcuts.ts` lists the keys.
 - **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label is on the line above the buttons.
 
+### Side panel
+
+- The right-hand panel, which is under the board below 1024px, has two tabs: Analysis and Chat. Chat is selected at first. Everything about the game goes in Analysis, and `page.tsx` lists it.
+- Switching tabs keeps the messages, an unsent message and a running reply.
+- The selected tab has a `primary` line under it. After a click, the arrow keys still move through the game. A tab reached by keyboard uses them to switch tabs.
+- Opening practice sits above the tabs, so its buttons are always there. "Explain why" switches to Chat, where the answer appears.
+
+### Move history
+
+- The list of moves is in the Analysis tab, one numbered pair per row. It scrolls to keep the current move visible.
+- Selecting a move shows the position after it. That move has the board's `board-last-move` blue. Later moves turn `muted-foreground` and stay until a new move replaces them.
+- If it is the AI's turn at an earlier move, the AI pauses so it can't replace the later moves. It resumes by itself after a new move, or when the board reaches a position where it has nothing to replace.
+
 ### Evaluation bar
 
 - A narrow bar along the left edge of the board shows who is ahead: `foreground` for White and `secondary` for Black. White's part is at White's side of the board, so it turns with the board.
@@ -141,7 +154,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Opening practice
 
-- It starts from the chat. A panel above the messages names the opening and has a button to stop practicing.
+- It starts from the chat. A panel above the tabs names the opening and has a button to stop practicing.
 - The other side answers with the known move that has the most named lines after it.
 - After a move that isn't known, the AI waits. The panel names up to three known moves, with "Try again" and "Explain why". Only the explanation uses the AI.
 - "Play next move" under the AI's newest reply plays the opening's next move for the person, and the AI answers as usual. It shows only while known moves remain.
@@ -154,7 +167,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - AI messages are plain text across the full width, with no bubble or avatar.
 - Moves in AI text use Geist Mono. Selecting one shows that position on the board.
 - When the AI changes the board, show a small `muted-foreground` line such as "Played 3. Bc4". It sits in the message at the point where it happened.
-- Buttons for what to do next sit under the AI's newest reply, never under older ones, so they always fit the board. They are `secondary` and act without an AI request. `board-chat.tsx` lists them.
+- Buttons for what to do next sit under the AI's newest reply, never under older ones, so they always fit the board. They are `secondary` and act without an AI request. `side-panel.tsx` lists them.
 - Stream replies as they arrive. The send button becomes a stop button while the AI is replying.
 
 ## Motion

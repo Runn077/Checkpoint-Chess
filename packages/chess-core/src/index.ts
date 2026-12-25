@@ -14,6 +14,7 @@ export {
   whiteShare,
 } from "./evaluation";
 export { type LegalTarget, legalTargets } from "./legal-targets";
+export { type MoveRow, moveRows, type NumberedMove } from "./move-rows";
 export { findOpening } from "./openings/find-opening";
 export {
   type BookProgress,

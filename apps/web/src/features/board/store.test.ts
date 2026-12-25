@@ -7,6 +7,7 @@ const {
   playMove,
   undoMove,
   redoMove,
+  goToMove,
   setAiSide,
   setIsAiPaused,
   resetBoard,
@@ -72,6 +73,74 @@ describe("undoMove", () => {
     expect(movesPlayed()).toEqual(["e4"]);
     redoMove();
     expect(movesPlayed()).toEqual(["e4", "e5"]);
+  });
+});
+
+describe("goToMove", () => {
+  function playGame() {
+    playMove("e4");
+    playMove("e5", AI_MOVE);
+    playMove("Nf3");
+    playMove("Nc6", AI_MOVE);
+  }
+
+  function isAiPaused() {
+    return useGameStore.getState().isAiPaused;
+  }
+
+  it("goes back and forward without losing the later moves", () => {
+    playGame();
+    const { fen } = useGameStore.getState();
+    goToMove(1);
+    expect(movesPlayed()).toEqual(["e4"]);
+    goToMove(4);
+    expect(movesPlayed()).toEqual(["e4", "e5", "Nf3", "Nc6"]);
+    expect(useGameStore.getState().fen).toBe(fen);
+  });
+
+  it("leaves the later moves to redo until a new move replaces them", () => {
+    playGame();
+    goToMove(2);
+    redoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5", "Nf3"]);
+    goToMove(2);
+    playMove("d4");
+    expect(movesPlayed()).toEqual(["e4", "e5", "d4"]);
+    expect(redoMove()).toMatchObject({ ok: false });
+  });
+
+  it("pauses the AI only while it would replace the later moves", () => {
+    setAiSide("black");
+    playGame();
+    goToMove(2);
+    expect(isAiPaused()).toBe(false);
+    goToMove(1);
+    expect(isAiPaused()).toBe(true);
+    goToMove(4);
+    expect(isAiPaused()).toBe(false);
+  });
+
+  it.each([
+    ["a new move", () => playMove("c5")],
+    ["a new game", startNewGame],
+    ["an undo to the person's turn", undoMove],
+    ["a redo to the person's turn", redoMove],
+  ])("resumes the AI after %s", (_name, act) => {
+    setAiSide("black");
+    playGame();
+    goToMove(1);
+    act();
+    expect(isAiPaused()).toBe(false);
+  });
+
+  it("keeps a pause the person chose", () => {
+    setAiSide("black");
+    playGame();
+    setIsAiPaused(true);
+    goToMove(1);
+    goToMove(4);
+    playMove("Bc4");
+    expect(isAiPaused()).toBe(true);
   });
 });
 

@@ -25,6 +25,11 @@ type GameStore = {
   aiSide: AiSide;
   /** Whether the AI holds its moves until the person resumes it. */
   isAiPaused: boolean;
+  /**
+   * Whether that pause came from going back to a move, not from the person. It
+   * keeps the AI from replacing the later moves, and ends by itself.
+   */
+  isPausedByJump: boolean;
   /** Goes up when the person starts a new game, but not when the AI does. */
   newGameCount: number;
   /**
@@ -43,6 +48,12 @@ type GameStore = {
   undoMove: () => Result<GameMove[]>;
   /** Plays what was taken back last, up to a turn that isn't the AI's. */
   redoMove: () => Result<GameMove[]>;
+  /**
+   * Goes to the position after this many moves of the game, counting the ones
+   * taken back. If the AI would move there and replace the later moves, this
+   * pauses it until the person goes elsewhere or plays a new move.
+   */
+  goToMove: (moveCount: number) => void;
   /** Chooses the side the AI plays, and resumes it if it was paused. */
   setAiSide: (aiSide: AiSide) => void;
   setIsAiPaused: (isAiPaused: boolean) => void;
@@ -60,12 +71,32 @@ export function activeAiSide({
   return isAiPaused ? "none" : aiSide;
 }
 
+/** Ends a pause that only protected the later moves, but not the person's. */
+function withoutJumpPause({
+  isAiPaused,
+  isPausedByJump,
+}: Pick<GameStore, "isAiPaused" | "isPausedByJump">) {
+  return { isAiPaused: isAiPaused && !isPausedByJump, isPausedByJump: false };
+}
+
+/** Pauses the AI if it would move in this position and replace later moves. */
+function protectLaterMoves(
+  game: Pick<GameStore, "aiSide" | "isAiPaused" | "isPausedByJump">,
+  { fen, undoneMoves }: Pick<GameStore, "fen" | "undoneMoves">,
+) {
+  const { isAiPaused } = withoutJumpPause(game);
+  const activeSide = activeAiSide({ aiSide: game.aiSide, isAiPaused });
+  const isPausedByJump = undoneMoves.length > 0 && isAiTurn(fen, activeSide);
+  return { isAiPaused: isAiPaused || isPausedByJump, isPausedByJump };
+}
+
 export const useGameStore = create<GameStore>((set, get) => ({
   fen: STARTING_FEN,
   moves: [],
   undoneMoves: [],
   aiSide: "none",
   isAiPaused: false,
+  isPausedByJump: false,
   newGameCount: 0,
   playMove: (move, { isAiMove } = { isAiMove: false }) => {
     const { fen, moves } = get();
@@ -73,11 +104,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!result.ok) return result;
 
     const played = { ...result.value, isAiMove };
-    set({ fen: played.fenAfter, moves: [...moves, played], undoneMoves: [] });
+    set({
+      fen: played.fenAfter,
+      moves: [...moves, played],
+      undoneMoves: [],
+      ...withoutJumpPause(get()),
+    });
     return { ok: true, value: played };
   },
   undoMove: () => {
-    const { moves, undoneMoves, isAiPaused } = get();
+    const { moves, undoneMoves, isAiPaused, isPausedByJump } = get();
     const activeSide = activeAiSide(get());
     const personIndex = moves.findLastIndex(
       ({ fenBefore }) => !isAiTurn(fenBefore, activeSide),
@@ -87,11 +123,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const [firstMove] = takenBack;
     if (!firstMove) return { ok: false, error: "There is no move to undo." };
 
-    set({
+    const position = {
       fen: firstMove.fenBefore,
       moves: moves.slice(0, -takenBack.length),
       undoneMoves: [...takenBack, ...undoneMoves],
-      isAiPaused: isAiPaused || !hasPersonTurn,
+    };
+    set({
+      ...position,
+      ...(isPausedByJump
+        ? protectLaterMoves(get(), position)
+        : { isAiPaused: isAiPaused || !hasPersonTurn }),
     });
     return { ok: true, value: takenBack };
   },
@@ -106,16 +147,37 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const lastMove = replayed.at(-1);
     if (!lastMove) return { ok: false, error: "There is no move to redo." };
 
-    set({
+    const position = {
       fen: lastMove.fenAfter,
       moves: [...moves, ...replayed],
       undoneMoves: undoneMoves.slice(count),
-    });
+    };
+    set({ ...position, ...protectLaterMoves(get(), position) });
     return { ok: true, value: replayed };
   },
-  setAiSide: (aiSide) => set({ aiSide, isAiPaused: false }),
-  setIsAiPaused: (isAiPaused) => set({ isAiPaused }),
-  resetBoard: () => set({ fen: STARTING_FEN, moves: [], undoneMoves: [] }),
+  goToMove: (moveCount) => {
+    const { moves, undoneMoves } = get();
+    if (moveCount === moves.length) return;
+
+    const allMoves = [...moves, ...undoneMoves];
+    const movesBefore = allMoves.slice(0, moveCount);
+    const position = {
+      fen: movesBefore.at(-1)?.fenAfter ?? STARTING_FEN,
+      moves: movesBefore,
+      undoneMoves: allMoves.slice(moveCount),
+    };
+    set({ ...position, ...protectLaterMoves(get(), position) });
+  },
+  setAiSide: (aiSide) =>
+    set({ aiSide, isAiPaused: false, isPausedByJump: false }),
+  setIsAiPaused: (isAiPaused) => set({ isAiPaused, isPausedByJump: false }),
+  resetBoard: () =>
+    set({
+      fen: STARTING_FEN,
+      moves: [],
+      undoneMoves: [],
+      ...withoutJumpPause(get()),
+    }),
   startNewGame: () => {
     get().resetBoard();
     set(({ newGameCount }) => ({ newGameCount: newGameCount + 1 }));

@@ -13,11 +13,15 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         ghost: "hover:bg-accent hover:text-accent-foreground",
+        /** The place in a list that the board shows, in the board's own blue. */
+        current: "bg-board-last-move text-foreground",
       },
       size: {
         default: "min-h-9 px-4 py-2",
         /** As tall as a one-line text field, for placing beside one. */
         field: "min-h-11 px-4 py-2",
+        /** For many buttons close together, such as a list of moves. */
+        compact: "min-h-8 px-2",
         /** A square for a single icon. */
         icon: "size-9 pointer-coarse:min-w-11",
       },
