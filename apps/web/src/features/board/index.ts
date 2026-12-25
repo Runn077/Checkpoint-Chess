@@ -5,3 +5,4 @@ export { NewGameButton } from "./components/new-game-button";
 export { SidePicker } from "./components/side-picker";
 export { activeAiSide, type GameMove, useGameStore } from "./store";
 export { boardToolHandlers } from "./tool-handlers";
+export { useBoardViewStore } from "./view-store";

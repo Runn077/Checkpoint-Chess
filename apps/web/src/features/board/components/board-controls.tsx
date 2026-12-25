@@ -41,7 +41,9 @@ export function BoardControls({ children, gameInfo }: BoardControlsProps) {
         />
         {children}
       </div>
-      <div className="justify-self-end sm:justify-self-start">{gameInfo}</div>
+      <div className="flex items-center gap-2 justify-self-end sm:justify-self-start">
+        {gameInfo}
+      </div>
     </div>
   );
 }

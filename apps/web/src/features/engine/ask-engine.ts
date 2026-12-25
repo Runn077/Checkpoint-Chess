@@ -10,7 +10,7 @@ type Question<Answer> = {
   commands: string[];
   /** Reads the answer from a line of output. Null if it isn't in that line. */
   parseAnswer: (line: string) => Answer | null;
-  abortSignal: AbortSignal;
+  abortSignal?: AbortSignal;
   /** Called at once when the engine is shut down, so nobody uses it again. */
   onShutDown?: () => void;
 };
@@ -48,7 +48,9 @@ export function askEngine<Answer>(
       () => giveUp("Stockfish took too long to answer."),
       ENGINE_TIMEOUT_MS,
     );
-    abortSignal.addEventListener("abort", () => giveUp("Stopped."), { signal });
+    abortSignal?.addEventListener("abort", () => giveUp("Stopped."), {
+      signal,
+    });
     engine.addEventListener(
       "error",
       () => giveUp("Stockfish couldn't load, or it crashed."),

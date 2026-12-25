@@ -82,7 +82,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Type
 
-- **Geist Sans** for the interface and **Geist Mono** for moves, evaluations and clocks. Load both with `next/font`.
+- **Geist Sans** for the interface and **Geist Mono** for moves and clocks. Load both with `next/font`.
 - Weights: 400 for text, 500 for labels and buttons, 600 for headings. Nothing heavier.
 
 | Class       | Size | Use                           |
@@ -110,7 +110,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 **Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the chat fills the rest.
 
-New features go in the right-hand panel or in the controls under the board. The board doesn't move or shrink to make room for them.
+New features go in the right-hand panel or in the controls under the board. The board doesn't move or shrink to make room for them, except for the [evaluation bar](#evaluation-bar).
 
 ## Components
 
@@ -125,6 +125,13 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI.
 - **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label is on the line above the buttons.
+
+### Evaluation bar
+
+- A narrow bar along the left edge of the board shows who is ahead: `foreground` for White and `secondary` for Black. White's part is at White's side of the board, so it turns with the board.
+- It is 24px wide, to fit `M12`. The board moves 14px right, half the bar and its gap, to make room in the page's padding, so it keeps its size on every screen.
+- The score is inside the bar, at the end of the side that is ahead: `0.3` is a lead of 0.3 pawns, `M3` means that side can force checkmate in 3 moves, and a finished game shows its result. It uses Geist Sans, because Geist Mono is too wide for the bar. A tooltip says the same in a sentence.
+- Stockfish always scores at full strength, whatever strength it plays at. The last score stays until the next one is ready.
 
 ### Opening name
 

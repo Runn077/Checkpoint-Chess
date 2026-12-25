@@ -1,8 +1,13 @@
 // Stockfish talks in lines of text called UCI, the standard for chess engines.
 
+import type { EngineScore } from "@chess-chat/chess-core";
+
 const BEST_MOVE_LINE = /^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/;
 const SCORED_MOVE_LINE =
   /^info depth (\d+) .*\bscore (cp|mate) (-?\d+) .*\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/;
+/** Leaves out rough scores, which are only a lower or upper bound. */
+const EXACT_SCORE_LINE =
+  /^info depth .*\bscore (cp|mate) (-?\d+)(?! (?:lower|upper)bound)\b/;
 const RATING_LIMITS_LINE = /^option name UCI_Elo .*\bmin (\d+) max (\d+)/;
 
 /** No chess position has more legal moves than this. */
@@ -86,6 +91,16 @@ export function parseScoredMove(line: string): ScoredMove | null {
     move,
     score: unit === "mate" ? mateScore(score) : score,
     depth: Number(depth),
+  };
+}
+
+/** Reads the score of the position being searched. Null for any other line. */
+export function parseScore(line: string): EngineScore | null {
+  const [, unit, amount] = EXACT_SCORE_LINE.exec(line) ?? [];
+  if (amount === undefined) return null;
+  return {
+    unit: unit === "mate" ? "mate" : "centipawns",
+    amount: Number(amount),
   };
 }
 

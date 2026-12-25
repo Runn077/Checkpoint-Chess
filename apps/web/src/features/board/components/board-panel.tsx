@@ -7,6 +7,8 @@ import { Board } from "./board";
 import { BoardControls } from "./board-controls";
 
 type BoardPanelProps = {
+  /** Shown along the left edge of the board, such as the evaluation. */
+  sideBar?: ReactNode;
   /** Buttons of other features, shown after undo and redo. */
   extraControls?: ReactNode;
   /** Shown beside the controls, such as the name of the opening. */
@@ -17,6 +19,7 @@ type BoardPanelProps = {
 
 /** The board with its controls directly below, centered in its parent. */
 export function BoardPanel({
+  sideBar,
   extraControls,
   gameInfo,
   status,
@@ -24,8 +27,10 @@ export function BoardPanel({
   return (
     <div className="flex size-full flex-col justify-center gap-4">
       {/* Starts as a full-width square and shrinks if the height is short. */}
-      <div className="aspect-square min-h-0 w-full">
-        <Board />
+      {/* Moved right by half the side bar and its gap, which centers the two
+          together and fits the bar in the page's padding. */}
+      <div className="relative left-3.5 aspect-square min-h-0 w-full">
+        <Board sideBar={sideBar} />
       </div>
       <BoardControls gameInfo={gameInfo}>{extraControls}</BoardControls>
       {status}

@@ -2,6 +2,7 @@
 // mouse, touch or keyboard. Next.js still sends its first HTML from the server.
 "use client";
 
+import type { ReactNode } from "react";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { boardTheme } from "../board-theme";
 import { usePieceSelection } from "../hooks/use-piece-selection";
@@ -15,8 +16,13 @@ const PIECE_MOVE_MS = 200;
 /** How far the pointer moves before a click becomes a drag. */
 const DRAG_START_PX = 4;
 
+type BoardProps = {
+  /** A narrow bar as tall as the board. It takes no room from the board. */
+  sideBar?: ReactNode;
+};
+
 /** The largest square board that fits its parent. */
-export function Board() {
+export function Board({ sideBar }: BoardProps) {
   const fen = useGameStore((state) => state.fen);
   const playMove = useGameStore((state) => state.playMove);
   const lastMove = useGameStore((state) => state.moves.at(-1));
@@ -41,27 +47,30 @@ export function Board() {
       aria-label="Chessboard"
       className="@container-size flex size-full items-center justify-center"
     >
-      <div className="aspect-square w-[min(100cqw,100cqh)] overflow-hidden rounded-sm">
-        <Chessboard
-          options={{
-            ...boardTheme,
-            pieces: boardPieces,
-            position: fen,
-            boardOrientation: isFlipped ? "black" : "white",
-            squareStyles: squareHighlights({
-              lastMove,
-              selectedSquare,
-              targets,
-            }),
-            onSquareClick: ({ square }) => clickSquare(square),
-            onPieceDrag: ({ square }) => selectSquare(square),
-            onPieceDrop: handlePieceDrop,
-            dragActivationDistance: DRAG_START_PX,
-            allowDrawingArrows: false,
-            animationDurationInMs: PIECE_MOVE_MS,
-            showAnimations: !isReducedMotion,
-          }}
-        />
+      <div className="relative aspect-square w-[min(100cqw,100cqh)]">
+        <div className="absolute inset-y-0 right-full mr-1 w-6">{sideBar}</div>
+        <div className="size-full overflow-hidden rounded-sm">
+          <Chessboard
+            options={{
+              ...boardTheme,
+              pieces: boardPieces,
+              position: fen,
+              boardOrientation: isFlipped ? "black" : "white",
+              squareStyles: squareHighlights({
+                lastMove,
+                selectedSquare,
+                targets,
+              }),
+              onSquareClick: ({ square }) => clickSquare(square),
+              onPieceDrag: ({ square }) => selectSquare(square),
+              onPieceDrop: handlePieceDrop,
+              dragActivationDistance: DRAG_START_PX,
+              allowDrawingArrows: false,
+              animationDurationInMs: PIECE_MOVE_MS,
+              showAnimations: !isReducedMotion,
+            }}
+          />
+        </div>
       </div>
     </section>
   );

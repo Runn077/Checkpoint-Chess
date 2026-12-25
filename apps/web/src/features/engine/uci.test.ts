@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseBestMove,
   parseRatingLimits,
+  parseScore,
   parseScoredMove,
   scoreMovesCommands,
   searchCommands,
@@ -98,6 +99,16 @@ describe("parseScoredMove", () => {
       expect(parseScoredMove(line)).toBeNull();
     },
   );
+});
+
+describe("parseScore", () => {
+  it.each([
+    ["a score", "cp -35 nodes 9", { unit: "centipawns", amount: -35 }],
+    ["a checkmate", "mate 3 nodes 9", { unit: "mate", amount: 3 }],
+    ["a rough score", "cp 135 lowerbound nodes 9", null],
+  ])("reads %s", (_name, score, parsed) => {
+    expect(parseScore(`info depth 9 multipv 1 score ${score}`)).toEqual(parsed);
+  });
 });
 
 describe("parseRatingLimits", () => {

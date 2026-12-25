@@ -5,6 +5,13 @@ export {
   type GameStatus,
   type PositionDescription,
 } from "./describe-position";
+export {
+  type EngineScore,
+  type Evaluation,
+  evaluationFromScore,
+  finalEvaluation,
+  whiteShare,
+} from "./evaluation";
 export { type LegalTarget, legalTargets } from "./legal-targets";
 export { findOpening } from "./openings/find-opening";
 export {

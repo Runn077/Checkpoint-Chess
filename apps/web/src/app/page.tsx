@@ -9,6 +9,7 @@ import {
   EngineControls,
   StrengthPicker,
 } from "@/features/engine";
+import { EvaluationBar, EvaluationError } from "@/features/evaluation";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { BoardChat } from "@/lib/board-chat";
@@ -20,6 +21,7 @@ export default function HomePage() {
       <h1 className="sr-only">Chess Chat</h1>
       <div className="max-h-3/5 w-full p-4 lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">
         <BoardPanel
+          sideBar={<EvaluationBar />}
           extraControls={
             <>
               <EngineControls />
@@ -31,7 +33,12 @@ export default function HomePage() {
               </OptionsMenu>
             </>
           }
-          gameInfo={<OpeningName />}
+          gameInfo={
+            <>
+              <EvaluationError />
+              <OpeningName />
+            </>
+          }
           status={<AutoPlayStatus />}
         />
       </div>
