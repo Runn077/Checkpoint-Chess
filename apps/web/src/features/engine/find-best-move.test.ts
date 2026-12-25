@@ -1,6 +1,8 @@
 import { STARTING_FEN } from "@chess-chat/chess-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ENGINE_TIMEOUT_MS, findBestMove } from "./find-best-move";
+import { ENGINE_TIMEOUT_MS } from "./ask-engine";
+import { findBestMove } from "./find-best-move";
+import { readRatingLimits } from "./read-rating-limits";
 
 /** Stands in for the browser's Worker, which Node.js doesn't have. */
 class FakeWorker extends EventTarget {
@@ -25,7 +27,7 @@ function newestWorker() {
 }
 
 function search(abortSignal = new AbortController().signal) {
-  return findBestMove(STARTING_FEN, abortSignal);
+  return findBestMove(STARTING_FEN, { rating: null, abortSignal });
 }
 
 beforeEach(() => {
@@ -77,5 +79,22 @@ describe("findBestMove", () => {
     stop.abort();
     expect(await stopped).toMatchObject({ ok: false });
     expect(newestWorker().terminate).toHaveBeenCalled();
+  });
+});
+
+describe("readRatingLimits", () => {
+  it("reads them without disturbing a search", async () => {
+    const running = search();
+    const searchEngine = newestWorker();
+
+    const limits = readRatingLimits(new AbortController().signal);
+    const limitsEngine = newestWorker();
+    expect(limitsEngine).not.toBe(searchEngine);
+    limitsEngine.say("option name UCI_Elo type spin default 5 min 5 max 9");
+    expect(await limits).toEqual({ ok: true, value: { min: 5, max: 9 } });
+    expect(limitsEngine.terminate).toHaveBeenCalled();
+
+    searchEngine.say("bestmove e2e4");
+    expect(await running).toEqual({ ok: true, value: "e2e4" });
   });
 });

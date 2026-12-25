@@ -1,6 +1,8 @@
+import { STARTING_FEN } from "@chess-chat/chess-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameStore } from "@/features/board";
 import { findBestMove } from "./find-best-move";
+import { useStrengthStore } from "./strength-store";
 import { engineToolHandlers } from "./tool-handlers";
 
 vi.mock("./find-best-move");
@@ -19,6 +21,7 @@ function movesPlayed() {
 beforeEach(() => {
   vi.resetAllMocks();
   useGameStore.getState().resetBoard();
+  useStrengthStore.setState({ rating: null });
 });
 
 describe("playEngineMove", () => {
@@ -29,6 +32,16 @@ describe("playEngineMove", () => {
       value: "Played 1. Nf3",
     });
     expect(movesPlayed()).toEqual(["Nf3"]);
+  });
+
+  it("plays at the chosen rating", async () => {
+    vi.mocked(findBestMove).mockResolvedValue({ ok: true, value: "g1f3" });
+    useStrengthStore.setState({ rating: 1500 });
+    await playEngineMove("White");
+    expect(findBestMove).toHaveBeenCalledWith(
+      STARTING_FEN,
+      expect.objectContaining({ rating: 1500 }),
+    );
   });
 
   it("doesn't move for the side that isn't to move", async () => {

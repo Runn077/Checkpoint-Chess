@@ -118,8 +118,9 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
-- **Options.** A gear button that opens a popover with settings and rare actions: side picker, flip board, new game. Each feature provides its own options, and `page.tsx` lists them inside `OptionsMenu`.
+- **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish rating, flip board, new game. Each feature provides its own options, and `page.tsx` lists them inside `OptionsMenu`.
 - **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
+- **Stockfish rating.** A slider over the ratings Stockfish supports, with full strength, the default, at the right end. A box beside the label takes an exact rating. Empty means full strength, and a number outside the range becomes the nearest supported rating. A line below says that ratings are approximate. A change applies from Stockfish's next move and lasts through new games.
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI.
 - **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label has its own line above the buttons.

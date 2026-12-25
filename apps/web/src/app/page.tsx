@@ -4,7 +4,11 @@ import {
   NewGameButton,
   SidePicker,
 } from "@/features/board";
-import { AutoPlayStatus, EngineControls } from "@/features/engine";
+import {
+  AutoPlayStatus,
+  EngineControls,
+  StrengthPicker,
+} from "@/features/engine";
 import { OptionsMenu } from "@/features/options";
 import { BoardChat } from "@/lib/board-chat";
 
@@ -20,6 +24,7 @@ export default function HomePage() {
               <EngineControls />
               <OptionsMenu>
                 <SidePicker />
+                <StrengthPicker />
                 <FlipBoardButton />
                 <NewGameButton />
               </OptionsMenu>

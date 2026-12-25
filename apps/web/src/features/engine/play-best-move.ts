@@ -1,13 +1,15 @@
 import type { ToolOutcome } from "@chess-chat/ai";
 import { useGameStore } from "@/features/board";
 import { findBestMove } from "./find-best-move";
+import { useStrengthStore } from "./strength-store";
 
 /** Plays Stockfish's choice for a position, unless the board changes meanwhile. */
 export async function playBestMove(
   fen: string,
   abortSignal: AbortSignal,
 ): Promise<ToolOutcome> {
-  const bestMove = await findBestMove(fen, abortSignal);
+  const { rating } = useStrengthStore.getState();
+  const bestMove = await findBestMove(fen, { rating, abortSignal });
   if (!bestMove.ok) {
     // Stopping it is not a problem to look into.
     if (!abortSignal.aborted) console.error(bestMove.error);

@@ -45,9 +45,9 @@ describe("startAutoMove", () => {
 
   it("isn't slow or failed after it is canceled", async () => {
     vi.mocked(findBestMove).mockImplementation(
-      (_fen, signal) =>
+      (_fen, { abortSignal }) =>
         new Promise((resolve) => {
-          signal.addEventListener("abort", () =>
+          abortSignal.addEventListener("abort", () =>
             resolve({ ok: false, error: "Stopped." }),
           );
         }),
