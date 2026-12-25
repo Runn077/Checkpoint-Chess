@@ -1,6 +1,7 @@
 import { applyMove, type PlayedMove } from "../apply-move";
 import { STARTING_FEN } from "../starting-fen";
-import { type OpeningBook, positionKey } from "./opening-book";
+import type { OpeningBook } from "./opening-book";
+import { positionKey } from "./position-key";
 
 export type KnownMove = Pick<PlayedMove, "san" | "label">;
 

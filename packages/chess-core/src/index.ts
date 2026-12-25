@@ -12,6 +12,11 @@ export {
   followBook,
   type KnownMove,
 } from "./openings/follow-book";
+export {
+  createOpeningNames,
+  nameOpening,
+  type OpeningNames,
+} from "./openings/name-opening";
 export { createOpeningBook, type OpeningBook } from "./openings/opening-book";
 export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
 export type { Result } from "./result";

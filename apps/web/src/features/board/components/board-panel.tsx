@@ -9,19 +9,25 @@ import { BoardControls } from "./board-controls";
 type BoardPanelProps = {
   /** Buttons of other features, shown after undo and redo. */
   extraControls?: ReactNode;
+  /** Shown beside the controls, such as the name of the opening. */
+  gameInfo?: ReactNode;
   /** Shown under the controls, such as a problem with the AI's move. */
   status?: ReactNode;
 };
 
 /** The board with its controls directly below, centered in its parent. */
-export function BoardPanel({ extraControls, status }: BoardPanelProps) {
+export function BoardPanel({
+  extraControls,
+  gameInfo,
+  status,
+}: BoardPanelProps) {
   return (
     <div className="flex size-full flex-col justify-center gap-4">
       {/* Starts as a full-width square and shrinks if the height is short. */}
       <div className="aspect-square min-h-0 w-full">
         <Board />
       </div>
-      <BoardControls>{extraControls}</BoardControls>
+      <BoardControls gameInfo={gameInfo}>{extraControls}</BoardControls>
       {status}
     </div>
   );

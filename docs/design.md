@@ -124,7 +124,13 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **Stockfish rating.** Shown when Rating is selected. A slider over the ratings Stockfish supports, with full strength, the default, at the right end. A box beside it takes an exact rating. Empty means full strength, and a number outside the range becomes the nearest supported rating. A line below says that ratings are approximate.
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI.
-- **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label has its own line above the buttons.
+- **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label is on the line above the buttons.
+
+### Opening name
+
+- A `muted-foreground` label beside the buttons under the board names the current opening. On phones it shares the line with the "AI plays" label. A name that doesn't fit is cut off, so the board never moves.
+- It goes by the position, not the order of the moves. Between and after the known positions it keeps the last name.
+- It is hidden during opening practice, because the panel already names the opening.
 
 ### Opening practice
 

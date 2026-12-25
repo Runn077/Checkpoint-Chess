@@ -1,6 +1,6 @@
-import { applyMove } from "../apply-move";
-import { STARTING_FEN } from "../starting-fen";
 import type { OpeningLine } from "./parse-openings";
+import { playLines } from "./play-lines";
+import { positionKey } from "./position-key";
 
 export type OpeningBook = {
   name: string;
@@ -10,14 +10,6 @@ export type OpeningBook = {
    */
   movesByPosition: ReadonlyMap<string, string[]>;
 };
-
-/** The parts of a FEN that make a position, without its two move counters. */
-const POSITION_FIELDS = 4;
-
-/** The same for equal positions, even if the moves came in another order. */
-export function positionKey(fen: string): string {
-  return fen.split(" ").slice(0, POSITION_FIELDS).join(" ");
-}
 
 /** Collects the moves that lead to an opening and every known line after it. */
 export function createOpeningBook(
@@ -55,30 +47,12 @@ function startsOf(lines: OpeningLine[], name: string): string[][] {
 /** For each position, how many lines continue with each move. */
 function countLines(lines: OpeningLine[]): Map<string, Map<string, number>> {
   const counts = new Map<string, Map<string, number>>();
-  // Lines share most of their moves, and working out a position is slow.
-  const fenAfter = new Map<string, string>();
-
-  for (const { moves } of lines) {
-    let fen = STARTING_FEN;
-    for (const san of moves) {
-      const step = `${fen} ${san}`;
-      const nextFen = fenAfter.get(step) ?? playMove(fen, san);
-      // The rest of a line with a mistake in it can't be used.
-      if (nextFen === null) break;
-      fenAfter.set(step, nextFen);
-
-      const moveCounts = movesAt(counts, fen);
-      moveCounts.set(san, (moveCounts.get(san) ?? 0) + 1);
-      movesAt(counts, nextFen);
-      fen = nextFen;
-    }
+  for (const { san, fenBefore, fenAfter } of playLines(lines).flat()) {
+    const moveCounts = movesAt(counts, fenBefore);
+    moveCounts.set(san, (moveCounts.get(san) ?? 0) + 1);
+    movesAt(counts, fenAfter);
   }
   return counts;
-}
-
-function playMove(fen: string, san: string): string | null {
-  const result = applyMove(fen, san);
-  return result.ok ? result.value.fenAfter : null;
 }
 
 function movesAt(

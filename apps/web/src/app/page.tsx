@@ -9,6 +9,7 @@ import {
   EngineControls,
   StrengthPicker,
 } from "@/features/engine";
+import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { BoardChat } from "@/lib/board-chat";
 
@@ -30,6 +31,7 @@ export default function HomePage() {
               </OptionsMenu>
             </>
           }
+          gameInfo={<OpeningName />}
           status={<AutoPlayStatus />}
         />
       </div>
