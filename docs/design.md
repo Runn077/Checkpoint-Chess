@@ -49,7 +49,7 @@ The squares are gray so that the blue highlights stand out.
 | `board-selected`  | `primary` at 60%        | The selected piece's square                     |
 | `board-legal`     | `background` at 35%     | Dot on an empty legal square, ring on a capture |
 | `board-check`     | `destructive` at 65%    | The king's square when in check                 |
-| `board-arrow`     | `primary` at 85%        | The move the AI is showing                      |
+| `board-arrow`     | `primary` at 85%        | A move to point out, such as the best one       |
 | `board-arrow-alt` | `foreground` at 60%     | Alternative moves                               |
 
 Board coordinates use `background` on light squares and `foreground` on dark squares.
@@ -119,7 +119,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 - The board is centered in the space left of the side panel and grows as large as the height and width allow. It always stays square.
 - The [side panel](#side-panel) is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
-- Board controls sit directly below the board: which side the AI plays, undo, redo, play next move, pause, options.
+- Board controls sit directly below the board: which side the AI plays, undo, redo, play next move, pause, show best move, options.
 
 **Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the side panel fills the rest.
 
@@ -129,7 +129,7 @@ New features go in the right-hand panel or in the controls under the board. The 
 
 Use shadcn/ui components. Change their look through tokens or variants, not with one-off classes where they're used.
 
-- **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, and `destructive` for actions that can't be undone.
+- **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, whose icon is blue while they are switched on, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
 - **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, flip board, new game. Each feature provides its own options, and `page.tsx` lists them inside `OptionsMenu`.
 - **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
@@ -138,6 +138,13 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI. The left and right arrow keys do the same as the buttons, except in a slider, a menu or a message being typed. An empty message box doesn't block them. `features/board/shortcuts.ts` lists the keys.
 - **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label is on the line above the buttons.
+
+### Best move
+
+- "Show best move", a lightbulb under the board, draws the best move as a `board-arrow` arrow. It plays nothing and uses no AI request. Selecting it again hides the arrow, and so does any change to the game.
+- It is Stockfish's move at full strength, whatever strength it plays at. It comes from the same analysis as the evaluation bar and the move ratings, so playing it earns Best or Textbook.
+- During opening practice it is still Stockfish's move, which may leave the opening. "Play next move" plays the opening's.
+- It is disabled on the AI's turn unless the AI is paused, when the game is over, and where Stockfish failed, which has its own "Try again".
 
 ### Side panel
 

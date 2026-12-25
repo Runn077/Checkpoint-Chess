@@ -5,7 +5,7 @@
 import { STARTING_FEN } from "@chess-chat/chess-core";
 import type { ReactNode } from "react";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
-import { boardTheme } from "../board-theme";
+import { type BoardArrow, boardTheme, themedArrows } from "../board-theme";
 import { PIECE_MOVE_MS } from "../constants";
 import { usePieceSelection } from "../hooks/use-piece-selection";
 import { useReducedMotion } from "../hooks/use-reduced-motion";
@@ -22,10 +22,12 @@ const DRAG_START_PX = 4;
 type BoardProps = {
   /** A narrow bar as tall as the board. It takes no room from the board. */
   sideBar?: ReactNode;
+  /** Moves to point out, such as the best one. */
+  arrows?: BoardArrow[];
 };
 
 /** The largest square board that fits its parent. */
-export function Board({ sideBar }: BoardProps) {
+export function Board({ sideBar, arrows = [] }: BoardProps) {
   const playMove = useGameStore((state) => state.playMove);
   const isFlipped = useBoardViewStore((state) => state.isFlipped);
   const { selectedSquare, targets, selectSquare, clickSquare } =
@@ -79,6 +81,7 @@ export function Board({ sideBar }: BoardProps) {
               onPieceDrag: ({ square }) => selectSquare(square),
               onPieceDrop: handlePieceDrop,
               dragActivationDistance: DRAG_START_PX,
+              arrows: themedArrows(arrows),
               allowDrawingArrows: false,
               animationDurationInMs: PIECE_MOVE_MS,
               showAnimations: !isReducedMotion,

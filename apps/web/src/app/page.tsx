@@ -1,9 +1,5 @@
-import {
-  BoardPanel,
-  FlipBoardButton,
-  NewGameButton,
-  SidePicker,
-} from "@/features/board";
+import { BestMoveButton } from "@/features/best-move";
+import { FlipBoardButton, NewGameButton, SidePicker } from "@/features/board";
 import {
   AutoPlayStatus,
   EngineControls,
@@ -14,6 +10,7 @@ import { MoveHistory } from "@/features/history";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { RatingError } from "@/features/ratings";
+import { GameBoard } from "@/lib/game-board";
 import { SidePanel } from "@/lib/side-panel";
 
 // Next.js: app/page.tsx is the "/" route. It renders on the server by default.
@@ -22,11 +19,12 @@ export default function HomePage() {
     <main className="flex h-dvh flex-col lg:flex-row">
       <h1 className="sr-only">Chess Chat</h1>
       <div className="max-h-3/5 w-full p-4 lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">
-        <BoardPanel
+        <GameBoard
           sideBar={<EvaluationBar />}
           extraControls={
             <>
               <EngineControls />
+              <BestMoveButton />
               <OptionsMenu>
                 <SidePicker />
                 <StrengthPicker />

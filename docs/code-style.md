@@ -7,7 +7,7 @@ How we write and organize code. The main goal is that **a new feature can be add
 ```
 apps/web/src/
   app/              Routes only: page.tsx, layout.tsx, api/*/route.ts
-  features/         One folder per feature: board, chat, engine, evaluation, history, openings, ratings
+  features/         One folder per feature: best-move, board, chat, engine, evaluation, history, openings, ratings
   lib/              Code that connects features, such as the AI tool handlers
 packages/
   chess-core/       Chess rules and game logic. No React, no network
