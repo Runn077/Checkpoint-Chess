@@ -171,14 +171,18 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Player page
 
 - Each player has a page at `/player/<username>`, which can be shared. It lists their games of the last 90 days, the most it looks back. It uses no AI request and no Stockfish.
-- Under the username, one segmented control chooses the time control and another 7, 30 or 90 days, the default. Everything on the page follows both, at once, because the games are already loaded. The address keeps the choices, as in `?time=blitz&days=30`.
-- The time controls are Rapid, Blitz, Bullet and Daily, because chess.com keeps a rating for each. Only those with games in the 90 days are shown. The page opens on the one with the most games.
+- The newest month shows as soon as it is here, and the older ones are added one after another. The page waits until it has 50 games or all of them, because the first days of a month can have too few.
+  - Nothing on the page jumps while older games arrive. They only go to the end of the list, the time control the page opened on stays, and the list keeps its place.
+  - A number that needs games from the chosen days that aren't here yet is a dash with "Loading". It never shows a count that is still growing. The line above the list says that the rest is loading. 7 or 30 days are often complete before 90.
+  - When an older month can't be loaded, the games that are here stay. The line above the list says that older ones are missing, with "Try again" beside the heading, which carries on from there. The numbers cover the games that are here, in `muted-foreground`.
+- Under the username, one segmented control chooses the time control and another 7, 30 or 90 days, the default. Everything on the page follows both, without loading anything again. The address keeps the choices, as in `?time=blitz&days=30`.
+- The time controls are Rapid, Blitz, Bullet and Daily, because chess.com keeps a rating for each. Only those with games in the 90 days are shown. The page opens on the one with the most games among the first that are loaded.
 - Three `card` boxes above the list show the rating, the games and the win rate. They are hidden when the chosen days have no games.
-  - The rating is the one after the newest rated game. Under it is the change since the last rated game before the chosen days, or since the first loaded one if there is none before. Unrated games don't count here.
+  - The rating is the one after the newest rated game. Under it is the change since the last rated game before the chosen days, or since the first one in them if there is none before. Unrated games don't count here.
   - The games are split into won, drawn and lost, including unrated ones, so the numbers match the list.
   - The win rate is the share of games won, so a draw is not a win. It is also shown as White and as Black. Each needs at least ten games, and shows a dash until then, because a few games say little.
 - A row shows the opponent and the result, and in `muted-foreground` the side the player had, the time control and the date. The list starts with 50 games, and "Show more" adds 50.
-- Selecting a game opens it on the board like an [imported](#import-game) one, with the board turned to the side the player had. The line above the list warns when there is a game to lose.
+- Selecting a game opens it on the board like an [imported](#import-game) one, with the board turned to the side the player had. A line above the list warns when there is a game to lose.
 - The back button returns to the same place in the list, without loading it again for ten minutes.
 - Visiting the page keeps the game, the chat, an unsent message and the options. Stockfish waits until the board is back. A running chat reply carries on, unless another game is opened.
 - Variants and games from another starting position are left out, with a line that says so. Another line says that a new game can take up to a day to appear, because chess.com updates its public data late.

@@ -1,32 +1,30 @@
 import type { TimeClass } from "@checkpoint-chess/chesscom/player-games";
 import { expect, it } from "vitest";
 import { playerGame } from "./player-game-fixture";
-import { chooseTimeClass, playedTimeClasses } from "./time-class";
+import { mostPlayedTimeClass, pickableTimeClasses } from "./time-class";
 
-function playedIn(...timeClasses: TimeClass[]) {
-  return playedTimeClasses(
-    timeClasses.map((timeClass) => playerGame({ timeClass })),
-  );
+function gamesIn(...timeClasses: TimeClass[]) {
+  return timeClasses.map((timeClass) => playerGame({ timeClass }));
 }
 
-it("lists only the time classes with games, in a fixed order", () => {
-  expect(playedIn("daily", "blitz", "daily")).toEqual([
-    { timeClass: "blitz", count: 1 },
-    { timeClass: "daily", count: 2 },
+it("finds the time class with the most games", () => {
+  expect(mostPlayedTimeClass(gamesIn("rapid", "blitz", "blitz"))).toBe("blitz");
+});
+
+it("finds none without games", () => {
+  expect(mostPlayedTimeClass([])).toBeNull();
+});
+
+it("offers only the time classes with games, in a fixed order", () => {
+  const games = gamesIn("daily", "blitz", "daily");
+  expect(pickableTimeClasses(games, "rapid", true)).toEqual(["blitz", "daily"]);
+});
+
+it("offers the chosen time class while its games may still come", () => {
+  const games = gamesIn("blitz");
+  expect(pickableTimeClasses(games, "daily", false)).toEqual([
+    "blitz",
+    "daily",
   ]);
-});
-
-it.each([
-  ["the named one", "rapid", "rapid"],
-  ["the most played one without a name", null, "blitz"],
-  ["the most played one for a name without games", "bullet", "blitz"],
-  ["the most played one for other text", "fast", "blitz"],
-])("chooses %s", (_case, text, timeClass) => {
-  expect(chooseTimeClass(playedIn("rapid", "blitz", "blitz"), text)).toBe(
-    timeClass,
-  );
-});
-
-it("chooses none without games", () => {
-  expect(chooseTimeClass([], "blitz")).toBeNull();
+  expect(pickableTimeClasses(games, "fast", false)).toEqual(["blitz"]);
 });

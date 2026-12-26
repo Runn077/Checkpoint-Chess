@@ -41,12 +41,17 @@ it("compares with the last rating before the range", () => {
   expect(ratingTrend(games, games.slice(0, 2))).toEqual({
     current: 1530,
     change: 20,
+    hasEarlierGame: true,
   });
 });
 
 it("compares with the first game when nothing before the range is loaded", () => {
   const games = gamesWithRatings(1490, 1520, 1510);
-  expect(ratingTrend(games, games)).toEqual({ current: 1490, change: -20 });
+  expect(ratingTrend(games, games)).toEqual({
+    current: 1490,
+    change: -20,
+    hasEarlierGame: false,
+  });
 });
 
 it("leaves unrated games out of the rating", () => {
@@ -59,17 +64,26 @@ it("leaves unrated games out of the rating", () => {
   expect(ratingTrend(games, games.slice(0, 3))).toEqual({
     current: 1510,
     change: 10,
+    hasEarlierGame: true,
   });
 });
 
 it("shows no change without a rated game in the range", () => {
   const games = gamesWithRatings(1510, 1500);
-  expect(ratingTrend(games, [])).toEqual({ current: 1510, change: null });
+  expect(ratingTrend(games, [])).toEqual({
+    current: 1510,
+    change: null,
+    hasEarlierGame: true,
+  });
 });
 
 it("shows no change for a single rated game", () => {
   const games = gamesWithRatings(1510);
-  expect(ratingTrend(games, games)).toEqual({ current: 1510, change: null });
+  expect(ratingTrend(games, games)).toEqual({
+    current: 1510,
+    change: null,
+    hasEarlierGame: false,
+  });
 });
 
 it("has no rating without rated games", () => {

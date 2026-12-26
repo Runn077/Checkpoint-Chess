@@ -1,13 +1,15 @@
 import { type PlayedMove, parsePgn } from "@checkpoint-chess/chess-core";
 import type {
   PlayerGame,
+  PlayerGamesProblem,
   TimeClass,
 } from "@checkpoint-chess/chesscom/player-games";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useState } from "react";
 import { useHasGame } from "@/features/board";
 import type { DayRange } from "../day-range";
-import { countWords, TIME_CLASS_WORDS } from "../game-words";
+import { gamesLine } from "../games-line";
+import type { OlderGames } from "../load-months";
 import { usePlayerGamesStore } from "../store";
 import { GameRow } from "./game-row";
 
@@ -17,6 +19,10 @@ export type OpenGame = (moves: PlayedMove[], side: PlayerGame["side"]) => void;
 type GameListProps = {
   /** The games of the chosen days and time class, newest first. */
   games: PlayerGame[];
+  /** Whether all games of the chosen days are here. */
+  restOfRange: OlderGames;
+  /** Why some aren't, if loading them failed. */
+  problem: PlayerGamesProblem | null;
   /** Null for a player without any games. */
   timeClass: TimeClass | null;
   days: DayRange;
@@ -27,18 +33,24 @@ type GameListProps = {
 /** A player's games to pick one from. */
 export function GameList({
   games,
+  restOfRange,
+  problem,
   timeClass,
   days,
   hasOtherVariants,
   onOpen,
 }: GameListProps) {
   const [error, setError] = useState<string | null>(null);
-  const { shownCount, showMore } = usePlayerGamesStore();
+  const { shownCount, showMore, loadMissing } = usePlayerGamesStore();
   const hasGame = useHasGame();
   const hasGames = games.length > 0;
-  const kind = timeClass
-    ? `${TIME_CLASS_WORDS[timeClass].toLowerCase()} games`
-    : "games";
+  const line = gamesLine({
+    count: games.length,
+    timeClass,
+    days,
+    rest: restOfRange,
+    problem,
+  });
 
   function openGame({ pgn, side }: PlayerGame) {
     const game = parsePgn(pgn);
@@ -48,15 +60,25 @@ export function GameList({
 
   return (
     <section aria-labelledby="games-heading" className="flex flex-col gap-2">
-      <h2 id="games-heading" className="font-semibold text-xl">
-        Games
-      </h2>
+      {/* As tall as the button, so the list stays in place when it shows. */}
+      <div className="flex min-h-8 items-center justify-between gap-2 pointer-coarse:min-h-11">
+        <h2 id="games-heading" className="font-semibold text-xl">
+          Games
+        </h2>
+        {restOfRange === "failed" && (
+          <Button variant="secondary" size="compact" onClick={loadMissing}>
+            Try again
+          </Button>
+        )}
+      </div>
       <p role="status" className="text-muted-foreground text-sm">
-        {hasGames
-          ? `${countWords(games.length)} ${kind} in the last ${days} days. Select one to analyze it.`
-          : `No ${kind} in the last ${days} days.`}
-        {hasGames && hasGame && " It replaces the game on the board."}
+        {line}
       </p>
+      {hasGames && hasGame && (
+        <p className="text-muted-foreground text-sm">
+          Opening a game replaces the one on the board.
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}

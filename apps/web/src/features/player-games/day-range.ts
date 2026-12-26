@@ -18,12 +18,30 @@ export function parseDayRange(text: string | null): DayRange {
   return DAY_RANGES.find((days) => String(days) === text) ?? DEFAULT_DAY_RANGE;
 }
 
+/** When a range starts, counted back from a time. */
+function startOf(days: DayRange, until: number) {
+  return until - days * MS_PER_DAY;
+}
+
 /** The games that ended in the last so many days, counted back from a time. */
 export function gamesWithin(
   games: PlayerGame[],
   days: DayRange,
   until: number,
 ): PlayerGame[] {
-  const oldestEnd = until - days * MS_PER_DAY;
+  const oldestEnd = startOf(days, until);
   return games.filter(({ endedAt }) => endedAt >= oldestEnd);
+}
+
+/**
+ * Whether games, newest first, go back further than a range. Then the older
+ * ones that are still to come can't be in it.
+ */
+export function coversRange(
+  games: PlayerGame[],
+  days: DayRange,
+  until: number,
+): boolean {
+  const oldest = games.at(-1);
+  return oldest !== undefined && oldest.endedAt < startOf(days, until);
 }

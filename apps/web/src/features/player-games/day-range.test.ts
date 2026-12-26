@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { gamesWithin, parseDayRange } from "./day-range";
+import { coversRange, gamesWithin, parseDayRange } from "./day-range";
 import { playerGame } from "./player-game-fixture";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
@@ -29,4 +29,11 @@ it("keeps only the games within the range, in their order", () => {
   expect(idsWithin(7)).toEqual(["2026-12-25", "2026-12-19"]);
   expect(idsWithin(30)).toEqual(["2026-12-25", "2026-12-19", "2026-12-18"]);
   expect(idsWithin(90)).toHaveLength(4);
+});
+
+it("covers a range once a game is older than its start", () => {
+  const games = ["2026-12-25", "2026-12-18"].map(gameEndedOn);
+  expect(coversRange(games, 7, NOW)).toBe(true);
+  expect(coversRange(games, 30, NOW)).toBe(false);
+  expect(coversRange([], 7, NOW)).toBe(false);
 });

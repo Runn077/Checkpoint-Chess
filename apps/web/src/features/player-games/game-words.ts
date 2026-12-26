@@ -4,6 +4,7 @@ import type {
   TimeClass,
 } from "@checkpoint-chess/chesscom/player-games";
 import type { DayRange } from "./day-range";
+import type { OlderGames } from "./load-months";
 import type { RatingTrend } from "./player-stats";
 
 const SECONDS_PER_MINUTE = 60;
@@ -50,6 +51,12 @@ export const TIME_CLASS_WORDS: Record<TimeClass, string> = {
   blitz: "Blitz",
   bullet: "Bullet",
   daily: "Daily",
+};
+
+/** What a number says while games it needs aren't here. */
+export const REST_WORDS: Record<Exclude<OlderGames, "loaded">, string> = {
+  loading: "Loading",
+  failed: "Older games are missing",
 };
 
 /** A time control as players say it, such as "3+2" or "10 min". */

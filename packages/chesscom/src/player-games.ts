@@ -16,6 +16,12 @@ export const usernameSchema = z
   .max(MAX_USERNAME_LENGTH)
   .regex(/^[\w-]+$/);
 
+/** A calendar month such as "2026-12", the way chess.com stores games. */
+export const monthSchema = z.string().regex(/^\d{4}-\d{2}$/);
+
+/** The months to ask for, newest first. */
+export const playerMonthsSchema = z.array(monthSchema);
+
 /** How chess.com groups time controls. Each group has its own rating. */
 export const timeClassSchema = z.enum(["rapid", "blitz", "bullet", "daily"]);
 
@@ -48,7 +54,7 @@ export type PlayerGame = z.infer<typeof playerGameSchema>;
 export const playerGamesSchema = z.object({
   /** The username with the capitals its owner chose, if a game shows them. */
   username: z.string(),
-  /** The last MAX_DAYS days, newest first. */
+  /** Newest first, and none older than MAX_DAYS days. */
   games: z.array(playerGameSchema),
   /** Whether games with other rules or another start were left out. */
   hasOtherVariants: z.boolean(),
@@ -56,7 +62,7 @@ export const playerGamesSchema = z.object({
 
 export type PlayerGames = z.infer<typeof playerGamesSchema>;
 
-/** Why a search failed, for the browser to explain. */
+/** Why a request failed, for the browser to explain. */
 export const playerGamesProblemSchema = z.enum([
   "invalid-username",
   "not-found",
@@ -66,5 +72,5 @@ export const playerGamesProblemSchema = z.enum([
 
 export type PlayerGamesProblem = z.infer<typeof playerGamesProblemSchema>;
 
-export type PlayerGamesResult =
-  { ok: true; value: PlayerGames } | { ok: false; problem: PlayerGamesProblem };
+export type ChesscomResult<T> =
+  { ok: true; value: T } | { ok: false; problem: PlayerGamesProblem };

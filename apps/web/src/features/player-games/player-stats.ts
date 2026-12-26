@@ -7,6 +7,8 @@ export type RatingTrend = {
   current: number;
   /** Null when there is no earlier rated game to compare with. */
   change: number | null;
+  /** Whether it compares with a game before the range, not one inside it. */
+  hasEarlierGame: boolean;
 };
 
 /** How many games ended each way. */
@@ -45,5 +47,6 @@ export function ratingTrend(
   return {
     current: newest.rating,
     change: canCompare ? newest.rating - start.rating : null,
+    hasEarlierGame: rated.length > ratedInRange.length,
   };
 }

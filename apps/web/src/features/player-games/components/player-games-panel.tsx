@@ -32,11 +32,7 @@ export function PlayerGamesPanel({
         <LoadProblem problem={state.problem} onRetry={retry} />
       )}
       {state.status === "found" && (
-        <FoundGames
-          found={state.found}
-          loadedAt={state.loadedAt}
-          onOpen={onOpenGame}
-        />
+        <FoundGames state={state} onOpen={onOpenGame} />
       )}
     </div>
   );
