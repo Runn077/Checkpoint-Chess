@@ -1,4 +1,4 @@
-import { STARTING_FEN } from "@chess-chat/chess-core";
+import { parsePgn, STARTING_FEN } from "@chess-chat/chess-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "./store";
 import { boardToolHandlers } from "./tool-handlers";
@@ -12,6 +12,7 @@ const {
   setIsAiPaused,
   resetBoard,
   startNewGame,
+  openGame,
 } = useGameStore.getState();
 const AI_MOVE = { isAiMove: true };
 
@@ -173,6 +174,56 @@ describe("startNewGame", () => {
     expect(useGameStore.getState().newGameCount).toBe(newGameCount);
     startNewGame();
     expect(useGameStore.getState().newGameCount).toBe(newGameCount + 1);
+  });
+});
+
+describe("openGame", () => {
+  function openShortGame() {
+    const game = parsePgn("1. e4 e5 2. Nf3");
+    if (!game.ok) throw new Error(game.error);
+    openGame(game.value);
+  }
+
+  it("replaces the game and steps through the new one move by move", () => {
+    setAiSide("black");
+    playMove("d4");
+    openShortGame();
+    expect(useGameStore.getState().fen).toBe(STARTING_FEN);
+    for (const played of [["e4"], ["e4", "e5"], ["e4", "e5", "Nf3"]]) {
+      redoMove();
+      expect(movesPlayed()).toEqual(played);
+    }
+  });
+
+  it("keeps the AI from moving, also at the end and after a new move", () => {
+    setAiSide("black");
+    openShortGame();
+    goToMove(3);
+    expect(useGameStore.getState().isAiPaused).toBe(true);
+    goToMove(2);
+    playMove("d4");
+    expect(useGameStore.getState().isAiPaused).toBe(true);
+  });
+
+  it("resumes the AI with a new game, also after opening two games", () => {
+    setAiSide("black");
+    openShortGame();
+    openShortGame();
+    startNewGame();
+    expect(useGameStore.getState().isAiPaused).toBe(false);
+  });
+
+  it("keeps a pause the person chose", () => {
+    setAiSide("black");
+    setIsAiPaused(true);
+    openShortGame();
+    startNewGame();
+    expect(useGameStore.getState().isAiPaused).toBe(true);
+  });
+
+  it("pauses nothing when the AI plays neither side", () => {
+    openShortGame();
+    expect(useGameStore.getState().isAiPaused).toBe(false);
   });
 });
 

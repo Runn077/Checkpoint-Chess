@@ -8,7 +8,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@chess-chat/ui/components/tabs";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { getBoardState, useGameStore } from "@/features/board";
 import { ChatPanel, useToolChat } from "@/features/chat";
 import { useAutoPlay } from "@/features/engine";
@@ -18,14 +18,13 @@ import {
   PracticePanel,
   usePracticeReply,
 } from "@/features/openings";
+import { TABS, useSidePanelStore } from "./side-panel-store";
 import { toolHandlers } from "./tool-handlers";
 
 /** Everything the AI knows about the board. */
 function getChatBoardState() {
   return { ...getBoardState(), practice: getPracticeState() };
 }
-
-const TABS = { analysis: "analysis", chat: "chat" } as const;
 
 type SidePanelProps = {
   /** What the Analysis tab shows about the game. */
@@ -37,7 +36,7 @@ type SidePanelProps = {
  * board. Opening practice shows above both.
  */
 export function SidePanel({ analysis }: SidePanelProps) {
-  const [tab, setTab] = useState<string>(TABS.chat);
+  const { tab, setTab } = useSidePanelStore();
   const chat = useToolChat({
     toolHandlers,
     getBoardState: getChatBoardState,

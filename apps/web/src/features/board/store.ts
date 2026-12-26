@@ -30,7 +30,15 @@ type GameStore = {
    * keeps the AI from replacing the later moves, and ends by itself.
    */
   isPausedByJump: boolean;
-  /** Goes up when the person starts a new game, but not when the AI does. */
+  /**
+   * Whether that pause came from opening a finished game. It lets the person
+   * step through the game and try moves, and ends with the next new game.
+   */
+  isPausedByOpenedGame: boolean;
+  /**
+   * Goes up when the person starts a new game or opens another one, but not
+   * when the AI does.
+   */
   newGameCount: number;
   /**
    * Plays a move for the side to move, given as squares or in standard
@@ -61,6 +69,12 @@ type GameStore = {
   resetBoard: () => void;
   /** Resets the board for the person, which also ends a running chat reply. */
   startNewGame: () => void;
+  /**
+   * Replaces the game with one played elsewhere, given as moves from the
+   * starting position. It opens before the first move, with the moves to redo,
+   * and pauses the AI. Like a new game, it ends a running chat reply.
+   */
+  openGame: (moves: PlayedMove[]) => void;
 };
 
 /** The side the AI moves for right now, which is none while it is paused. */
@@ -77,6 +91,21 @@ function withoutJumpPause({
   isPausedByJump,
 }: Pick<GameStore, "isAiPaused" | "isPausedByJump">) {
   return { isAiPaused: isAiPaused && !isPausedByJump, isPausedByJump: false };
+}
+
+/** Ends every pause that the person didn't choose. */
+function withoutAutomaticPause(
+  game: Pick<
+    GameStore,
+    "isAiPaused" | "isPausedByJump" | "isPausedByOpenedGame"
+  >,
+) {
+  const { isAiPaused, isPausedByJump } = withoutJumpPause(game);
+  return {
+    isAiPaused: isAiPaused && !game.isPausedByOpenedGame,
+    isPausedByJump,
+    isPausedByOpenedGame: false,
+  };
 }
 
 /** Pauses the AI if it would move in this position and replace later moves. */
@@ -97,6 +126,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   aiSide: "none",
   isAiPaused: false,
   isPausedByJump: false,
+  isPausedByOpenedGame: false,
   newGameCount: 0,
   playMove: (move, { isAiMove } = { isAiMove: false }) => {
     const { fen, moves } = get();
@@ -169,17 +199,33 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ ...position, ...protectLaterMoves(get(), position) });
   },
   setAiSide: (aiSide) =>
-    set({ aiSide, isAiPaused: false, isPausedByJump: false }),
-  setIsAiPaused: (isAiPaused) => set({ isAiPaused, isPausedByJump: false }),
+    set({
+      aiSide,
+      isAiPaused: false,
+      isPausedByJump: false,
+      isPausedByOpenedGame: false,
+    }),
+  setIsAiPaused: (isAiPaused) =>
+    set({ isAiPaused, isPausedByJump: false, isPausedByOpenedGame: false }),
   resetBoard: () =>
     set({
       fen: STARTING_FEN,
       moves: [],
       undoneMoves: [],
-      ...withoutJumpPause(get()),
+      ...withoutAutomaticPause(get()),
     }),
   startNewGame: () => {
     get().resetBoard();
     set(({ newGameCount }) => ({ newGameCount: newGameCount + 1 }));
+  },
+  openGame: (moves) => {
+    get().startNewGame();
+    const { aiSide, isAiPaused } = get();
+    const isPausedByOpenedGame = !isAiPaused && aiSide !== "none";
+    set({
+      undoneMoves: moves.map((move) => ({ ...move, isAiMove: false })),
+      isAiPaused: isAiPaused || isPausedByOpenedGame,
+      isPausedByOpenedGame,
+    });
   },
 }));

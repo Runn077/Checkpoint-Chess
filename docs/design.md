@@ -119,7 +119,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 - The board is centered in the space left of the side panel and grows as large as the height and width allow. It always stays square.
 - The [side panel](#side-panel) is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
-- Board controls sit directly below the board: which side the AI plays, undo, redo, play next move, pause, show best move, options.
+- Board controls sit directly below the board: which side the AI plays, undo, redo, play next move, pause, show best move, import game, options.
 
 **Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the side panel fills the rest.
 
@@ -147,6 +147,16 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - It is Stockfish's move at full strength, whatever strength it plays at. It comes from the same analysis as the evaluation bar and the move ratings, so playing it earns Best or Textbook.
 - During opening practice it is still Stockfish's move, which may leave the opening. "Play next move" plays the opening's.
 - It is disabled on the AI's turn unless the AI is paused, when the game is over, and where Stockfish failed, which has its own "Try again".
+
+### Import game
+
+- "Import game", under the board, opens a popover with a box to paste a game's PGN, the text that chess sites let you copy. It uses no AI request.
+- The game opens before its first move, with the Analysis tab selected, so the right arrow key steps through it. Stockfish rates the moves in the background, starting with the position on the board, so everything stays usable.
+- The board keeps its direction, because a pasted game doesn't say which side the person played.
+- It replaces the current game, stops a running chat reply and ends opening practice. A line in the popover warns when there is a game to lose.
+- The AI pauses, so it doesn't play into the game. It stays paused when the person tries another move. "Resume AI" plays on from there, and a new game ends the pause.
+- Clock times, comments and side variations are left out. Text that isn't one whole game stays in the box, with the reason under it. Only standard games from the normal starting position can be imported.
+- Each way to import only has to hand over the game's moves. `lib/import-game.tsx` does the rest.
 
 ### Side panel
 

@@ -39,6 +39,7 @@ export {
   type Variation,
   variationsAt,
 } from "./openings/variations";
+export { parsePgn } from "./parse-pgn";
 export { type MoveRating, rateMove } from "./rate-move";
 export type { Result } from "./result";
 export { STARTING_FEN } from "./starting-fen";

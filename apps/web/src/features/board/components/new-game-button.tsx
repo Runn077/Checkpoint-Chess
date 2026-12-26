@@ -4,13 +4,12 @@
 import { Button } from "@chess-chat/ui/components/button";
 import { PopoverClose } from "@chess-chat/ui/components/popover";
 import { useState } from "react";
+import { useHasGame } from "../hooks/use-has-game";
 import { useGameStore } from "../store";
 
 /** Starts a new game after asking, because the old one can't be brought back. */
 export function NewGameButton() {
-  const hasGame = useGameStore(
-    ({ moves, undoneMoves }) => moves.length + undoneMoves.length > 0,
-  );
+  const hasGame = useHasGame();
   const startNewGame = useGameStore((state) => state.startNewGame);
   const [wasAsked, setWasAsked] = useState(false);
   // The game can also be cleared from the chat, and then there is no question.

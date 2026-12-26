@@ -13,6 +13,7 @@ import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { RatingError } from "@/features/ratings";
 import { GameBoard } from "@/lib/game-board";
+import { ImportGame } from "@/lib/import-game";
 import { SidePanel } from "@/lib/side-panel";
 
 // Next.js: app/page.tsx is the "/" route. It renders on the server by default.
@@ -27,6 +28,7 @@ export default function HomePage() {
             <>
               <EngineControls />
               <BestMoveButton />
+              <ImportGame />
               <OptionsMenu>
                 <SidePicker />
                 <StrengthPicker />

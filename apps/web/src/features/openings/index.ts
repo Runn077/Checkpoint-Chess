@@ -4,5 +4,5 @@ export { OpeningsError } from "./components/openings-error";
 export { PracticePanel } from "./components/practice-panel";
 export { usePracticeReply } from "./hooks/use-practice-reply";
 export { useOpeningIndexStore } from "./opening-index-store";
-export { getPracticeState } from "./practice";
+export { getPracticeState, stopPractice } from "./practice";
 export { openingToolHandlers } from "./tool-handlers";
