@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because the picker changes a setting.
 "use client";
 
-import { SegmentedControl } from "@chess-chat/ui/components/segmented-control";
+import { SegmentedControl } from "@checkpoint-chess/ui/components/segmented-control";
 import { useId } from "react";
 import { LEVEL_LABELS } from "../level-labels";
 import { LEVEL_SETTINGS, LEVELS } from "../levels";

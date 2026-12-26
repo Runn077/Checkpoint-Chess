@@ -1,4 +1,7 @@
-import { createOpeningIndex, type OpeningLine } from "@chess-chat/chess-core";
+import {
+  createOpeningIndex,
+  type OpeningLine,
+} from "@checkpoint-chess/chess-core";
 
 // Runs in its own thread, because playing through the whole list takes more
 // than a second and would freeze the board.

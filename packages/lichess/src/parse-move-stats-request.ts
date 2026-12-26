@@ -1,4 +1,4 @@
-import { describePosition, type Result } from "@chess-chat/chess-core";
+import { describePosition, type Result } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
 import { type RatingRange, ratingRangeSchema } from "./move-stats";
 

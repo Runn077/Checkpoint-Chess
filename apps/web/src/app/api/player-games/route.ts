@@ -1,4 +1,4 @@
-import { lookUpPlayerGames } from "@chess-chat/chesscom";
+import { lookUpPlayerGames } from "@checkpoint-chess/chesscom";
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;

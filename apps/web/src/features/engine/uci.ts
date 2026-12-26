@@ -1,6 +1,6 @@
 // Stockfish talks in lines of text called UCI, the standard for chess engines.
 
-import type { EngineScore } from "@chess-chat/chess-core";
+import type { EngineScore } from "@checkpoint-chess/chess-core";
 
 const BEST_MOVE_LINE = /^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/;
 const SCORED_MOVE_LINE =

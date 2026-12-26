@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { moveRows, type NumberedMove } from "@chess-chat/chess-core";
+import { moveRows, type NumberedMove } from "@checkpoint-chess/chess-core";
 import { type GameMove, useGameStore } from "@/features/board";
 import { MoveButton } from "./move-button";
 

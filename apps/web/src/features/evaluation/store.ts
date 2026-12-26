@@ -1,4 +1,4 @@
-import type { PositionAnalysis } from "@chess-chat/chess-core";
+import type { PositionAnalysis } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
 
 type EvaluationStore = {

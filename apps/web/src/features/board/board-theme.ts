@@ -1,4 +1,4 @@
-import type { Move } from "@chess-chat/chess-core";
+import type { Move } from "@checkpoint-chess/chess-core";
 import {
   type ChessboardOptions,
   defaultAlphaNotationStyle,

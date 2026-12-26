@@ -1,5 +1,5 @@
-import type { ToolHandlers } from "@chess-chat/ai";
-import { describePosition } from "@chess-chat/chess-core";
+import type { ToolHandlers } from "@checkpoint-chess/ai";
+import { describePosition } from "@checkpoint-chess/chess-core";
 import { useGameStore } from "@/features/board";
 import { playBestMove } from "./play-best-move";
 

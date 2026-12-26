@@ -1,4 +1,4 @@
-import { AI_SIDES } from "@chess-chat/chess-core";
+import { AI_SIDES } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
 import { moveRecordSchema } from "./move-record";
 import { practiceStateSchema } from "./practice-state";

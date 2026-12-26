@@ -2,7 +2,7 @@ import {
   createGoogleGenerativeAI,
   type GoogleGenerativeAIProviderOptions,
 } from "@ai-sdk/google";
-import type { Result } from "@chess-chat/chess-core";
+import type { Result } from "@checkpoint-chess/chess-core";
 import {
   defaultSettingsMiddleware,
   type LanguageModel,

@@ -1,4 +1,4 @@
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import type { ComponentProps } from "react";
 import { PROBLEM_WORDS } from "../game-words";
 import type { PlayerSearchState } from "../hooks/use-player-search";

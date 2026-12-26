@@ -1,4 +1,4 @@
-import { parseChatRequest, replyToChat } from "@chess-chat/ai";
+import { parseChatRequest, replyToChat } from "@checkpoint-chess/ai";
 
 const HTTP_BAD_REQUEST = 400;
 

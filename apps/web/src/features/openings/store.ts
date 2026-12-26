@@ -1,4 +1,4 @@
-import type { OpeningBook } from "@chess-chat/chess-core";
+import type { OpeningBook } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
 
 type PracticeStore = {

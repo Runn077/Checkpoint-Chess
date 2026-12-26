@@ -1,4 +1,4 @@
-import type { CapturedPiece } from "@chess-chat/chess-core";
+import type { CapturedPiece } from "@checkpoint-chess/chess-core";
 import type { CSSProperties, ReactNode } from "react";
 import { boardPieces } from "./board-pieces";
 

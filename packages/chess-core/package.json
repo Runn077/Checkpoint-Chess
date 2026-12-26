@@ -1,5 +1,5 @@
 {
-  "name": "@chess-chat/chess-core",
+  "name": "@checkpoint-chess/chess-core",
   "version": "0.0.0",
   "private": true,
   "exports": {

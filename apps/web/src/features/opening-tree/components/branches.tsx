@@ -4,9 +4,9 @@ import {
   shortVariationName,
   type Variation,
   variationsAt,
-} from "@chess-chat/chess-core";
-import { Button } from "@chess-chat/ui/components/button";
-import { IconButton } from "@chess-chat/ui/components/icon-button";
+} from "@checkpoint-chess/chess-core";
+import { Button } from "@checkpoint-chess/ui/components/button";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import {

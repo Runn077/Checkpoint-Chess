@@ -1,7 +1,7 @@
 import type {
   PlayerGame,
   PlayerGamesProblem,
-} from "@chess-chat/chesscom/player-games";
+} from "@checkpoint-chess/chesscom/player-games";
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_DAY = 24 * 60 * 60;

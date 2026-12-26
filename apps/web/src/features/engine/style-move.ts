@@ -1,4 +1,4 @@
-import { moveTraits } from "@chess-chat/chess-core";
+import { moveTraits } from "@checkpoint-chess/chess-core";
 import type { Candidate } from "./move-picker";
 import type { StylePreferences } from "./styles";
 

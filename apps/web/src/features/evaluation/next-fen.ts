@@ -1,4 +1,4 @@
-import { isGameOver, type PlayedMove } from "@chess-chat/chess-core";
+import { isGameOver, type PlayedMove } from "@checkpoint-chess/chess-core";
 
 type Game = {
   fen: string;

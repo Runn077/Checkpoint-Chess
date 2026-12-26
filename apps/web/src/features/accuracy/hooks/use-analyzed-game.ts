@@ -1,4 +1,4 @@
-import type { AnalyzedMove } from "@chess-chat/chess-core";
+import type { AnalyzedMove } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { useGameStore } from "@/features/board";
 import { useEvaluationStore } from "@/features/evaluation";

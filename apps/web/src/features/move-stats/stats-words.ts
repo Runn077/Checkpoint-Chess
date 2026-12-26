@@ -1,7 +1,7 @@
 import type {
   MoveStats,
   MoveStatsProblem,
-} from "@chess-chat/lichess/move-stats";
+} from "@checkpoint-chess/lichess/move-stats";
 
 /** With fewer games, one game more or less changes the percentages a lot. */
 const MIN_RELIABLE_GAMES = 100;

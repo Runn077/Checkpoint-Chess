@@ -1,5 +1,5 @@
-import { Button } from "@chess-chat/ui/components/button";
-import { Textarea } from "@chess-chat/ui/components/textarea";
+import { Button } from "@checkpoint-chess/ui/components/button";
+import { Textarea } from "@checkpoint-chess/ui/components/textarea";
 import type { KeyboardEvent, RefObject, SubmitEvent } from "react";
 
 type MessageFormProps = {

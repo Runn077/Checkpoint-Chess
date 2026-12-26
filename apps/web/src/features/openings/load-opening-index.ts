@@ -1,4 +1,8 @@
-import type { OpeningIndex, OpeningLine, Result } from "@chess-chat/chess-core";
+import type {
+  OpeningIndex,
+  OpeningLine,
+  Result,
+} from "@checkpoint-chess/chess-core";
 import { loadOpenings } from "./load-openings";
 
 /** Loads the openings list and works out which positions they have. */

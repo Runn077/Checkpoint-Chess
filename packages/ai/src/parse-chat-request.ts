@@ -2,7 +2,7 @@ import {
   describePosition,
   type PositionDescription,
   type Result,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { safeValidateUIMessages } from "ai";
 import { z } from "zod";
 import { type BoardState, boardStateSchema } from "./board-state";

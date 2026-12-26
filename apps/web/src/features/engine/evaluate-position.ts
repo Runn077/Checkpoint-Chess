@@ -3,7 +3,7 @@ import {
   evaluationFromScore,
   type PositionAnalysis,
   type Result,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { askEngine, startEngine } from "./ask-engine";
 import { parseBestMove, parseScore, searchCommands } from "./uci";
 

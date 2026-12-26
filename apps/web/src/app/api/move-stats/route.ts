@@ -1,4 +1,7 @@
-import { lookUpMoveStats, parseMoveStatsRequest } from "@chess-chat/lichess";
+import {
+  lookUpMoveStats,
+  parseMoveStatsRequest,
+} from "@checkpoint-chess/lichess";
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_SERVICE_UNAVAILABLE = 503;

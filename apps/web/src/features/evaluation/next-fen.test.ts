@@ -2,7 +2,7 @@ import {
   applyMove,
   type PlayedMove,
   STARTING_FEN,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import { nextFenToAnalyze } from "./next-fen";
 

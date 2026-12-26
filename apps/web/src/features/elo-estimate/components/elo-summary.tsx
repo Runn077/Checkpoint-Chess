@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { ELO_MARGIN, estimateElo } from "@chess-chat/chess-core";
+import { ELO_MARGIN, estimateElo } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { SideScores, useAnalyzedGame } from "@/features/accuracy";
 

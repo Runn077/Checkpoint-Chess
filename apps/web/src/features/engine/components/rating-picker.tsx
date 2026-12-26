@@ -1,8 +1,8 @@
 // Next.js: this file runs in the browser because its fields change a setting.
 "use client";
 
-import { Button } from "@chess-chat/ui/components/button";
-import { Slider } from "@chess-chat/ui/components/slider";
+import { Button } from "@checkpoint-chess/ui/components/button";
+import { Slider } from "@checkpoint-chess/ui/components/slider";
 import { useId } from "react";
 import { useRatingLimits } from "../hooks/use-rating-limits";
 import {

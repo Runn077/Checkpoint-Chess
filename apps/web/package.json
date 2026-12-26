@@ -1,5 +1,5 @@
 {
-  "name": "@chess-chat/web",
+  "name": "@checkpoint-chess/web",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.355",
-    "@chess-chat/ai": "workspace:*",
-    "@chess-chat/chess-core": "workspace:*",
-    "@chess-chat/chesscom": "workspace:*",
-    "@chess-chat/lichess": "workspace:*",
-    "@chess-chat/ui": "workspace:*",
+    "@checkpoint-chess/ai": "workspace:*",
+    "@checkpoint-chess/chess-core": "workspace:*",
+    "@checkpoint-chess/chesscom": "workspace:*",
+    "@checkpoint-chess/lichess": "workspace:*",
+    "@checkpoint-chess/ui": "workspace:*",
     "ai": "^6.0.352",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",

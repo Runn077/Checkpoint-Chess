@@ -1,4 +1,4 @@
-import { STARTING_FEN } from "@chess-chat/chess-core";
+import { STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
 import type { PlayerGame } from "./player-games";
 

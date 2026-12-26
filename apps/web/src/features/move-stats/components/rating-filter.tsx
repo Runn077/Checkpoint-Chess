@@ -1,4 +1,4 @@
-import { Select } from "@chess-chat/ui/components/select";
+import { Select } from "@checkpoint-chess/ui/components/select";
 import { HIGHEST_OPTIONS, LOWEST_OPTIONS } from "../rating-options";
 import { useMoveStatsStore } from "../store";
 

@@ -1,5 +1,5 @@
 {
-  "name": "chess-chat",
+  "name": "checkpoint-chess",
   "private": true,
   "packageManager": "pnpm@10.33.3",
   "engines": {

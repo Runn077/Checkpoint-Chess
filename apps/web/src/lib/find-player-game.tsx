@@ -2,7 +2,7 @@
 // browser component. So this browser component connects the search to the rest.
 "use client";
 
-import type { PlayedMove } from "@chess-chat/chess-core";
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
 import { useBoardViewStore } from "@/features/board";
 import { PlayerSearch } from "@/features/player-games";
 import { reviewGame } from "./review-game";

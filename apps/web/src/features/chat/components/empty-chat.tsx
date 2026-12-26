@@ -1,4 +1,4 @@
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 
 const EXAMPLE_PROMPTS = [
   "Play Black against me",

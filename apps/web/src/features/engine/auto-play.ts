@@ -1,4 +1,4 @@
-import { isAiTurn } from "@chess-chat/chess-core";
+import { isAiTurn } from "@checkpoint-chess/chess-core";
 import { activeAiSide, useGameStore } from "@/features/board";
 import { playBestMove } from "./play-best-move";
 import { useAutoPlayStore } from "./store";

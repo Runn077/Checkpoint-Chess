@@ -1,5 +1,5 @@
-import type { PracticeState } from "@chess-chat/ai";
-import { Button } from "@chess-chat/ui/components/button";
+import type { PracticeState } from "@checkpoint-chess/ai";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import { useGameStore } from "@/features/board";
 import { stopPractice, tryAgain } from "../practice";
 import { nameMoves, whyQuestion } from "../practice-words";

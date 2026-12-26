@@ -1,4 +1,4 @@
-import { applyMove, STARTING_FEN } from "@chess-chat/chess-core";
+import { applyMove, STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import {
   parseBestMove,

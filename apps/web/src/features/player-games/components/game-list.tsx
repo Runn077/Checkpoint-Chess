@@ -1,8 +1,8 @@
-import { type PlayedMove, parsePgn } from "@chess-chat/chess-core";
+import { type PlayedMove, parsePgn } from "@checkpoint-chess/chess-core";
 import type {
   PlayerGame,
   PlayerGames,
-} from "@chess-chat/chesscom/player-games";
+} from "@checkpoint-chess/chesscom/player-games";
 import { useState } from "react";
 import { useHasGame } from "@/features/board";
 import { GameRow } from "./game-row";

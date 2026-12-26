@@ -7,7 +7,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@chess-chat/ui/components/tabs";
+} from "@checkpoint-chess/ui/components/tabs";
 import { type ReactNode, useEffect } from "react";
 import { getBoardState, useGameStore } from "@/features/board";
 import { ChatPanel, useToolChat } from "@/features/chat";

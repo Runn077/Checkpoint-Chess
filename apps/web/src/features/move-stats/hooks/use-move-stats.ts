@@ -1,4 +1,4 @@
-import type { MoveStats } from "@chess-chat/lichess/move-stats";
+import type { MoveStats } from "@checkpoint-chess/lichess/move-stats";
 import { statsKey, useMoveStatsStore } from "../store";
 
 export type MoveStatsState = MoveStats | "loading" | "unavailable";

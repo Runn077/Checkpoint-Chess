@@ -1,4 +1,4 @@
-import type { BoardState } from "@chess-chat/ai";
+import type { BoardState } from "@checkpoint-chess/ai";
 import { useGameStore } from "./store";
 
 /** The current game in the form the AI receives it. */

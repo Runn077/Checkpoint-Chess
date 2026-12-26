@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { whiteShare } from "@chess-chat/chess-core";
+import { whiteShare } from "@checkpoint-chess/chess-core";
 import { useBoardViewStore } from "@/features/board";
 import {
   describeEvaluation,

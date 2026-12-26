@@ -1,4 +1,4 @@
-import type { Result } from "@chess-chat/chess-core";
+import type { Result } from "@checkpoint-chess/chess-core";
 
 /** Loads the .wasm file next to it by itself. */
 const ENGINE_URL = "/stockfish/stockfish-19-lite-single.js";

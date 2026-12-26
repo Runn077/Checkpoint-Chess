@@ -5,8 +5,8 @@ import type {
   ChatTools,
   MoveRecord,
   ToolHandlers,
-} from "@chess-chat/ai";
-import { parseChatErrorCode } from "@chess-chat/ai/chat-error";
+} from "@checkpoint-chess/ai";
+import { parseChatErrorCode } from "@checkpoint-chess/ai/chat-error";
 import { DefaultChatTransport } from "ai";
 import { useRef } from "react";
 import { boardChanges } from "../board-changes";

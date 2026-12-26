@@ -1,10 +1,10 @@
-import type { PlayedMove } from "@chess-chat/chess-core";
-import { IconButton } from "@chess-chat/ui/components/icon-button";
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@chess-chat/ui/components/popover";
+} from "@checkpoint-chess/ui/components/popover";
 import { Import } from "lucide-react";
 import { useState } from "react";
 import { useHasGame } from "@/features/board";

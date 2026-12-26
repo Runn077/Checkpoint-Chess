@@ -1,4 +1,4 @@
-import type { MoveTraits } from "@chess-chat/chess-core";
+import type { MoveTraits } from "@checkpoint-chess/chess-core";
 
 /** How Stockfish likes to play, whatever its strength. */
 export const STYLES = ["balanced", "aggressive", "solid", "defensive"] as const;

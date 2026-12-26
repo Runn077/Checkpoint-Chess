@@ -1,8 +1,8 @@
 // Next.js: this file runs in the browser because its buttons change the game.
 "use client";
 
-import { Button } from "@chess-chat/ui/components/button";
-import { PopoverClose } from "@chess-chat/ui/components/popover";
+import { Button } from "@checkpoint-chess/ui/components/button";
+import { PopoverClose } from "@checkpoint-chess/ui/components/popover";
 import { useState } from "react";
 import { useHasGame } from "../hooks/use-has-game";
 import { useGameStore } from "../store";

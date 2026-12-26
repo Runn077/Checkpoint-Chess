@@ -1,4 +1,4 @@
-import type { MoveRating } from "@chess-chat/chess-core";
+import type { MoveRating } from "@checkpoint-chess/chess-core";
 
 /** A move's rating, or why it has none yet. */
 export type RatingState = MoveRating | "analyzing" | "unrated";

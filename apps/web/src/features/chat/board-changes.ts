@@ -1,4 +1,4 @@
-import type { ChatData, MoveRecord } from "@chess-chat/ai";
+import type { ChatData, MoveRecord } from "@checkpoint-chess/ai";
 
 /**
  * What happened on the board between two lists of moves. Undoing a move and

@@ -5,8 +5,8 @@ import {
   nameOpening,
   type OpeningIndex,
   variationsAt,
-} from "@chess-chat/chess-core";
-import { Button } from "@chess-chat/ui/components/button";
+} from "@checkpoint-chess/chess-core";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { useGameStore } from "@/features/board";

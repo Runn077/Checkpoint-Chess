@@ -1,4 +1,4 @@
-import type { PositionAnalysis } from "@chess-chat/chess-core";
+import type { PositionAnalysis } from "@checkpoint-chess/chess-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "@/features/board";
 import { readBestMove } from "./read-best-move";

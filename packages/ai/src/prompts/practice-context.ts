@@ -1,4 +1,4 @@
-import type { BookProgress, KnownMove } from "@chess-chat/chess-core";
+import type { BookProgress, KnownMove } from "@checkpoint-chess/chess-core";
 import type { PracticeState } from "../practice-state";
 
 /** Describes the opening practice to the AI. */

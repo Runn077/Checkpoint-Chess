@@ -1,5 +1,5 @@
-import type { ToolHandlers } from "@chess-chat/ai";
-import { createOpeningBook, findOpening } from "@chess-chat/chess-core";
+import type { ToolHandlers } from "@checkpoint-chess/ai";
+import { createOpeningBook, findOpening } from "@checkpoint-chess/chess-core";
 import { loadOpenings } from "./load-openings";
 import { getPracticeState, startPractice, stopPractice } from "./practice";
 

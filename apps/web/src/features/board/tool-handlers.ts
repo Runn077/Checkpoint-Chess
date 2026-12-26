@@ -1,4 +1,4 @@
-import type { ToolHandlers } from "@chess-chat/ai";
+import type { ToolHandlers } from "@checkpoint-chess/ai";
 import { AI_SIDE_LABELS } from "./ai-side-labels";
 import { useGameStore } from "./store";
 

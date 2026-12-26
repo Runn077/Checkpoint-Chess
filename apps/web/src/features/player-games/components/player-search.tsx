@@ -1,13 +1,13 @@
-import type { PlayedMove } from "@chess-chat/chess-core";
-import type { PlayerGame } from "@chess-chat/chesscom/player-games";
-import { IconButton } from "@chess-chat/ui/components/icon-button";
-import { Input } from "@chess-chat/ui/components/input";
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
+import type { PlayerGame } from "@checkpoint-chess/chesscom/player-games";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
+import { Input } from "@checkpoint-chess/ui/components/input";
 import {
   Popover,
   PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
-} from "@chess-chat/ui/components/popover";
+} from "@checkpoint-chess/ui/components/popover";
 import { Search } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { usePlayerSearch } from "../hooks/use-player-search";

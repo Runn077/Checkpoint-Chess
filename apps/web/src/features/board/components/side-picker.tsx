@@ -1,8 +1,8 @@
 // Next.js: this file runs in the browser because the picker changes the game.
 "use client";
 
-import { AI_SIDES } from "@chess-chat/chess-core";
-import { SegmentedControl } from "@chess-chat/ui/components/segmented-control";
+import { AI_SIDES } from "@checkpoint-chess/chess-core";
+import { SegmentedControl } from "@checkpoint-chess/ui/components/segmented-control";
 import { useId } from "react";
 import { AI_SIDE_LABELS } from "../ai-side-labels";
 import { useGameStore } from "../store";

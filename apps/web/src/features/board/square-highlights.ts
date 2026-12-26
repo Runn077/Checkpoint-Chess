@@ -1,4 +1,4 @@
-import type { LegalTarget, Move } from "@chess-chat/chess-core";
+import type { LegalTarget, Move } from "@checkpoint-chess/chess-core";
 import type { CSSProperties } from "react";
 
 // Sizes are a share of the distance from the square's center to its edge.

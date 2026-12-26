@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { nameOpening } from "@chess-chat/chess-core";
+import { nameOpening } from "@checkpoint-chess/chess-core";
 import { useGameStore } from "@/features/board";
 import { useLoadOpeningIndex } from "../hooks/use-load-opening-index";
 import { useOpeningIndexStore } from "../opening-index-store";

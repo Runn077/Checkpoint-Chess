@@ -1,5 +1,6 @@
-import { usernameSchema } from "@chess-chat/chesscom/player-games";
+import { usernameSchema } from "@checkpoint-chess/chesscom/player-games";
 
+// Keeps the app's old name, because renaming it would lose usernames already saved.
 const STORAGE_KEY = "chess-chat:chesscom-username";
 
 /** The last username that was found, or an empty text. */

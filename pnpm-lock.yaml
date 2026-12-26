@@ -23,19 +23,19 @@ importers:
       '@ai-sdk/react':
         specifier: ^3.0.355
         version: 3.0.355(react@19.3.1)(zod@4.6.7)
-      '@chess-chat/ai':
+      '@checkpoint-chess/ai':
         specifier: workspace:*
         version: link:../../packages/ai
-      '@chess-chat/chess-core':
+      '@checkpoint-chess/chess-core':
         specifier: workspace:*
         version: link:../../packages/chess-core
-      '@chess-chat/chesscom':
+      '@checkpoint-chess/chesscom':
         specifier: workspace:*
         version: link:../../packages/chesscom
-      '@chess-chat/lichess':
+      '@checkpoint-chess/lichess':
         specifier: workspace:*
         version: link:../../packages/lichess
-      '@chess-chat/ui':
+      '@checkpoint-chess/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       ai:
@@ -84,7 +84,7 @@ importers:
       '@ai-sdk/google':
         specifier: ^3.0.156
         version: 3.0.156(zod@4.6.7)
-      '@chess-chat/chess-core':
+      '@checkpoint-chess/chess-core':
         specifier: workspace:*
         version: link:../chess-core
       ai:
@@ -119,10 +119,10 @@ importers:
 
   packages/chesscom:
     dependencies:
-      '@chess-chat/chess-core':
+      '@checkpoint-chess/chess-core':
         specifier: workspace:*
         version: link:../chess-core
-      '@chess-chat/shared':
+      '@checkpoint-chess/shared':
         specifier: workspace:*
         version: link:../shared
       zod:
@@ -141,10 +141,10 @@ importers:
 
   packages/lichess:
     dependencies:
-      '@chess-chat/chess-core':
+      '@checkpoint-chess/chess-core':
         specifier: workspace:*
         version: link:../chess-core
-      '@chess-chat/shared':
+      '@checkpoint-chess/shared':
         specifier: workspace:*
         version: link:../shared
       zod:

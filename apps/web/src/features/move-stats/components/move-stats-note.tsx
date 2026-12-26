@@ -1,4 +1,4 @@
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import type { MoveStatsState } from "../hooks/use-move-stats";
 import { gameCountWords, PROBLEM_WORDS } from "../stats-words";
 import { useMoveStatsStore } from "../store";

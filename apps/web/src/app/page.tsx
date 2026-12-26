@@ -24,7 +24,7 @@ export default function HomePage() {
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center justify-between gap-4 border-border border-b px-4 py-1">
-        <h1 className="shrink-0 font-semibold text-sm">Chess Chat</h1>
+        <h1 className="shrink-0 font-semibold text-sm">Checkpoint</h1>
         <div className="w-full max-w-80">
           <FindPlayerGame />
         </div>

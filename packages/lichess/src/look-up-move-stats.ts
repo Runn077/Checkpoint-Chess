@@ -1,4 +1,4 @@
-import { createQueue } from "@chess-chat/shared";
+import { createQueue } from "@checkpoint-chess/shared";
 import { z } from "zod";
 import {
   type MoveStatsProblem,

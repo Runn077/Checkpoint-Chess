@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { gameAccuracy } from "@chess-chat/chess-core";
+import { gameAccuracy } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { useAnalyzedGame } from "../hooks/use-analyzed-game";
 import { SideScores } from "./side-scores";

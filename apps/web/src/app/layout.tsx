@@ -1,4 +1,4 @@
-import "@chess-chat/ui/globals.css";
+import "@checkpoint-chess/ui/globals.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 
 // Next.js: metadata exported here becomes the <title> and <meta> tags.
 export const metadata: Metadata = {
-  title: "Chess Chat",
+  title: "Checkpoint Chess",
   description: "Practice chess with an AI that can move the pieces.",
 };
 

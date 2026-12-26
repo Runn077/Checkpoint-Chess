@@ -1,4 +1,4 @@
-import { legalTargets, type PlayedMove } from "@chess-chat/chess-core";
+import { legalTargets, type PlayedMove } from "@checkpoint-chess/chess-core";
 import { useState } from "react";
 import { useGameStore } from "../store";
 

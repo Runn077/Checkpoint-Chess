@@ -119,7 +119,7 @@ Biome formats and lints every file, so we never format by hand: 2 spaces, semico
 
 - Add `"use client"` as low in the tree as you can. The board, chat and engine need it. Pages and layouts usually don't.
 - Keep routes thin: check the input, call a package, return the result.
-- The browser imports `@chess-chat/lichess/move-stats` and `@chess-chat/chesscom/player-games` for shared types and schemas, never the main `@chess-chat/lichess` or `@chess-chat/chesscom`, which are for routes.
+- The browser imports `@checkpoint-chess/lichess/move-stats` and `@checkpoint-chess/chesscom/player-games` for shared types and schemas, never the main `@checkpoint-chess/lichess` or `@checkpoint-chess/chesscom`, which are for routes.
 - Secrets stay on the server. Anything named `NEXT_PUBLIC_*` is visible to everyone.
 
 ## Shared state

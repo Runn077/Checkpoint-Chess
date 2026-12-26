@@ -1,4 +1,4 @@
-import type { AiSide } from "@chess-chat/chess-core";
+import type { AiSide } from "@checkpoint-chess/chess-core";
 
 /** What people see for each side the AI can play. */
 export const AI_SIDE_LABELS: Record<AiSide, string> = {

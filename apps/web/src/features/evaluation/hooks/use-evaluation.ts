@@ -1,4 +1,4 @@
-import { type Evaluation, finalEvaluation } from "@chess-chat/chess-core";
+import { type Evaluation, finalEvaluation } from "@checkpoint-chess/chess-core";
 import { useGameStore } from "@/features/board";
 import { useEvaluationStore } from "../store";
 

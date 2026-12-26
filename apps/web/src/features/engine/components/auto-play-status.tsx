@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import { useFenToPlay } from "../auto-play";
 import { useAutoPlayStore } from "../store";
 

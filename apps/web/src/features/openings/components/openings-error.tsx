@@ -1,4 +1,4 @@
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import { useOpeningIndexStore } from "../opening-index-store";
 
 /** Says that the openings list didn't load, and loads it again on request. */

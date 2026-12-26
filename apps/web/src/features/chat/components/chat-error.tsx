@@ -1,4 +1,4 @@
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 
 type ChatErrorProps = {
   message: string;

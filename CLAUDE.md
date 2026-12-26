@@ -1,4 +1,4 @@
-# Chess Chat
+# Checkpoint Chess
 
 A web app for practicing chess with an AI. The board is on the left and the AI chat is on the right. The AI moves the pieces through tools, and can play White, Black, both or neither.
 

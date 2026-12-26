@@ -1,4 +1,4 @@
-import { AI_SIDES } from "@chess-chat/chess-core";
+import { AI_SIDES } from "@checkpoint-chess/chess-core";
 import { tool } from "ai";
 import { z } from "zod";
 import { toolInput } from "./tool-input";

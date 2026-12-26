@@ -1,8 +1,8 @@
 // Next.js: this file runs in the browser because its buttons change the game.
 "use client";
 
-import { isGameOver } from "@chess-chat/chess-core";
-import { IconButton } from "@chess-chat/ui/components/icon-button";
+import { isGameOver } from "@checkpoint-chess/chess-core";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { Pause, Play, StepForward } from "lucide-react";
 import { useGameStore } from "@/features/board";
 import { requestNextMove, setIsPaused } from "../auto-play";

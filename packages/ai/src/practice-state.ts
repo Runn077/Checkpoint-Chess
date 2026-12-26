@@ -1,4 +1,4 @@
-import type { BookProgress } from "@chess-chat/chess-core";
+import type { BookProgress } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
 
 const knownMovesSchema = z.array(

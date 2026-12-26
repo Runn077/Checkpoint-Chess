@@ -1,12 +1,12 @@
 // Next.js: this file runs in the browser because the menu opens and closes.
 "use client";
 
-import { IconButton } from "@chess-chat/ui/components/icon-button";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@chess-chat/ui/components/popover";
+} from "@checkpoint-chess/ui/components/popover";
 import { Settings } from "lucide-react";
 import type { ReactNode } from "react";
 

@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@chess-chat/ai";
+import type { ChatMessage } from "@checkpoint-chess/ai";
 import {
   isStaticToolUIPart,
   isToolUIPart,

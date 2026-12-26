@@ -1,4 +1,4 @@
-import type { Evaluation } from "@chess-chat/chess-core";
+import type { Evaluation } from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import {
   describeEvaluation,

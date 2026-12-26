@@ -1,4 +1,4 @@
-import { positionKey } from "@chess-chat/chess-core";
+import { positionKey } from "@checkpoint-chess/chess-core";
 import {
   type MoveStats,
   type MoveStatsProblem,
@@ -6,7 +6,7 @@ import {
   RATING_GROUPS,
   type RatingGroup,
   type RatingRange,
-} from "@chess-chat/lichess/move-stats";
+} from "@checkpoint-chess/lichess/move-stats";
 import { create } from "zustand";
 
 type MoveStatsStore = {

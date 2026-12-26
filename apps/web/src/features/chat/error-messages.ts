@@ -1,4 +1,4 @@
-import type { ChatErrorCode } from "@chess-chat/ai/chat-error";
+import type { ChatErrorCode } from "@checkpoint-chess/ai/chat-error";
 
 export const ERROR_MESSAGES: Record<ChatErrorCode, string> = {
   "missing-key":

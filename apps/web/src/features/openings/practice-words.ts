@@ -1,4 +1,4 @@
-import type { KnownMove } from "@chess-chat/chess-core";
+import type { KnownMove } from "@checkpoint-chess/chess-core";
 
 /** Enough to choose from without filling the panel. */
 const MAX_NAMED_MOVES = 3;

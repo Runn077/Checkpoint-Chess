@@ -3,7 +3,7 @@ import type {
   ToolContext,
   ToolHandlers,
   ToolOutcome,
-} from "@chess-chat/ai";
+} from "@checkpoint-chess/ai";
 
 const STOPPED: ToolOutcome = { ok: false, error: "The user pressed Stop." };
 

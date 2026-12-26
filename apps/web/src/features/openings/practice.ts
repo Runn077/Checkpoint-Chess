@@ -1,5 +1,5 @@
-import type { PracticeState } from "@chess-chat/ai";
-import { followBook, type OpeningBook } from "@chess-chat/chess-core";
+import type { PracticeState } from "@checkpoint-chess/ai";
+import { followBook, type OpeningBook } from "@checkpoint-chess/chess-core";
 import { useGameStore } from "@/features/board";
 import { usePracticeStore } from "./store";
 

@@ -1,4 +1,4 @@
-import { IconButton } from "@chess-chat/ui/components/icon-button";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { Redo2, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useShortcuts } from "../hooks/use-shortcuts";

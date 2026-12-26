@@ -1,4 +1,4 @@
-import type { ToolHandlers } from "@chess-chat/ai";
+import type { ToolHandlers } from "@checkpoint-chess/ai";
 import { boardToolHandlers } from "@/features/board";
 import { engineToolHandlers } from "@/features/engine";
 import { openingToolHandlers } from "@/features/openings";

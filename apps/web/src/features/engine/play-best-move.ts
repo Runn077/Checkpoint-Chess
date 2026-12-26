@@ -1,4 +1,4 @@
-import type { ToolOutcome } from "@chess-chat/ai";
+import type { ToolOutcome } from "@checkpoint-chess/ai";
 import { useGameStore } from "@/features/board";
 import { findBestMove } from "./find-best-move";
 import { useStrengthStore } from "./strength-store";

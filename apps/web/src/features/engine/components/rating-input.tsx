@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows what is typed.
 "use client";
 
-import { Input } from "@chess-chat/ui/components/input";
+import { Input } from "@checkpoint-chess/ui/components/input";
 import { type ComponentProps, useState } from "react";
 import { nearestRating, ratingInRange } from "../typed-rating";
 import type { Rating, RatingLimits } from "../uci";

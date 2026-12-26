@@ -3,7 +3,7 @@ import {
   type PlayedMove,
   type PositionAnalysis,
   STARTING_FEN,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import { analyzedMoves, movesThatCount } from "./analyzed-moves";
 

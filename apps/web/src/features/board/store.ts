@@ -6,7 +6,7 @@ import {
   type PlayedMove,
   type Result,
   STARTING_FEN,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
 
 export type GameMove = PlayedMove & {

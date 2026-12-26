@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@chess-chat/ai";
+import type { ChatMessage } from "@checkpoint-chess/ai";
 import { describe, expect, it } from "vitest";
 import { endsWithText, visibleParts } from "./message-parts";
 

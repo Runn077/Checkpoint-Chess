@@ -1,4 +1,4 @@
-import type { ChatData, ChatMessage } from "@chess-chat/ai";
+import type { ChatData, ChatMessage } from "@checkpoint-chess/ai";
 
 /**
  * The person's words, plus what changed on the board since the AI's last

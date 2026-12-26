@@ -1,4 +1,4 @@
-import type { PlayedMove } from "@chess-chat/chess-core";
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
 import { useGameStore } from "@/features/board";
 import { stopPractice } from "@/features/openings";
 import { TABS, useSidePanelStore } from "./side-panel-store";

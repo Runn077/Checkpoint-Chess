@@ -1,4 +1,4 @@
-import { Button } from "@chess-chat/ui/components/button";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import { useEffect, useRef } from "react";
 import type { GameMove } from "@/features/board";
 import { RatingLabel, ratingLook, useMoveRating } from "@/features/ratings";

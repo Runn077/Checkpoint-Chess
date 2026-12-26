@@ -1,4 +1,4 @@
-import type { Result } from "@chess-chat/chess-core";
+import type { Result } from "@checkpoint-chess/chess-core";
 import { askEngine, type Question, startEngine } from "./ask-engine";
 import type { Level } from "./levels";
 import type { Candidate } from "./move-picker";

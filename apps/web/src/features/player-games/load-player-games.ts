@@ -2,7 +2,7 @@ import {
   type PlayerGamesResult,
   playerGamesProblemSchema,
   playerGamesSchema,
-} from "@chess-chat/chesscom/player-games";
+} from "@checkpoint-chess/chesscom/player-games";
 
 /** Asks our server for a chess.com player's newest games. */
 export async function loadPlayerGames(

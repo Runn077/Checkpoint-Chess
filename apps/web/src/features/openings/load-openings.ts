@@ -2,7 +2,7 @@ import {
   type OpeningLine,
   parseOpenings,
   type Result,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 
 /** The list comes in one file per volume of the encyclopedia it follows. */
 const VOLUMES = ["a", "b", "c", "d", "e"];

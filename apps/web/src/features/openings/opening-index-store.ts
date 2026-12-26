@@ -1,4 +1,4 @@
-import type { OpeningIndex, Result } from "@chess-chat/chess-core";
+import type { OpeningIndex, Result } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
 
 type OpeningIndexStore = {

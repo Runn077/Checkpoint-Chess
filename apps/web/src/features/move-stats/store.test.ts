@@ -1,4 +1,4 @@
-import { STARTING_FEN } from "@chess-chat/chess-core";
+import { STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { statsKey, useMoveStatsStore } from "./store";
 

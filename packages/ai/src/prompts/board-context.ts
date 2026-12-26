@@ -1,4 +1,4 @@
-import type { AiSide, PositionDescription } from "@chess-chat/chess-core";
+import type { AiSide, PositionDescription } from "@checkpoint-chess/chess-core";
 import type { BoardState } from "../board-state";
 import { describeMoves } from "../move-record";
 import { practiceContext } from "./practice-context";

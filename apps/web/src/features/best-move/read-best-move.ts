@@ -5,7 +5,7 @@ import {
   isGameOver,
   type PlayedMove,
   type PositionAnalysis,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { activeAiSide, type GameMove } from "@/features/board";
 
 type Game = {

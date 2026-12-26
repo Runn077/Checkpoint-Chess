@@ -1,4 +1,4 @@
-import type { Result } from "@chess-chat/chess-core";
+import type { Result } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
 
 /**

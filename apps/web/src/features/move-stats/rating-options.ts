@@ -1,4 +1,4 @@
-import { RATING_GROUPS } from "@chess-chat/lichess/move-stats";
+import { RATING_GROUPS } from "@checkpoint-chess/lichess/move-stats";
 
 const NO_LIMIT = "Any";
 

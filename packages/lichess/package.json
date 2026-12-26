@@ -1,5 +1,5 @@
 {
-  "name": "@chess-chat/lichess",
+  "name": "@checkpoint-chess/lichess",
   "version": "0.0.0",
   "private": true,
   "exports": {
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chess-chat/chess-core": "workspace:*",
-    "@chess-chat/shared": "workspace:*",
+    "@checkpoint-chess/chess-core": "workspace:*",
+    "@checkpoint-chess/shared": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

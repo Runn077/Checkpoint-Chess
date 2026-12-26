@@ -3,7 +3,7 @@ import {
   finalEvaluation,
   type PlayedMove,
   type PositionAnalysis,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 
 /**
  * The moves from the start of the game up to the first one Stockfish hasn't

@@ -2,7 +2,7 @@ import {
   type PlayerGames,
   type PlayerGamesProblem,
   usernameSchema,
-} from "@chess-chat/chesscom/player-games";
+} from "@checkpoint-chess/chesscom/player-games";
 import { useRef, useState } from "react";
 import { loadPlayerGames } from "../load-player-games";
 import { saveUsername } from "../saved-username";

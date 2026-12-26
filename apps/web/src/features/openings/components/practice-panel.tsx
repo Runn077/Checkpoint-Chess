@@ -1,7 +1,7 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { IconButton } from "@chess-chat/ui/components/icon-button";
+import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { X } from "lucide-react";
 import { usePractice } from "../hooks/use-practice";
 import { stopPractice } from "../practice";

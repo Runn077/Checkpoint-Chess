@@ -1,5 +1,5 @@
-import type { PlayerGame } from "@chess-chat/chesscom/player-games";
-import { Button } from "@chess-chat/ui/components/button";
+import type { PlayerGame } from "@checkpoint-chess/chesscom/player-games";
+import { Button } from "@checkpoint-chess/ui/components/button";
 import {
   dayWords,
   OUTCOME_WORDS,

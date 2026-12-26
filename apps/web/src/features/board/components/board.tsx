@@ -2,7 +2,7 @@
 // mouse, touch or keyboard. Next.js still sends its first HTML from the server.
 "use client";
 
-import { STARTING_FEN } from "@chess-chat/chess-core";
+import { STARTING_FEN } from "@checkpoint-chess/chess-core";
 import type { ReactNode } from "react";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { type BoardArrow, boardTheme, themedArrows } from "../board-theme";

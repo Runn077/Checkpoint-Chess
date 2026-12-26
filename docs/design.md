@@ -115,7 +115,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Layout
 
-**Every width:** a slim navbar at the top has the app's name on the left and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
+**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
 
 **1024px and wider:** the board is on the left and the side panel is on the right.
 

@@ -1,4 +1,7 @@
-import { type CapturedPiece, capturedPiece } from "@chess-chat/chess-core";
+import {
+  type CapturedPiece,
+  capturedPiece,
+} from "@checkpoint-chess/chess-core";
 import type { GameMove } from "./store";
 
 /** A change of more moves than this, such as a new game, is shown at once. */

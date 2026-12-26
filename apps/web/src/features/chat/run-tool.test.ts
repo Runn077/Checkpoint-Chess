@@ -1,4 +1,4 @@
-import type { ToolHandlers } from "@chess-chat/ai";
+import type { ToolHandlers } from "@checkpoint-chess/ai";
 import { describe, expect, it, vi } from "vitest";
 import { runTool } from "./run-tool";
 

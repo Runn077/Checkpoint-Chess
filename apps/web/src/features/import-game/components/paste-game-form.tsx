@@ -1,6 +1,6 @@
-import { type PlayedMove, parsePgn } from "@chess-chat/chess-core";
-import { Button } from "@chess-chat/ui/components/button";
-import { Textarea } from "@chess-chat/ui/components/textarea";
+import { type PlayedMove, parsePgn } from "@checkpoint-chess/chess-core";
+import { Button } from "@checkpoint-chess/ui/components/button";
+import { Textarea } from "@checkpoint-chess/ui/components/textarea";
 import { type SubmitEvent, useId, useState } from "react";
 
 type PasteGameFormProps = {

@@ -3,7 +3,7 @@ import {
   isOpeningMove,
   type PlayedMove,
   rateMove,
-} from "@chess-chat/chess-core";
+} from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { useEvaluationStore } from "@/features/evaluation";
 import { useOpeningIndexStore } from "@/features/openings";

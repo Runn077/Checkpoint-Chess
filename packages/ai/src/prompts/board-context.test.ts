@@ -1,4 +1,4 @@
-import { describePosition } from "@chess-chat/chess-core";
+import { describePosition } from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import { boardContext } from "./board-context";
 
