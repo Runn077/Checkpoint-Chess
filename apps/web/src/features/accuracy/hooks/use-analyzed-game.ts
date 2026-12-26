@@ -1,19 +1,21 @@
-import { type GameAccuracy, gameAccuracy } from "@chess-chat/chess-core";
+import type { AnalyzedMove } from "@chess-chat/chess-core";
 import { useMemo } from "react";
 import { useGameStore } from "@/features/board";
 import { useEvaluationStore } from "@/features/evaluation";
 import { analyzedMoves, movesThatCount } from "../analyzed-moves";
 
-type GameAccuracyState = GameAccuracy & {
-  /** Whether it covers the whole game, or why it doesn't yet. */
+type AnalyzedGame = {
+  /** The moves from the start up to where Stockfish has got. */
+  moves: AnalyzedMove[];
+  /** Whether they are the whole game, or why they aren't yet. */
   status: "complete" | "analyzing" | "failed";
 };
 
 /**
- * Each side's accuracy in the whole game, including the moves taken back, so
+ * What Stockfish found in the whole game, including the moves taken back, so
  * stepping through a game doesn't change it. Null without any moves.
  */
-export function useGameAccuracy(): GameAccuracyState | null {
+export function useAnalyzedGame(): AnalyzedGame | null {
   const moves = useGameStore((state) => state.moves);
   const undoneMoves = useGameStore((state) => state.undoneMoves);
   const analyses = useEvaluationStore((state) => state.analyses);
@@ -31,7 +33,7 @@ export function useGameAccuracy(): GameAccuracyState | null {
     const isComplete = analyzed.length === gameMoves.length;
     const missingStatus = hasFailed ? "failed" : "analyzing";
     return {
-      ...gameAccuracy(analyzed),
+      moves: analyzed,
       status: isComplete ? "complete" : missingStatus,
     };
   }, [moves, undoneMoves, analyses, failedFens]);

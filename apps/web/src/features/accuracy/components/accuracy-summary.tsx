@@ -1,7 +1,10 @@
 // Next.js: this file runs in the browser because it follows the game.
 "use client";
 
-import { useGameAccuracy } from "../hooks/use-game-accuracy";
+import { gameAccuracy } from "@chess-chat/chess-core";
+import { useMemo } from "react";
+import { useAnalyzedGame } from "../hooks/use-analyzed-game";
+import { SideScores } from "./side-scores";
 
 const DESCRIPTION =
   "How close each side's moves came to Stockfish's, from 0 to 100%";
@@ -15,45 +18,22 @@ const STATUS_WORDS = {
 
 /** Each side's accuracy on one line. Without any moves it shows nothing. */
 export function AccuracySummary() {
-  const accuracy = useGameAccuracy();
-  if (!accuracy) return null;
-  const { white, black, status } = accuracy;
-  const isComplete = status === "complete";
+  const game = useAnalyzedGame();
+  const accuracy = useMemo(() => game && gameAccuracy(game.moves), [game]);
+  if (!game || !accuracy) return null;
 
   return (
-    <section
-      aria-label="Accuracy"
-      title={DESCRIPTION}
-      className="flex flex-wrap items-center gap-x-4 border-border border-b px-4 py-2 text-sm"
-    >
-      <h2 className="font-medium">Accuracy</h2>
-      <dl className="flex gap-4">
-        <SideAccuracy side="White" value={white} isFinal={isComplete} />
-        <SideAccuracy side="Black" value={black} isFinal={isComplete} />
-      </dl>
-      {!isComplete && (
-        <p className="ml-auto text-muted-foreground">{STATUS_WORDS[status]}</p>
-      )}
-    </section>
+    <SideScores
+      title="Accuracy"
+      description={DESCRIPTION}
+      white={formatPercent(accuracy.white)}
+      black={formatPercent(accuracy.black)}
+      isFinal={game.status === "complete"}
+      note={STATUS_WORDS[game.status]}
+    />
   );
 }
 
-type SideAccuracyProps = {
-  side: string;
-  value: number | null;
-  /** Whether it covers every move so far. Otherwise it is dimmed. */
-  isFinal: boolean;
-};
-
-function SideAccuracy({ side, value, isFinal }: SideAccuracyProps) {
-  return (
-    <div className="flex gap-1">
-      <dt className="text-muted-foreground">{side}</dt>
-      <dd
-        className={`font-medium tabular-nums ${isFinal ? "" : "text-muted-foreground"}`}
-      >
-        {value === null ? "–" : `${Math.round(value)}%`}
-      </dd>
-    </div>
-  );
+function formatPercent(value: number | null): string | null {
+  return value === null ? null : `${Math.round(value)}%`;
 }

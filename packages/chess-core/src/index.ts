@@ -6,6 +6,7 @@ export {
   type GameStatus,
   type PositionDescription,
 } from "./describe-position";
+export { ELO_MARGIN, type EloEstimate, estimateElo } from "./estimate-elo";
 export {
   type EngineScore,
   type Evaluation,

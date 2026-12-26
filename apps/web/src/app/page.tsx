@@ -1,6 +1,7 @@
 import { AccuracySummary } from "@/features/accuracy";
 import { BestMoveButton } from "@/features/best-move";
 import { FlipBoardButton, NewGameButton, SidePicker } from "@/features/board";
+import { EloSummary } from "@/features/elo-estimate";
 import {
   AutoPlayStatus,
   EngineControls,
@@ -54,6 +55,7 @@ export default function HomePage() {
             <>
               <RatingError />
               <AccuracySummary />
+              <EloSummary />
               <MoveHistory />
               <OpeningTree />
             </>

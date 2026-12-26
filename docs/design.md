@@ -186,6 +186,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - While moves are still being analyzed, it covers the ones from the start up to there, in `muted-foreground`, with "Analyzing" at the end of the line. If Stockfish fails, it says that some moves are missing. The line for move ratings offers to try again.
 - It follows the method Lichess uses, so the numbers are comparable, but they come from a quicker analysis. Chess.com uses its own method. `chess-core/src/game-accuracy.ts` holds the rules.
 
+### Approximate Elo
+
+- A line under the accuracy guesses each side's rating from this game alone, as a number rounded to 50 and a margin: `1550 ± 350`. A tooltip says that it is rough, that it is on Lichess's scale, and that about two in three players are within the margin. It uses no AI request and no extra time from Stockfish.
+- Always show the margin. One game says little about a player, so the number alone would look more exact than it is.
+- Only moves made while the game was still open count. A side needs at least ten of them, and shows a dash until then. When neither side has enough, the line says so.
+- Like the accuracy, it covers the whole game and is in `muted-foreground` while moves are being analyzed.
+- If an imported game has the players' real ratings, never show them as the estimate.
+- `chess-core/src/estimate-elo.ts` holds the formula and where it comes from.
+
 ### Variations
 
 - A tree in the Analysis tab, below the moves, of the moves that can come next and the named openings they lead to. It uses no AI request.
