@@ -6,7 +6,7 @@ const ENGINE_URL = "/stockfish/stockfish-19-lite-single.js";
 /** How long to wait for an answer, including the first download. */
 export const ENGINE_TIMEOUT_MS = 15_000;
 
-type Question<Answer> = {
+export type Question<Answer> = {
   commands: string[];
   /** Reads the answer from a line of output. Null if it isn't in that line. */
   parseAnswer: (line: string) => Answer | null;

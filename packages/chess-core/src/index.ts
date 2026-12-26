@@ -16,6 +16,7 @@ export {
 } from "./evaluation";
 export { type LegalTarget, legalTargets } from "./legal-targets";
 export { type MoveRow, moveRows, type NumberedMove } from "./move-rows";
+export { type MoveTraits, moveTraits } from "./move-traits";
 export { findOpening } from "./openings/find-opening";
 export {
   type BookProgress,

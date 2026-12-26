@@ -4,6 +4,7 @@ import { ENGINE_TIMEOUT_MS } from "./ask-engine";
 import { findBestMove } from "./find-best-move";
 import type { Level } from "./levels";
 import { readRatingLimits } from "./read-rating-limits";
+import type { Style } from "./styles";
 
 /** Stands in for the browser's Worker, which Node.js doesn't have. */
 class FakeWorker extends EventTarget {
@@ -30,8 +31,14 @@ function newestWorker() {
 function search(
   abortSignal = new AbortController().signal,
   level: Level | null = null,
+  style: Style = "balanced",
 ) {
-  return findBestMove(STARTING_FEN, { rating: null, level, abortSignal });
+  return findBestMove(STARTING_FEN, {
+    rating: null,
+    level,
+    style,
+    abortSignal,
+  });
 }
 
 beforeEach(() => {
@@ -64,6 +71,18 @@ describe("findBestMove", () => {
     engine.say("info depth 1 multipv 1 score cp 20 pv a2a3");
     engine.say("bestmove e2e4");
     expect(await easy).toEqual({ ok: true, value: "a2a3" });
+  });
+
+  it("lets a style choose between moves that are about as good", async () => {
+    const styled = search(undefined, null, "defensive");
+    const engine = newestWorker();
+    engine.say("bestmove a2a3");
+    // The second search starts once the first one's answer has arrived.
+    await vi.advanceTimersByTimeAsync(0);
+    engine.say("info depth 1 multipv 1 score cp 20 pv a2a3");
+    engine.say("info depth 1 multipv 2 score cp 20 pv g1f3");
+    engine.say("bestmove a2a3");
+    expect(await styled).toEqual({ ok: true, value: "g1f3" });
   });
 
   it.each([

@@ -4,6 +4,7 @@ import {
   AutoPlayStatus,
   EngineControls,
   StrengthPicker,
+  StylePicker,
 } from "@/features/engine";
 import { EvaluationBar, EvaluationError } from "@/features/evaluation";
 import { MoveHistory } from "@/features/history";
@@ -29,6 +30,7 @@ export default function HomePage() {
               <OptionsMenu>
                 <SidePicker />
                 <StrengthPicker />
+                <StylePicker />
                 <FlipBoardButton />
                 <NewGameButton />
               </OptionsMenu>

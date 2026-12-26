@@ -1,4 +1,4 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import type { PieceRenderObject } from "react-chessboard";
 import blackBishop from "../pieces/bB.svg";
 import blackKing from "../pieces/bK.svg";
@@ -13,31 +13,38 @@ import whitePawn from "../pieces/wP.svg";
 import whiteQueen from "../pieces/wQ.svg";
 import whiteRook from "../pieces/wR.svg";
 
+/** The drawings have no size of their own. The square decides it. */
+const PIECE_SIZE_PX = 72;
+
 /** RhosGFX pieces, CC0: https://rhosgfx.itch.io/vector-chess-pieces */
 export const boardPieces: PieceRenderObject = {
-  wK: () => <PieceImage src={whiteKing} name="White king" />,
-  wQ: () => <PieceImage src={whiteQueen} name="White queen" />,
-  wR: () => <PieceImage src={whiteRook} name="White rook" />,
-  wB: () => <PieceImage src={whiteBishop} name="White bishop" />,
-  wN: () => <PieceImage src={whiteKnight} name="White knight" />,
-  wP: () => <PieceImage src={whitePawn} name="White pawn" />,
-  bK: () => <PieceImage src={blackKing} name="Black king" />,
-  bQ: () => <PieceImage src={blackQueen} name="Black queen" />,
-  bR: () => <PieceImage src={blackRook} name="Black rook" />,
-  bB: () => <PieceImage src={blackBishop} name="Black bishop" />,
-  bN: () => <PieceImage src={blackKnight} name="Black knight" />,
-  bP: () => <PieceImage src={blackPawn} name="Black pawn" />,
+  wK: pieceImage(whiteKing, "White king"),
+  wQ: pieceImage(whiteQueen, "White queen"),
+  wR: pieceImage(whiteRook, "White rook"),
+  wB: pieceImage(whiteBishop, "White bishop"),
+  wN: pieceImage(whiteKnight, "White knight"),
+  wP: pieceImage(whitePawn, "White pawn"),
+  bK: pieceImage(blackKing, "Black king"),
+  bQ: pieceImage(blackQueen, "Black queen"),
+  bR: pieceImage(blackRook, "Black rook"),
+  bB: pieceImage(blackBishop, "Black bishop"),
+  bN: pieceImage(blackKnight, "Black knight"),
+  bP: pieceImage(blackPawn, "Black pawn"),
 };
 
-type PieceImageProps = { src: StaticImageData; name: string };
-
-function PieceImage({ src, name }: PieceImageProps) {
-  return (
+/** Shows a drawing from the app's own code, so it never has to be downloaded. */
+function pieceImage(svg: string, name: string) {
+  const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  return () => (
     <Image
       src={src}
       alt={name}
+      width={PIECE_SIZE_PX}
+      height={PIECE_SIZE_PX}
       className="size-full"
       loading="eager"
+      // Draws the piece at once when it lands, instead of a moment later.
+      decoding="sync"
       // The browser's own image dragging would get in the way of moving pieces.
       draggable={false}
     />

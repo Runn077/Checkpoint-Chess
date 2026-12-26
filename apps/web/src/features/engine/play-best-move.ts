@@ -2,6 +2,7 @@ import type { ToolOutcome } from "@chess-chat/ai";
 import { useGameStore } from "@/features/board";
 import { findBestMove } from "./find-best-move";
 import { useStrengthStore } from "./strength-store";
+import { useStyleStore } from "./style-store";
 
 /** Plays Stockfish's choice for a position, unless the board changes meanwhile. */
 export async function playBestMove(
@@ -12,6 +13,7 @@ export async function playBestMove(
   const bestMove = await findBestMove(fen, {
     rating,
     level,
+    style: useStyleStore.getState().style,
     abortSignal,
   });
   if (!bestMove.ok) {
