@@ -1,6 +1,7 @@
 import { OPENING_ROLE_WORDS } from "../game-words";
 import type { OpeningRole } from "../opening-role";
 import {
+  isSameOpening,
   type OpeningChoice,
   type OpeningResult,
   openingText,
@@ -46,13 +47,8 @@ export function OpeningList({
               <li key={openingText(opening)}>
                 <OpeningRow
                   opening={opening}
-                  isSelected={
-                    choice?.side === opening.side &&
-                    choice.name === opening.name
-                  }
-                  onSelect={() =>
-                    onSelect({ side: opening.side, name: opening.name })
-                  }
+                  isSelected={isSameOpening(choice, opening)}
+                  onSelect={() => onSelect(opening)}
                 />
               </li>
             ))}

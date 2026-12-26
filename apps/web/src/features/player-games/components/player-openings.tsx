@@ -1,13 +1,21 @@
 import type { PlayerGame } from "@checkpoint-chess/chesscom/player-games";
 import { Button } from "@checkpoint-chess/ui/components/button";
-import { REST_WORDS } from "../game-words";
+import { HIGHLIGHT_WORDS, REST_WORDS } from "../game-words";
+import { useSideFilter } from "../hooks/use-side-filter";
 import type { OlderGames } from "../load-months";
+import {
+  type OpeningHighlights,
+  openingHighlights,
+} from "../opening-highlights";
 import type { OpeningRole } from "../opening-role";
-import { type OpeningChoice, openingResults } from "../openings";
+import { isSameOpening, type OpeningChoice, openingResults } from "../openings";
 import { usePlayerGamesStore } from "../store";
+import { OpeningHighlight } from "./opening-highlight";
 import { OpeningList } from "./opening-list";
+import { SideFilterPicker } from "./side-filter-picker";
 
 const ROLES: OpeningRole[] = ["plays", "faces"];
+const HIGHLIGHTS: (keyof OpeningHighlights)[] = ["best", "worst"];
 
 /** How many openings of each kind show at first. */
 const FIRST_OPENINGS = 5;
@@ -30,19 +38,23 @@ export function PlayerOpenings({
   onChoiceChange,
 }: PlayerOpeningsProps) {
   const { hasAllOpenings, toggleAllOpenings } = usePlayerGamesStore();
+  const { sideFilter, setSideFilter } = useSideFilter();
   const isLoading = restOfRange === "loading";
-  const lists = ROLES.map((role) => ({
-    role,
-    openings: openingResults(games, role),
-  }));
+  const gamesOfSide =
+    sideFilter === "both"
+      ? games
+      : games.filter(({ side }) => side === sideFilter);
+  const lists = ROLES.map((role) => {
+    const openings = openingResults(gamesOfSide, role);
+    return { role, openings, highlights: openingHighlights(openings) };
+  });
   const hasMore = lists.some(
     ({ openings }) => openings.length > FIRST_OPENINGS,
   );
 
-  function select(selected: OpeningChoice) {
-    const isSame =
-      choice?.side === selected.side && choice.name === selected.name;
-    onChoiceChange(isSame ? null : selected);
+  function select({ side, name }: OpeningChoice) {
+    const selected = { side, name };
+    onChoiceChange(isSameOpening(choice, selected) ? null : selected);
   }
 
   return (
@@ -61,12 +73,35 @@ export function PlayerOpenings({
           </Button>
         )}
       </div>
-      <p className="text-muted-foreground text-sm">
-        {restOfRange === "failed"
-          ? `${REST_WORDS.failed}. Select an opening to list its games.`
-          : "Select an opening to list its games."}
-      </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-muted-foreground text-sm">
+          {restOfRange === "failed"
+            ? `${REST_WORDS.failed}. Select an opening to list its games.`
+            : "Select an opening to list its games."}
+        </p>
+        <SideFilterPicker
+          sideFilter={sideFilter}
+          onSideFilterChange={setSideFilter}
+        />
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {lists.flatMap(({ role, highlights }) =>
+          HIGHLIGHTS.map((highlight) => {
+            const opening = highlights?.[highlight] ?? null;
+            return (
+              <OpeningHighlight
+                key={`${role} ${highlight}`}
+                label={HIGHLIGHT_WORDS[role][highlight]}
+                opening={opening}
+                isLoading={isLoading}
+                isSelected={opening !== null && isSameOpening(choice, opening)}
+                onSelect={select}
+              />
+            );
+          }),
+        )}
+      </div>
+      <div className="mt-2 grid gap-4 sm:grid-cols-2">
         {lists.map(({ role, openings }) => (
           <OpeningList
             key={role}

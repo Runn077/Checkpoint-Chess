@@ -6,9 +6,14 @@ import type {
 } from "@checkpoint-chess/chesscom/player-games";
 import type { DayRange } from "./day-range";
 import type { OlderGames } from "./load-months";
+import {
+  MIN_OPENINGS_TO_COMPARE,
+  type OpeningHighlights,
+} from "./opening-highlights";
 import { type OpeningRole, openingRole } from "./opening-role";
 import type { OpeningChoice, OpeningResult } from "./openings";
-import type { RatingTrend } from "./player-stats";
+import { MIN_GAMES_FOR_RATE, type RatingTrend } from "./player-stats";
+import type { SideFilter } from "./side-filter";
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -47,6 +52,12 @@ export const OUTCOME_WORDS: Record<PlayerGame["outcome"], string> = {
 export const SIDE_WORDS: Record<PlayerGame["side"], string> = {
   white: "White",
   black: "Black",
+};
+
+export const SIDE_FILTER_WORDS: Record<SideFilter, string> = {
+  both: "Both",
+  white: "As White",
+  black: "As Black",
 };
 
 export const TIME_CLASS_WORDS: Record<TimeClass, string> = {
@@ -113,6 +124,18 @@ export const OPENING_ROLE_WORDS: Record<OpeningRole, string> = {
   plays: "Openings they play",
   faces: "Openings they face",
 };
+
+/** What the best and worst openings of each kind say about the player. */
+export const HIGHLIGHT_WORDS: Record<
+  OpeningRole,
+  Record<keyof OpeningHighlights, string>
+> = {
+  plays: { best: "Best opening", worst: "Worst opening" },
+  faces: { best: "Best against", worst: "Biggest weakness" },
+};
+
+/** Why an opening doesn't stand out. */
+export const NO_HIGHLIGHT_WORDS = `Needs ${MIN_OPENINGS_TO_COMPARE} openings with ${MIN_GAMES_FOR_RATE} games`;
 
 /** Such as "playing the French Defense as Black". */
 export function openingWords(choice: OpeningChoice): string {

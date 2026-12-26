@@ -55,6 +55,13 @@ export function gamesWithOpening(
   return games.filter((game) => game.side === side && game.opening === name);
 }
 
+export function isSameOpening(
+  a: OpeningChoice | null,
+  b: OpeningChoice | null,
+): boolean {
+  return a?.side === b?.side && a?.name === b?.name;
+}
+
 /** Writes a choice as text for the address, such as "white:French Defense". */
 export function openingText({ side, name }: OpeningChoice): string {
   return `${side}${SEPARATOR}${name}`;
