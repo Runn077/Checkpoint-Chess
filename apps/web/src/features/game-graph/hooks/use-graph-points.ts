@@ -1,22 +1,17 @@
 import { useMemo } from "react";
-import { useGameStore } from "@/features/board";
+import { useGameLines } from "@/features/board";
 import { useEvaluationStore } from "@/features/evaluation";
 import { useMoveRatings } from "@/features/ratings";
 import { graphPoints } from "../graph-points";
 
-/** The whole game as points, including the moves that were taken back. */
+/** The whole game as points, including the moves that were taken back but not a branch. */
 export function useGraphPoints() {
-  const moves = useGameStore((state) => state.moves);
-  const undoneMoves = useGameStore((state) => state.undoneMoves);
+  const { gameMoves } = useGameLines();
   const analyses = useEvaluationStore((state) => state.analyses);
-  const allMoves = useMemo(
-    () => [...moves, ...undoneMoves],
-    [moves, undoneMoves],
-  );
-  const ratings = useMoveRatings(allMoves);
+  const ratings = useMoveRatings(gameMoves);
 
   return useMemo(
-    () => graphPoints(allMoves, ratings, analyses),
-    [allMoves, ratings, analyses],
+    () => graphPoints(gameMoves, ratings, analyses),
+    [gameMoves, ratings, analyses],
   );
 }

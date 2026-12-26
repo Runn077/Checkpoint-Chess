@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useGameStore } from "@/features/board";
+import { allMoves, useGameStore } from "@/features/board";
 import { evaluatePosition } from "@/features/engine";
 import { nextFenToAnalyze } from "../next-fen";
 import { useEvaluationStore } from "../store";
@@ -9,7 +9,10 @@ export function useAnalyzeGame() {
   const { analyses, failedFens, addAnalysis, addFailure } =
     useEvaluationStore();
   const nextFen = useGameStore((game) =>
-    nextFenToAnalyze(game, (fen) => analyses.has(fen) || failedFens.has(fen)),
+    nextFenToAnalyze(
+      { fen: game.fen, moves: allMoves(game) },
+      (fen) => analyses.has(fen) || failedFens.has(fen),
+    ),
   );
 
   useEffect(() => {

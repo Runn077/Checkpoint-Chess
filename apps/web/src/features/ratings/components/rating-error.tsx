@@ -2,16 +2,15 @@
 "use client";
 
 import { Button } from "@checkpoint-chess/ui/components/button";
-import { useGameStore } from "@/features/board";
+import { useAllMoves } from "@/features/board";
 import { useEvaluationStore } from "@/features/evaluation";
 
 /** Shows when Stockfish couldn't rate some of the moves. Otherwise nothing. */
 export function RatingError() {
-  const moves = useGameStore((state) => state.moves);
-  const undoneMoves = useGameStore((state) => state.undoneMoves);
+  const moves = useAllMoves();
   const failedFens = useEvaluationStore((state) => state.failedFens);
   const retryFailed = useEvaluationStore((state) => state.retryFailed);
-  const hasFailed = [...moves, ...undoneMoves].some(
+  const hasFailed = moves.some(
     ({ fenBefore, fenAfter }) =>
       failedFens.has(fenBefore) || failedFens.has(fenAfter),
   );

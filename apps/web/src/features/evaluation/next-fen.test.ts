@@ -21,8 +21,7 @@ function analysisOrder(moves: PlayedMove[], undoneMoves: PlayedMove[] = []) {
   const settled = new Set<string>();
   const game = {
     fen: moves.at(-1)?.fenAfter ?? STARTING_FEN,
-    moves,
-    undoneMoves,
+    moves: [...moves, ...undoneMoves],
   };
   for (;;) {
     const fen = nextFenToAnalyze(game, (known) => settled.has(known));

@@ -11,6 +11,7 @@ import {
   UNKNOWN_PLAYERS,
 } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
+import { findLineWith, placeInLine, sharedLength } from "./lines";
 
 export type GameMove = PlayedMove & {
   /** Whether Stockfish chose it, for either side. */
@@ -22,8 +23,18 @@ type GameStore = {
   fen: string;
   /** The moves that led to it, oldest first. */
   moves: GameMove[];
-  /** The moves taken back since the last new move, next one to redo first. */
+  /** The moves that come after it in the same line, next one to redo first. */
   undoneMoves: GameMove[];
+  /**
+   * The whole opened game, which never changes. A different move starts a branch
+   * beside it. Null in a game played here, where that replaces the later moves.
+   */
+  openedGame: GameMove[] | null;
+  /**
+   * The line with the person's own moves beside the opened game, from the first
+   * move. It stays when the board goes back to the game. Null without one.
+   */
+  branch: GameMove[] | null;
   /** Who played an opened game. Unknown in a game played here. */
   players: PlayerNames;
   /** The side the AI plays by itself. */
@@ -47,7 +58,8 @@ type GameStore = {
   newGameCount: number;
   /**
    * Plays a move for the side to move, given as squares or in standard
-   * notation. An illegal move changes nothing.
+   * notation. An illegal move changes nothing. The next move of the
+   * opened game or its branch follows that line instead of starting a new one.
    */
   playMove: (
     move: Move | string,
@@ -62,11 +74,12 @@ type GameStore = {
   /** Plays what was taken back last, up to a turn that isn't the AI's. */
   redoMove: () => Result<GameMove[]>;
   /**
-   * Goes to the position after this many moves of the game, counting the ones
-   * taken back. If the AI would move there and replace the later moves, this
-   * pauses it until the person goes elsewhere or plays a new move.
+   * Goes to the position after this many moves of the line on the board, counting
+   * the ones taken back, or of another line, such as the opened game. If the AI
+   * would move there and replace the later moves, this pauses it until the person
+   * goes elsewhere or plays a new move.
    */
-  goToMove: (moveCount: number) => void;
+  goToMove: (moveCount: number, line?: GameMove[]) => void;
   /** Chooses the side the AI plays, and resumes it if it was paused. */
   setAiSide: (aiSide: AiSide) => void;
   setIsAiPaused: (isAiPaused: boolean) => void;
@@ -127,6 +140,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   fen: STARTING_FEN,
   moves: [],
   undoneMoves: [],
+  openedGame: null,
+  branch: null,
   players: UNKNOWN_PLAYERS,
   aiSide: "none",
   isAiPaused: false,
@@ -134,23 +149,26 @@ export const useGameStore = create<GameStore>((set, get) => ({
   isPausedByOpenedGame: false,
   newGameCount: 0,
   playMove: (move, { isAiMove } = { isAiMove: false }) => {
-    const { fen, moves, players } = get();
+    const { fen, moves, openedGame, branch } = get();
     const result = applyMove(fen, move);
     if (!result.ok) return result;
 
     const played = { ...result.value, isAiMove };
+    const knownLine = findLineWith(get(), played);
+    const line = knownLine ?? [...moves, played];
+    const moveCount = moves.length + 1;
     set({
       fen: played.fenAfter,
-      moves: [...moves, played],
-      undoneMoves: [],
-      // A new first move leaves nothing of the game those people played.
-      players: moves.length === 0 ? UNKNOWN_PLAYERS : players,
+      moves: line.slice(0, moveCount),
+      undoneMoves: line.slice(moveCount),
+      branch: openedGame && !knownLine ? line : branch,
       ...withoutJumpPause(get()),
     });
-    return { ok: true, value: played };
+    return { ok: true, value: line[moves.length] ?? played };
   },
   undoMove: () => {
-    const { moves, undoneMoves, isAiPaused, isPausedByJump } = get();
+    const { moves, undoneMoves, openedGame, isAiPaused, isPausedByJump } =
+      get();
     const activeSide = activeAiSide(get());
     const personIndex = moves.findLastIndex(
       ({ fenBefore }) => !isAiTurn(fenBefore, activeSide),
@@ -162,8 +180,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const position = {
       fen: firstMove.fenBefore,
-      moves: moves.slice(0, -takenBack.length),
-      undoneMoves: [...takenBack, ...undoneMoves],
+      ...placeInLine(
+        [...moves, ...undoneMoves],
+        moves.length - takenBack.length,
+        openedGame,
+      ),
     };
     set({
       ...position,
@@ -192,16 +213,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ ...position, ...protectLaterMoves(get(), position) });
     return { ok: true, value: replayed };
   },
-  goToMove: (moveCount) => {
-    const { moves, undoneMoves } = get();
-    if (moveCount === moves.length) return;
+  goToMove: (moveCount, line) => {
+    const { moves, undoneMoves, openedGame } = get();
+    const targetLine = line ?? [...moves, ...undoneMoves];
+    const isThere =
+      moveCount === moves.length &&
+      sharedLength(moves, targetLine) === moveCount;
+    if (isThere) return;
 
-    const allMoves = [...moves, ...undoneMoves];
-    const movesBefore = allMoves.slice(0, moveCount);
+    const place = placeInLine(targetLine, moveCount, openedGame);
     const position = {
-      fen: movesBefore.at(-1)?.fenAfter ?? STARTING_FEN,
-      moves: movesBefore,
-      undoneMoves: allMoves.slice(moveCount),
+      fen: place.moves.at(-1)?.fenAfter ?? STARTING_FEN,
+      ...place,
     };
     set({ ...position, ...protectLaterMoves(get(), position) });
   },
@@ -219,6 +242,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       fen: STARTING_FEN,
       moves: [],
       undoneMoves: [],
+      openedGame: null,
+      branch: null,
       players: UNKNOWN_PLAYERS,
       ...withoutAutomaticPause(get()),
     }),
@@ -230,8 +255,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     get().startNewGame();
     const { aiSide, isAiPaused } = get();
     const isPausedByOpenedGame = !isAiPaused && aiSide !== "none";
+    const openedGame = moves.map((move) => ({ ...move, isAiMove: false }));
     set({
-      undoneMoves: moves.map((move) => ({ ...move, isAiMove: false })),
+      undoneMoves: openedGame,
+      openedGame,
       players,
       isAiPaused: isAiPaused || isPausedByOpenedGame,
       isPausedByOpenedGame,

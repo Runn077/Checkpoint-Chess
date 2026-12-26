@@ -2,6 +2,7 @@ import {
   type CapturedPiece,
   capturedPiece,
 } from "@checkpoint-chess/chess-core";
+import { sharedLength } from "./lines";
 import type { GameMove } from "./store";
 
 /** A change of more moves than this, such as a new game, is shown at once. */
@@ -43,10 +44,4 @@ export function showNextStep(shown: ShownGame): ShownGame {
     target,
     returningPiece: null,
   };
-}
-
-function sharedLength(moves: GameMove[], target: GameMove[]) {
-  // Undo and redo keep the same move objects, so comparing them is enough.
-  const firstDifference = moves.findIndex((move, i) => move !== target[i]);
-  return firstDifference === -1 ? moves.length : firstDifference;
 }

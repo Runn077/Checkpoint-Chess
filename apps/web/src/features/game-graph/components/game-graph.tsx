@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useGameStore } from "@/features/board";
+import { useGameLines, useGameStore } from "@/features/board";
 import { useGraphPoints } from "../hooks/use-graph-points";
 import { GraphPlot } from "./graph-plot";
 import { PointDetails } from "./point-details";
@@ -13,11 +13,11 @@ import { PointDetails } from "./point-details";
  */
 export function GameGraph() {
   const points = useGraphPoints();
-  const moveCount = useGameStore((state) => state.moves.length);
+  const { gameMoves, movesInGame } = useGameLines();
   const goToMove = useGameStore((state) => state.goToMove);
   const [pointedMoveCount, setPointedMoveCount] = useState<number | null>(null);
-  const currentPoint = points[moveCount];
-  const shownPoint = points[pointedMoveCount ?? moveCount] ?? currentPoint;
+  const currentPoint = points[movesInGame];
+  const shownPoint = points[pointedMoveCount ?? movesInGame] ?? currentPoint;
   if (points.length === 1 || !currentPoint || !shownPoint) return null;
 
   return (
@@ -30,7 +30,7 @@ export function GameGraph() {
         currentPoint={currentPoint}
         pointedMoveCount={pointedMoveCount}
         onPoint={setPointedMoveCount}
-        onSelect={goToMove}
+        onSelect={(moveCount) => goToMove(moveCount, gameMoves)}
       />
       <PointDetails point={shownPoint} />
     </section>

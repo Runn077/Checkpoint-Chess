@@ -9,6 +9,8 @@ type MoveButtonProps = {
   isCurrent: boolean;
   /** Whether the move was taken back and can still be played again. */
   isTakenBack: boolean;
+  /** Whether to show the move's number, for moves outside the numbered rows. */
+  isNumbered?: boolean;
   onSelect: () => void;
 };
 
@@ -20,6 +22,7 @@ export function MoveButton({
   move,
   isCurrent,
   isTakenBack,
+  isNumbered = false,
   onSelect,
 }: MoveButtonProps) {
   const rating = useMoveRating(move);
@@ -42,7 +45,7 @@ export function MoveButton({
       onClick={onSelect}
       className={`scroll-my-2 gap-1 ${isTakenBack ? "text-muted-foreground" : ""}`}
     >
-      {move.san}
+      {isNumbered ? move.label : move.san}
       <RatingLabel rating={rating} />
     </Button>
   );

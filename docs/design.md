@@ -209,8 +209,19 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Move history
 
 - The list of moves is in the Analysis tab, one numbered pair per row. It scrolls to keep the current move visible.
-- Selecting a move shows the position after it. That move has the board's `board-last-move` blue. Later moves turn `muted-foreground` and stay until a new move replaces them.
+- Selecting a move shows the position after it. That move has the board's `board-last-move` blue. Later moves turn `muted-foreground` and stay until a new move replaces them. In an opened game, a new move starts a [branch](#branches) instead.
 - If it is the AI's turn at an earlier move, the AI pauses so it can't replace the later moves. It resumes by itself after a new move, or when the board reaches a position where it has nothing to replace.
+
+### Branches
+
+- In an opened game, pasted or from a player's page, a different move starts a branch and the game stays whole. In a game played here, a new move still replaces the later ones, because taking a move back there means playing on differently.
+- Playing the game's own next move follows the game. Playing on after its last move is a branch too.
+- The branch's moves are in the list, under the row of the move they replace, with a line along their left side. They have ratings like any other move.
+- While the board shows the branch, a line above the list says after which move it left the game, with "Back to game", which returns to that move. Selecting a move of the game, or undoing past the start of the branch, also returns to the game.
+- Undo, redo and the arrow keys stay in the branch. In a position of the game, redo follows the game.
+- The branch stays in the list after going back, and selecting one of its moves returns to it. There is one branch at a time: another different move in the game replaces it, and a different move inside it replaces its later moves.
+- The names, accuracy, Elo and game graph are about the game, so a branch doesn't change them. The graph's line stays where the branch left the game.
+- Best move, the evaluation bar, the variations, the AI and the chat go by the position on the board.
 
 ### Move ratings
 
@@ -224,13 +235,13 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - A line above the accuracy and the Elo names the two sides, each above its own numbers. An imported game shows the players' names. Without a name, as in a game played here, it says White or Black.
 - A light or dark dot before each name says which color that player had. A name that doesn't fit is cut off, and a tooltip shows all of it with the color.
-- The names last until a new game, or until a new first move leaves nothing of the opened one.
+- The names last until a new game.
 - They aren't beside the board, because the board would have to shrink to make room.
 
 ### Accuracy
 
 - A line near the top of the Analysis tab shows how close each side's moves came to Stockfish's, from 0 to 100%. A tooltip explains it. It uses no AI request and no extra time from Stockfish, because it comes from the same analysis as the move ratings.
-- It covers the whole game, including moves that were taken back, so stepping through a game doesn't change it.
+- It covers the whole game, including moves that were taken back but not a [branch](#branches), so stepping through a game doesn't change it.
 - While moves are still being analyzed, it covers the ones from the start up to there, in `muted-foreground`, with "Analyzing" beside the [names](#player-names). If Stockfish fails, it says "Incomplete" there instead. The line for move ratings offers to try again.
 - It follows the method Lichess uses, so the numbers are comparable, but they come from a quicker analysis. Chess.com uses its own method. `chess-core/src/game-accuracy.ts` holds the rules.
 
@@ -262,7 +273,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Elo" beside the heading sets the players' ratings, from one of Lichess's rating groups to another. Both ends are menus, and one moves along when the other passes it.
 - While the numbers load, and without them, the tree shows only the moves that lead to named openings, most named lines first. A line above the rows says why, with "Try again". Without a Lichess token it asks for one.
 - The first move starts unfolded. The others unfold with a chevron. Each branch shows five moves, then "Show more".
-- Selecting a row plays every move up to it, for both sides, even on the AI's turn. The AI and opening practice then carry on as after any move. Following the game's own later moves keeps them, and leaving them replaces them.
+- Selecting a row plays every move up to it, for both sides, even on the AI's turn. The AI and opening practice then carry on as after any move. Following the game's own later moves keeps them. Leaving them replaces them, or starts a [branch](#branches) in an opened game.
 - It goes by the position, not the order of the moves. Where neither named openings nor played games are left, one sentence says so.
 - The tree takes half of the tab at first. Dragging the divider above it, or pressing the up and down arrow keys on it, gives the tree or the moves more room, up to 80%. Its heading folds it away to give the moves the room, mostly for phones.
 

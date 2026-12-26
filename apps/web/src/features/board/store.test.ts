@@ -195,18 +195,11 @@ describe("openGame", () => {
     }
   });
 
-  it("keeps the players' names until nothing of their game is left", () => {
+  it("keeps the players' names until a new game", () => {
     const players = () => useGameStore.getState().players;
     openShortGame();
-    goToMove(2);
     playMove("d4");
     expect(players()).toEqual({ white: "Anna", black: null });
-
-    goToMove(0);
-    playMove("d4");
-    expect(players().white).toBeNull();
-
-    openShortGame();
     startNewGame();
     expect(players().white).toBeNull();
   });
@@ -240,6 +233,128 @@ describe("openGame", () => {
   it("pauses nothing when the AI plays neither side", () => {
     openShortGame();
     expect(useGameStore.getState().isAiPaused).toBe(false);
+  });
+});
+
+describe("a branch beside an opened game", () => {
+  const GAME = ["e4", "e5", "Nf3", "Nc6"];
+
+  beforeEach(() => {
+    const game = parsePgn("1. e4 e5 2. Nf3 Nc6");
+    if (!game.ok) throw new Error(game.error);
+    openGame(game.value);
+  });
+
+  function sans(moves: { san: string }[] | null) {
+    return moves?.map(({ san }) => san) ?? null;
+  }
+
+  function lines() {
+    const { openedGame, undoneMoves, branch } = useGameStore.getState();
+    return {
+      game: sans(openedGame),
+      next: sans(undoneMoves),
+      branch: sans(branch),
+    };
+  }
+
+  function game() {
+    return useGameStore.getState().openedGame ?? [];
+  }
+
+  it("starts with a different move and leaves the game whole", () => {
+    goToMove(2);
+    playMove("d4");
+    playMove("exd4");
+    expect(movesPlayed()).toEqual(["e4", "e5", "d4", "exd4"]);
+    expect(lines()).toEqual({
+      game: GAME,
+      next: [],
+      branch: ["e4", "e5", "d4", "exd4"],
+    });
+  });
+
+  it("follows the game when its own move is played", () => {
+    playMove("e4");
+    playMove({ from: "e7", to: "e5" });
+    expect(lines()).toEqual({
+      game: GAME,
+      next: ["Nf3", "Nc6"],
+      branch: null,
+    });
+  });
+
+  it("starts after the last move when the game is played on", () => {
+    goToMove(4);
+    playMove("Bb5");
+    expect(lines()).toMatchObject({ game: GAME, branch: [...GAME, "Bb5"] });
+  });
+
+  it("goes back to where it left the game, and stays to return to", () => {
+    goToMove(2);
+    playMove("d4");
+    playMove("exd4");
+    const { branch } = useGameStore.getState();
+    goToMove(2, game());
+    expect(lines().next).toEqual(["Nf3", "Nc6"]);
+
+    goToMove(3, branch ?? []);
+    expect(movesPlayed()).toEqual(["e4", "e5", "d4"]);
+    expect(lines().next).toEqual(["exd4"]);
+  });
+
+  it("switches to the game at the same number of moves", () => {
+    goToMove(2);
+    playMove("d4");
+    goToMove(3, game());
+    expect(movesPlayed()).toEqual(["e4", "e5", "Nf3"]);
+  });
+
+  it("undoes and redoes its own moves, and undoes into the game", () => {
+    goToMove(2);
+    playMove("d4");
+    playMove("exd4");
+    undoMove();
+    redoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5", "d4", "exd4"]);
+
+    undoMove();
+    undoMove();
+    redoMove();
+    expect(movesPlayed()).toEqual(["e4", "e5", "Nf3"]);
+  });
+
+  it("is followed again by its own first move", () => {
+    goToMove(2);
+    playMove("d4");
+    playMove("exd4");
+    goToMove(2, game());
+    playMove("d4");
+    expect(lines().next).toEqual(["exd4"]);
+  });
+
+  it("is replaced by another one", () => {
+    playMove("d4");
+    goToMove(2, game());
+    playMove("Bc4");
+    expect(lines()).toMatchObject({ game: GAME, branch: ["e4", "e5", "Bc4"] });
+  });
+
+  it("lets a resumed AI answer without changing the game", () => {
+    setAiSide("black");
+    goToMove(1);
+    expect(useGameStore.getState().isAiPaused).toBe(true);
+    goToMove(0);
+    playMove("e4");
+    expect(useGameStore.getState().isAiPaused).toBe(false);
+    playMove("c5", AI_MOVE);
+    expect(lines()).toMatchObject({ game: GAME, branch: ["e4", "c5"] });
+  });
+
+  it("ends with a new game", () => {
+    playMove("d4");
+    startNewGame();
+    expect(lines()).toEqual({ game: null, next: [], branch: null });
   });
 });
 

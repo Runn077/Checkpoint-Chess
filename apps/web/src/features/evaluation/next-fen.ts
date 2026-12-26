@@ -2,8 +2,8 @@ import { isGameOver, type PlayedMove } from "@checkpoint-chess/chess-core";
 
 type Game = {
   fen: string;
+  /** Every move to rate, including taken back ones and a branch. */
   moves: PlayedMove[];
-  undoneMoves: PlayedMove[];
 };
 
 /**
@@ -11,12 +11,13 @@ type Game = {
  * the game went through too quickly. Null if there is nothing left to do.
  */
 export function nextFenToAnalyze(
-  { fen, moves, undoneMoves }: Game,
+  { fen, moves }: Game,
   isSettled: (fen: string) => boolean,
 ): string | null {
-  const gameFens = [...moves, ...undoneMoves].flatMap(
-    ({ fenBefore, fenAfter }) => [fenBefore, fenAfter],
-  );
+  const gameFens = moves.flatMap(({ fenBefore, fenAfter }) => [
+    fenBefore,
+    fenAfter,
+  ]);
   // The rules decide a finished game, so Stockfish isn't asked about it.
   const isOpen = (candidate: string) =>
     !isSettled(candidate) && !isGameOver(candidate);
