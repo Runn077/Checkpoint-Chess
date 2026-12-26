@@ -44,11 +44,14 @@ type PlayerGamesStore = {
   state: PlayerGamesState;
   /** How many games the list shows. Kept for coming back from the board. */
   shownCount: number;
+  /** Whether the page lists all openings, not only the most played ones. */
+  hasAllOpenings: boolean;
   /** Loads a player's games, unless they are here already. */
   load: (username: string) => Promise<void>;
   /** Carries on with the missing months after a problem. */
   loadMissing: () => Promise<void>;
   showMore: () => void;
+  toggleAllOpenings: () => void;
 };
 
 /** Ends the requests for the player before, whose answers nobody waits for. */
@@ -71,6 +74,7 @@ export const usePlayerGamesStore = create<PlayerGamesStore>((set, get) => {
     username: null,
     state: { status: "loading" },
     shownCount: GAMES_PER_STEP,
+    hasAllOpenings: false,
     load: async (username) => {
       if (get().username === username && isUsable(get().state)) return;
 
@@ -81,6 +85,7 @@ export const usePlayerGamesStore = create<PlayerGamesStore>((set, get) => {
         username,
         state: { status: "loading" },
         shownCount: GAMES_PER_STEP,
+        hasAllOpenings: false,
       });
 
       const checked = usernameSchema.safeParse(username);
@@ -112,6 +117,8 @@ export const usePlayerGamesStore = create<PlayerGamesStore>((set, get) => {
     },
     showMore: () =>
       set(({ shownCount }) => ({ shownCount: shownCount + GAMES_PER_STEP })),
+    toggleAllOpenings: () =>
+      set(({ hasAllOpenings }) => ({ hasAllOpenings: !hasAllOpenings })),
   };
 });
 

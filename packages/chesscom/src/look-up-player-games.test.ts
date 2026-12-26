@@ -102,6 +102,8 @@ it("describes a game from the searched player's side", async () => {
           opponent: "Ben",
           side: "black",
           outcome: "lost",
+          ending: "time",
+          opening: "Kings Pawn Opening",
           timeControl: "600",
           timeClass: "rapid",
           isRated: true,
@@ -115,6 +117,24 @@ it("describes a game from the searched player's side", async () => {
   });
 });
 
+it("says how a won game ended", async () => {
+  answerWithGames(archivedGame(TODAY));
+  expect(await lookUp()).toMatchObject({
+    value: { games: [{ outcome: "won", ending: "resignation" }] },
+  });
+});
+
+it("keeps a game that ended in a way we don't know", async () => {
+  answerWithGames(
+    archivedGame(TODAY, {
+      black: { username: "Ben", rating: 1490, result: "something new" },
+    }),
+  );
+  expect(await lookUp()).toMatchObject({
+    value: { games: [{ outcome: "won", ending: "other" }] },
+  });
+});
+
 it("counts a game that nobody won as drawn", async () => {
   answerWithGames(
     archivedGame(TODAY, {
@@ -123,7 +143,7 @@ it("counts a game that nobody won as drawn", async () => {
     }),
   );
   expect(await lookUp()).toMatchObject({
-    value: { games: [{ outcome: "drawn" }] },
+    value: { games: [{ outcome: "drawn", ending: "time" }] },
   });
 });
 

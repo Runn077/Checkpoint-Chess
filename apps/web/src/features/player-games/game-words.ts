@@ -1,10 +1,13 @@
 import type {
+  GameEnding,
   PlayerGame,
   PlayerGamesProblem,
   TimeClass,
 } from "@checkpoint-chess/chesscom/player-games";
 import type { DayRange } from "./day-range";
 import type { OlderGames } from "./load-months";
+import { type OpeningRole, openingRole } from "./opening-role";
+import type { OpeningChoice, OpeningResult } from "./openings";
 import type { RatingTrend } from "./player-stats";
 
 const SECONDS_PER_MINUTE = 60;
@@ -53,6 +56,19 @@ export const TIME_CLASS_WORDS: Record<TimeClass, string> = {
   daily: "Daily",
 };
 
+export const ENDING_WORDS: Record<GameEnding, string> = {
+  checkmate: "Checkmate",
+  resignation: "Resignation",
+  time: "Time",
+  abandonment: "Leaving the game",
+  repetition: "Repetition",
+  agreement: "Agreement",
+  stalemate: "Stalemate",
+  "insufficient-material": "Too few pieces",
+  "fifty-moves": "50-move rule",
+  other: "Other",
+};
+
 /** What a number says while games it needs aren't here. */
 export const REST_WORDS: Record<Exclude<OlderGames, "loaded">, string> = {
   loading: "Loading",
@@ -90,6 +106,30 @@ export function countWords(count: number): string {
 /** A share such as 0.52 as "52%", or a dash if it isn't known. */
 export function rateWords(rate: number | null): string {
   return rate === null ? "–" : rateFormat.format(rate);
+}
+
+/** Fits any player, because the page isn't always about the person using it. */
+export const OPENING_ROLE_WORDS: Record<OpeningRole, string> = {
+  plays: "Openings they play",
+  faces: "Openings they face",
+};
+
+/** Such as "playing the French Defense as Black". */
+export function openingWords(choice: OpeningChoice): string {
+  const verb = openingRole(choice) === "plays" ? "playing" : "facing";
+  return `${verb} the ${choice.name} as ${SIDE_WORDS[choice.side]}`;
+}
+
+/** An opening's numbers, such as "As White · 123 games · 52% won". */
+export function openingResultWords({
+  side,
+  gameCount,
+  winRate,
+}: OpeningResult): string {
+  const games = `${countWords(gameCount)} ${gameCount === 1 ? "game" : "games"}`;
+  const details = [`As ${SIDE_WORDS[side]}`, games];
+  if (winRate !== null) details.push(`${rateWords(winRate)} won`);
+  return details.join(" · ");
 }
 
 /** What happened to the rating in the chosen days, such as "+36 in 30 days". */

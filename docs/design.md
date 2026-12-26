@@ -181,6 +181,12 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
   - The rating is the one after the newest rated game. Under it is the change since the last rated game before the chosen days, or since the first one in them if there is none before. Unrated games don't count here.
   - The games are split into won, drawn and lost, including unrated ones, so the numbers match the list.
   - The win rate is the share of games won, so a draw is not a win. It is also shown as White and as Black. Each needs at least ten games, and shows a dash until then, because a few games say little.
+- "How games end" has three `card` boxes that count why games were won, drawn and lost, such as by checkmate or on time. Every usual reason is always listed, even with 0, so the page keeps its height. A draw on time means that the other side had too few pieces to win.
+- "Openings" has two lists: "Openings they play" are the player's own choice, and "Openings they face" are the opponent's. Each shows the five most played, with the player's side, the number of games and, from ten games, the share won. "Show all" lists the rest.
+  - The side whose move gives an opening its name chose it, so the Sicilian Defense is played as Black and faced as White. An opening that both sides choose, such as the Four Knights Game, counts as played. `features/player-games/opening-role.ts` holds the rule.
+  - The names come from chess.com, without the variation, because most variations have a single game. `chesscom/src/opening-name.ts` holds the rule. The board uses the Lichess list, so its name for a game can differ.
+  - Games without a known opening aren't in these lists, but stay in the list of games.
+  - Selecting an opening limits the list of games to it and scrolls there. Selecting it again, or "Show all games" beside the list's heading, goes back to all of them. The boxes keep covering all games. The address keeps the choice, as in `?opening=white:French+Defense`.
 - A row shows the opponent and the result, and in `muted-foreground` the side the player had, the time control and the date. The list starts with 50 games, and "Show more" adds 50.
 - Selecting a game opens it on the board like an [imported](#import-game) one, with the board turned to the side the player had. A line above the list warns when there is a game to lose.
 - The back button returns to the same place in the list, without loading it again for ten minutes.

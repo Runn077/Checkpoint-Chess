@@ -21,6 +21,7 @@ export function archivedGame(endTime: number, changes: object = {}) {
     end_time: endTime,
     pgn: "1. e4 e5 1-0",
     initial_setup: STARTING_FEN,
+    eco: "https://www.chess.com/openings/Kings-Pawn-Opening",
     white: { username: "Anna", rating: 1510, result: "win" },
     black: { username: "Ben", rating: 1490, result: "resigned" },
     ...changes,

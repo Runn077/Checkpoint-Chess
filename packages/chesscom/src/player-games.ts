@@ -27,6 +27,22 @@ export const timeClassSchema = z.enum(["rapid", "blitz", "bullet", "daily"]);
 
 export type TimeClass = z.infer<typeof timeClassSchema>;
 
+/** Why a game was over. "other" is for reasons we don't know. */
+export const gameEndingSchema = z.enum([
+  "checkmate",
+  "resignation",
+  "time",
+  "abandonment",
+  "repetition",
+  "agreement",
+  "stalemate",
+  "insufficient-material",
+  "fifty-moves",
+  "other",
+]);
+
+export type GameEnding = z.infer<typeof gameEndingSchema>;
+
 export const playerGameSchema = z.object({
   id: z.string(),
   opponent: z.string(),
@@ -34,6 +50,9 @@ export const playerGameSchema = z.object({
   side: z.enum(["white", "black"]),
   /** How it ended for the searched player. */
   outcome: z.enum(["won", "drawn", "lost"]),
+  ending: gameEndingSchema,
+  /** Such as "French Defense", or null without a known opening. */
+  opening: z.string().nullable(),
   /**
    * As chess.com writes it: seconds each, such as "600" or "180+2", or a move
    * and the seconds for it, such as "1/259200".

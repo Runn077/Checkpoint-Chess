@@ -1,0 +1,27 @@
+import { Button } from "@checkpoint-chess/ui/components/button";
+import { openingResultWords } from "../game-words";
+import type { OpeningResult } from "../openings";
+
+type OpeningRowProps = {
+  opening: OpeningResult;
+  isSelected: boolean;
+  onSelect: () => void;
+};
+
+/** One opening and how the player does in it. Selecting it lists its games. */
+export function OpeningRow({ opening, isSelected, onSelect }: OpeningRowProps) {
+  return (
+    <Button
+      variant="ghost"
+      size="compact"
+      aria-pressed={isSelected}
+      onClick={onSelect}
+      className="w-full flex-col items-stretch py-2 text-left"
+    >
+      <span className="truncate">{opening.name}</span>
+      <span className="font-normal text-muted-foreground">
+        {openingResultWords(opening)}
+      </span>
+    </Button>
+  );
+}

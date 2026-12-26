@@ -7,6 +7,8 @@ export function playerGame(changes: Partial<PlayerGame> = {}): PlayerGame {
     opponent: "Ben",
     side: "white",
     outcome: "won",
+    ending: "resignation",
+    opening: "Kings Pawn Opening",
     timeControl: "600",
     timeClass: "rapid",
     isRated: true,

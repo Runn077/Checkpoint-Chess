@@ -10,6 +10,7 @@ import { useHasGame } from "@/features/board";
 import type { DayRange } from "../day-range";
 import { gamesLine } from "../games-line";
 import type { OlderGames } from "../load-months";
+import type { OpeningChoice } from "../openings";
 import { usePlayerGamesStore } from "../store";
 import { GameRow } from "./game-row";
 
@@ -17,7 +18,7 @@ import { GameRow } from "./game-row";
 export type OpenGame = (moves: PlayedMove[], side: PlayerGame["side"]) => void;
 
 type GameListProps = {
-  /** The games of the chosen days and time class, newest first. */
+  /** The games of the chosen days, time class and opening, newest first. */
   games: PlayerGame[];
   /** Whether all games of the chosen days are here. */
   restOfRange: OlderGames;
@@ -26,6 +27,9 @@ type GameListProps = {
   /** Null for a player without any games. */
   timeClass: TimeClass | null;
   days: DayRange;
+  /** Null for all openings. */
+  opening: OpeningChoice | null;
+  onShowAllOpenings: () => void;
   hasOtherVariants: boolean;
   onOpen: OpenGame;
 };
@@ -37,6 +41,8 @@ export function GameList({
   problem,
   timeClass,
   days,
+  opening,
+  onShowAllOpenings,
   hasOtherVariants,
   onOpen,
 }: GameListProps) {
@@ -48,6 +54,7 @@ export function GameList({
     count: games.length,
     timeClass,
     days,
+    opening,
     rest: restOfRange,
     problem,
   });
@@ -65,11 +72,22 @@ export function GameList({
         <h2 id="games-heading" className="font-semibold text-xl">
           Games
         </h2>
-        {restOfRange === "failed" && (
-          <Button variant="secondary" size="compact" onClick={loadMissing}>
-            Try again
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {opening && (
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={onShowAllOpenings}
+            >
+              Show all games
+            </Button>
+          )}
+          {restOfRange === "failed" && (
+            <Button variant="secondary" size="compact" onClick={loadMissing}>
+              Try again
+            </Button>
+          )}
+        </div>
       </div>
       <p role="status" className="text-muted-foreground text-sm">
         {line}

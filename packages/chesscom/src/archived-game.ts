@@ -1,5 +1,7 @@
 import { STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
+import { gameEnding } from "./game-ending";
+import { openingName } from "./opening-name";
 import { type PlayerGame, timeClassSchema } from "./player-games";
 
 /** What chess.com calls normal chess, as opposed to variants. */
@@ -34,6 +36,8 @@ export const archivedGameSchema = z.object({
   /** Left out for some unusual games. */
   pgn: z.string().optional(),
   initial_setup: z.string().optional(),
+  /** The address of the opening. Left out if chess.com doesn't know it. */
+  eco: z.string().optional(),
   white: playerSchema,
   black: playerSchema,
 });
@@ -78,6 +82,8 @@ export function toPlayerGame(
     opponent: opponent.username,
     side: isWhite ? "white" : "black",
     outcome: outcomeOf(player.result, opponent.result),
+    ending: gameEnding(player.result === WIN ? opponent.result : player.result),
+    opening: openingName(game.eco),
     timeControl: game.time_control,
     timeClass: game.time_class,
     isRated: game.rated,
