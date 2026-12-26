@@ -14,7 +14,9 @@ export {
   type PositionAnalysis,
   whiteShare,
 } from "./evaluation";
+export { type GameAccuracy, gameAccuracy } from "./game-accuracy";
 export { type LegalTarget, legalTargets } from "./legal-targets";
+export type { AnalyzedMove } from "./move-loss";
 export { type MoveRow, moveRows, type NumberedMove } from "./move-rows";
 export { type MoveTraits, moveTraits } from "./move-traits";
 export { findOpening } from "./openings/find-opening";

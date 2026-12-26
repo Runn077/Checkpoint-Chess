@@ -1,10 +1,4 @@
-import { Chess, WHITE } from "chess.js";
-import { applyMove, type PlayedMove } from "./apply-move";
-import {
-  type Evaluation,
-  type PositionAnalysis,
-  whiteShare,
-} from "./evaluation";
+import { type AnalyzedMove, isBestMove, moveLoss } from "./move-loss";
 
 export type MoveRating =
   "best" | "good" | "inaccuracy" | "mistake" | "blunder" | "textbook";
@@ -38,44 +32,18 @@ const RATING_RULES: RatingRule[] = [
   { rating: "best", fits: ({ isBest }) => isBest },
 ];
 
-type MoveToRate = {
-  move: PlayedMove;
-  /** What the engine found before the move. */
-  before: PositionAnalysis;
-  /** Who is ahead after it. */
-  after: Evaluation;
-  isOpeningMove: boolean;
-};
+type MoveToRate = AnalyzedMove & { isOpeningMove: boolean };
 
 /** Rates a move by how much it worsened the position for the side that made it. */
 export function rateMove({
-  move,
-  before,
-  after,
   isOpeningMove,
+  ...analyzedMove
 }: MoveToRate): MoveRating {
-  const isBest = isBestMove(move, before.bestMove);
+  const { move, before } = analyzedMove;
   const facts = {
-    isBest,
+    loss: moveLoss(analyzedMove),
+    isBest: isBestMove(move, before.bestMove),
     isOpeningMove,
-    // Two searches never agree exactly, but the best move gives nothing away.
-    loss: isBest ? 0 : lossFrom(move, before.evaluation, after),
   };
   return RATING_RULES.find(({ fits }) => fits(facts))?.rating ?? "good";
-}
-
-/** Also true for the only legal move, and for every checkmate. */
-function isBestMove(move: PlayedMove, bestMove: string): boolean {
-  if (new Chess(move.fenAfter).isCheckmate()) return true;
-  const best = applyMove(move.fenBefore, bestMove);
-  return best.ok && best.value.fenAfter === move.fenAfter;
-}
-
-function lossFrom(
-  { fenBefore }: PlayedMove,
-  before: Evaluation,
-  after: Evaluation,
-): number {
-  const lossForWhite = whiteShare(before) - whiteShare(after);
-  return new Chess(fenBefore).turn() === WHITE ? lossForWhite : -lossForWhite;
 }

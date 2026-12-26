@@ -179,6 +179,13 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
 - `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
 
+### Accuracy
+
+- A line above the moves shows how close each side's moves came to Stockfish's, from 0 to 100%. A tooltip explains it. It uses no AI request and no extra time from Stockfish, because it comes from the same analysis as the move ratings.
+- It covers the whole game, including moves that were taken back, so stepping through a game doesn't change it.
+- While moves are still being analyzed, it covers the ones from the start up to there, in `muted-foreground`, with "Analyzing" at the end of the line. If Stockfish fails, it says that some moves are missing. The line for move ratings offers to try again.
+- It follows the method Lichess uses, so the numbers are comparable, but they come from a quicker analysis. Chess.com uses its own method. `chess-core/src/game-accuracy.ts` holds the rules.
+
 ### Variations
 
 - A tree in the Analysis tab, below the moves, of the moves that can come next and the named openings they lead to. It uses no AI request.

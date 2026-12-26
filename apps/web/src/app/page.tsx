@@ -1,3 +1,4 @@
+import { AccuracySummary } from "@/features/accuracy";
 import { BestMoveButton } from "@/features/best-move";
 import { FlipBoardButton, NewGameButton, SidePicker } from "@/features/board";
 import {
@@ -52,6 +53,7 @@ export default function HomePage() {
           analysis={
             <>
               <RatingError />
+              <AccuracySummary />
               <MoveHistory />
               <OpeningTree />
             </>
