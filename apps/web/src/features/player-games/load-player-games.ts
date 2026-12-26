@@ -4,7 +4,7 @@ import {
   playerGamesSchema,
 } from "@checkpoint-chess/chesscom/player-games";
 
-/** Asks our server for a chess.com player's newest games. */
+/** Asks our server for a chess.com player's recent games. */
 export async function loadPlayerGames(
   username: string,
   signal: AbortSignal,

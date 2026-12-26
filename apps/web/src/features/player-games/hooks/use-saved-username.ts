@@ -1,8 +1,12 @@
 import { useSyncExternalStore } from "react";
 import { readSavedUsername } from "../saved-username";
 
-/** Nothing to follow: only this page's own search changes it. */
-function subscribe() {
+/**
+ * The name can change while another page hides the board and its search. React
+ * subscribes again when they come back, so that is the time to compare.
+ */
+function subscribe(onChange: () => void) {
+  onChange();
   return () => {};
 }
 

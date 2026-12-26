@@ -10,6 +10,12 @@ const ABORTED = "aborted";
 
 const MS_PER_SECOND = 1000;
 
+/**
+ * What isn't a move: a detail such as [White "Anna"], a {clock time}, or the
+ * "1..." that chess.com repeats before Black's move.
+ */
+const PGN_EXTRAS = /^\[.*$|\{[^}]*\}|\d+\.{3}/gm;
+
 /** "win" for the winner, otherwise the reason, such as "resigned". */
 const playerSchema = z.object({ username: z.string(), result: z.string() });
 
@@ -35,16 +41,30 @@ export function isStandardGame({ rules, initial_setup }: ArchivedGame) {
   );
 }
 
+/** When a game ended, in milliseconds since 1970. */
+export function endOf({ end_time }: ArchivedGame) {
+  return end_time * MS_PER_SECOND;
+}
+
+function isWhitePlayer({ white }: ArchivedGame, username: string) {
+  return white.username.toLowerCase() === username.toLowerCase();
+}
+
+/** The player's username as this game writes it. */
+export function writtenUsername(game: ArchivedGame, username: string) {
+  return (isWhitePlayer(game, username) ? game.white : game.black).username;
+}
+
 /** The game as the player saw it, or null if there is nothing to open. */
 export function toPlayerGame(
   game: ArchivedGame,
   username: string,
 ): PlayerGame | null {
-  const { url, white, black, pgn, time_control, end_time } = game;
+  const { url, white, black, pgn, time_control } = game;
   const isAborted = [white.result, black.result].includes(ABORTED);
   if (!pgn || isAborted) return null;
 
-  const isWhite = white.username.toLowerCase() === username.toLowerCase();
+  const isWhite = isWhitePlayer(game, username);
   const [player, opponent] = isWhite ? [white, black] : [black, white];
   return {
     id: url,
@@ -52,9 +72,14 @@ export function toPlayerGame(
     side: isWhite ? "white" : "black",
     outcome: outcomeOf(player.result, opponent.result),
     timeControl: time_control,
-    endedAt: end_time * MS_PER_SECOND,
-    pgn,
+    endedAt: endOf(game),
+    pgn: onlyMoves(pgn),
   };
+}
+
+/** A very active player has thousands of games, so each has to be small. */
+function onlyMoves(pgn: string) {
+  return pgn.replace(PGN_EXTRAS, "").replace(/\s+/g, " ").trim();
 }
 
 function outcomeOf(

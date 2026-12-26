@@ -8,7 +8,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@checkpoint-chess/ui/components/tabs";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { getBoardState, useGameStore } from "@/features/board";
 import { ChatPanel, useToolChat } from "@/features/chat";
 import { useAutoPlay } from "@/features/engine";
@@ -45,14 +45,20 @@ export function SidePanel({ analysis }: SidePanelProps) {
   useAutoPlay({ isOnHold: chat.isReplying, ...usePracticeReply() });
 
   // A running reply is about the old game, so it must not move in the new one.
+  // React pauses effects while another page hides the board, and a game can be
+  // opened from there. So this also compares when the board comes back.
+  const gameCountRef = useRef(useGameStore.getState().newGameCount);
   const { stop } = chat;
-  useEffect(
-    () =>
-      useGameStore.subscribe(({ newGameCount }, previous) => {
-        if (newGameCount !== previous.newGameCount) void stop();
-      }),
-    [stop],
-  );
+  useEffect(() => {
+    function stopOldReply() {
+      const { newGameCount } = useGameStore.getState();
+      if (newGameCount === gameCountRef.current) return;
+      gameCountRef.current = newGameCount;
+      void stop();
+    }
+    stopOldReply();
+    return useGameStore.subscribe(stopOldReply);
+  }, [stop]);
 
   function askInChat(question: string) {
     setTab(TABS.chat);

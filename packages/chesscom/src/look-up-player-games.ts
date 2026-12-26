@@ -1,11 +1,15 @@
 import { createQueue } from "@checkpoint-chess/shared";
 import { z } from "zod";
 import {
+  type ArchivedGame,
   archivedGameSchema,
+  endOf,
   isStandardGame,
   toPlayerGame,
+  writtenUsername,
 } from "./archived-game";
 import {
+  MAX_DAYS,
   type PlayerGame,
   type PlayerGames,
   type PlayerGamesProblem,
@@ -18,10 +22,10 @@ const PLAYER_URL = "https://api.chess.com/pub/player";
 /** Says what is asking, without anything about the person who uses it. */
 const USER_AGENT = "chess-practice-app";
 
-const MAX_GAMES = 20;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** Chess.com keeps games by month. This limits the wait for rare players. */
-const MAX_MONTHS = 4;
+/** The part of a date such as "2026-12-26T09:30:00Z" that names its month. */
+const YEAR_AND_MONTH_LENGTH = "2026-12".length;
 
 /** A month of a very active player is several megabytes. */
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -51,7 +55,7 @@ class ChesscomError extends Error {
   }
 }
 
-/** Asks chess.com for a player's newest games. */
+/** Asks chess.com for a player's games of the last MAX_DAYS days. */
 export async function lookUpPlayerGames(
   input: unknown,
   abortSignal: AbortSignal,
@@ -60,7 +64,7 @@ export async function lookUpPlayerGames(
   if (!username.success) return { ok: false, problem: "invalid-username" };
 
   try {
-    return { ok: true, value: await newestGames(username.data, abortSignal) };
+    return { ok: true, value: await recentGames(username.data, abortSignal) };
   } catch (error) {
     const problem =
       (error instanceof ChesscomError && PROBLEMS[error.status]) || "failed";
@@ -72,7 +76,7 @@ export async function lookUpPlayerGames(
   }
 }
 
-async function newestGames(
+async function recentGames(
   username: string,
   abortSignal: AbortSignal,
 ): Promise<PlayerGames> {
@@ -82,27 +86,34 @@ async function newestGames(
     await askChesscom(`${playerUrl}/games/archives`, abortSignal),
   );
 
-  const games: PlayerGame[] = [];
-  let hasOtherVariants = false;
-  for (const archive of archives.slice(-MAX_MONTHS).reverse()) {
+  const oldestEnd = Date.now() - MAX_DAYS * MS_PER_DAY;
+  const oldestMonth = monthOf(oldestEnd);
+  const recent: ArchivedGame[] = [];
+  for (const archive of archives) {
     // Built from our own address, so the answer can't send us elsewhere.
     const [year, month] = archive.split("/").slice(-2);
-    const answer = monthSchema.parse(
+    if (`${year}-${month}` < oldestMonth) continue;
+    const { games } = monthSchema.parse(
       await askChesscom(`${playerUrl}/games/${year}/${month}`, abortSignal),
     );
-    const newestFirst = answer.games.sort((a, b) => b.end_time - a.end_time);
-    for (const archived of newestFirst) {
-      if (games.length === MAX_GAMES) break;
-      if (!isStandardGame(archived)) {
-        hasOtherVariants = true;
-        continue;
-      }
-      const game = toPlayerGame(archived, username);
-      if (game) games.push(game);
-    }
-    if (games.length === MAX_GAMES) break;
+    recent.push(...games.filter((game) => endOf(game) >= oldestEnd));
   }
-  return { games, hasOtherVariants };
+  recent.sort((a, b) => endOf(b) - endOf(a));
+
+  const [newest] = recent;
+  const standard = recent.filter(isStandardGame);
+  return {
+    username: newest ? writtenUsername(newest, username) : username,
+    games: standard
+      .map((game) => toPlayerGame(game, username))
+      .filter((game): game is PlayerGame => game !== null),
+    hasOtherVariants: standard.length < recent.length,
+  };
+}
+
+/** The month of a time, such as "2026-12". Text in this form sorts by date. */
+function monthOf(time: number) {
+  return new Date(time).toISOString().slice(0, YEAR_AND_MONTH_LENGTH);
 }
 
 function askChesscom(url: string, abortSignal: AbortSignal): Promise<unknown> {

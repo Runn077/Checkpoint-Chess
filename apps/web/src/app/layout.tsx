@@ -2,6 +2,9 @@ import "@checkpoint-chess/ui/globals.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { BoardScreen } from "@/lib/board-screen";
+import { KeepMounted } from "@/lib/keep-mounted";
+import { BOARD_PATH } from "@/lib/paths";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({
@@ -16,6 +19,8 @@ export const metadata: Metadata = {
 };
 
 // Next.js: the layout wraps every page, like a shared shell around your routes.
+// Moving to another page replaces only the children. The board is in the layout
+// so that the game's screen and the chat survive a visit to another page.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
@@ -23,6 +28,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="bg-background font-sans text-foreground antialiased">
+        <KeepMounted path={BOARD_PATH}>
+          <BoardScreen />
+        </KeepMounted>
         {children}
       </body>
     </html>

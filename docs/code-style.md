@@ -50,7 +50,7 @@ features/board/
 2. Put chess rules or calculations in `chess-core`, with tests.
 3. If the AI should control it, add a tool (see [AI tools](#ai-tools)).
 4. Export what other code needs from `index.ts`.
-5. Place it in the page from `app/`.
+5. Place it on the board's screen in `lib/board-screen.tsx`, or in a page in `app/`.
 
 If a feature needs edits in many existing files, stop and rethink where the shared code belongs.
 
@@ -118,6 +118,8 @@ Biome formats and lints every file, so we never format by hand: 2 spaces, semico
 | `req.params.id`                     | `const { id } = await params`, because `params` is a promise                                                    |
 
 - Add `"use client"` as low in the tree as you can. The board, chat and engine need it. Pages and layouts usually don't.
+- The board is in `app/layout.tsx`, not in a page, so the game's screen and the chat survive a visit to another page. `lib/keep-mounted.tsx` hides it there.
+- Change pages with `Link` or `router.push`. A plain `<a>` reloads the app and loses the game.
 - Keep routes thin: check the input, call a package, return the result.
 - The browser imports `@checkpoint-chess/lichess/move-stats` and `@checkpoint-chess/chesscom/player-games` for shared types and schemas, never the main `@checkpoint-chess/lichess` or `@checkpoint-chess/chesscom`, which are for routes.
 - Secrets stay on the server. Anything named `NEXT_PUBLIC_*` is visible to everyone.

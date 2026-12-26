@@ -3,6 +3,9 @@ import { z } from "zod";
 // What the browser and the server send each other. This file has no server
 // code, so the browser may import it.
 
+/** How far back we look. It shows how someone plays now, and loads quickly. */
+export const MAX_DAYS = 90;
+
 /** Longer than any chess.com username, to keep other text out of the address. */
 const MAX_USERNAME_LENGTH = 50;
 
@@ -27,13 +30,16 @@ export const playerGameSchema = z.object({
   timeControl: z.string(),
   /** When it ended, in milliseconds since 1970. */
   endedAt: z.number(),
+  /** The moves only, without details and clock times. */
   pgn: z.string(),
 });
 
 export type PlayerGame = z.infer<typeof playerGameSchema>;
 
 export const playerGamesSchema = z.object({
-  /** Newest first. */
+  /** The username with the capitals its owner chose, if a game shows them. */
+  username: z.string(),
+  /** The last MAX_DAYS days, newest first. */
   games: z.array(playerGameSchema),
   /** Whether games with other rules or another start were left out. */
   hasOtherVariants: z.boolean(),

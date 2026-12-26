@@ -4,11 +4,21 @@ import { lookUpPlayerGames } from "./look-up-player-games";
 
 const fetchMock = vi.fn<typeof fetch>();
 
+/** Within the last 90 days are September 27 and later. */
+const NOW = new Date("2026-12-26T12:00:00Z");
+
 const PLAYER_URL = "https://api.chess.com/pub/player/anna";
 
 function lookUp(username = "Anna") {
   return lookUpPlayerGames(username, new AbortController().signal);
 }
+
+/** Seconds since 1970, as chess.com writes the end of a game. */
+function seconds(day: string) {
+  return Date.parse(`${day}T12:00:00Z`) / 1000;
+}
+
+const TODAY = seconds("2026-12-26");
 
 function archivedGame(endTime: number, changes: object = {}) {
   return {
@@ -44,44 +54,98 @@ function requestedUrls() {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   fetchMock.mockReset();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 it("lists the newest games first, across months", async () => {
+  const october = seconds("2026-10-05");
+  const start = seconds("2026-12-01");
+  const end = seconds("2026-12-20");
   answerWithMonths({
-    "2026/11": [archivedGame(1)],
-    "2026/12": [archivedGame(2), archivedGame(3)],
+    "2026/10": [archivedGame(october)],
+    "2026/12": [archivedGame(start), archivedGame(end)],
   });
   const result = await lookUp();
   expect(result.ok && result.value.games.map((game) => game.endedAt)).toEqual([
-    3000, 2000, 1000,
+    end * 1000,
+    start * 1000,
+    october * 1000,
   ]);
 });
 
-it("doesn't ask for older months once it has enough games", async () => {
+it("asks only for the months of the last 90 days", async () => {
   answerWithMonths({
-    "2026/11": [archivedGame(1)],
-    "2026/12": Array.from({ length: 30 }, (_, index) => archivedGame(index)),
+    "2026/08": [],
+    "2026/09": [],
+    "2026/10": [],
+    "2026/12": [],
   });
-  const result = await lookUp();
-  expect(result.ok && result.value.games).toHaveLength(20);
+  await lookUp();
   expect(requestedUrls()).toEqual([
     `${PLAYER_URL}/games/archives`,
+    `${PLAYER_URL}/games/2026/09`,
+    `${PLAYER_URL}/games/2026/10`,
     `${PLAYER_URL}/games/2026/12`,
   ]);
+});
+
+it("asks for one month at a time", async () => {
+  answerWithMonths({ "2026/11": [], "2026/12": [] });
+  const answer = fetchMock.getMockImplementation();
+  let running = 0;
+  let mostRunning = 0;
+  fetchMock.mockImplementation(async (url) => {
+    running += 1;
+    mostRunning = Math.max(mostRunning, running);
+    await Promise.resolve();
+    running -= 1;
+    return answer ? answer(url) : new Response();
+  });
+  await lookUp();
+  expect(mostRunning).toBe(1);
+});
+
+it("leaves out games older than 90 days", async () => {
+  answerWithMonths({
+    "2026/09": [
+      archivedGame(seconds("2026-09-26")),
+      archivedGame(seconds("2026-09-28")),
+    ],
+  });
+  const result = await lookUp();
+  expect(result.ok && result.value.games).toHaveLength(1);
+});
+
+it("keeps only the moves, without details and clock times", async () => {
+  const pgn = `[White "Anna"]
+[Black "{Ben}"]
+
+1. e4 {[%clk 0:09:58]} 1... e5 {[%clk 0:09:57.1]} 2. Nf3 {[%clk 0:09:50]} 1-0
+`;
+  answerWithMonths({ "2026/12": [archivedGame(TODAY, { pgn })] });
+  expect(await lookUp()).toMatchObject({
+    value: { games: [{ pgn: "1. e4 e5 2. Nf3 1-0" }] },
+  });
+});
+
+it("writes the username the way its owner does", async () => {
+  answerWithMonths({ "2026/12": [archivedGame(TODAY)] });
+  expect(await lookUp("aNNa")).toMatchObject({ value: { username: "Anna" } });
 });
 
 it("describes a game from the searched player's side", async () => {
   answerWithMonths({
     "2026/12": [
-      archivedGame(1, {
+      archivedGame(TODAY, {
         white: { username: "Ben", result: "win" },
         black: { username: "ANNA", result: "timeout" },
       }),
@@ -90,14 +154,15 @@ it("describes a game from the searched player's side", async () => {
   expect(await lookUp()).toEqual({
     ok: true,
     value: {
+      username: "ANNA",
       games: [
         {
-          id: "https://www.chess.com/game/live/1",
+          id: `https://www.chess.com/game/live/${TODAY}`,
           opponent: "Ben",
           side: "black",
           outcome: "lost",
           timeControl: "600",
-          endedAt: 1000,
+          endedAt: TODAY * 1000,
           pgn: "1. e4 e5 1-0",
         },
       ],
@@ -109,7 +174,7 @@ it("describes a game from the searched player's side", async () => {
 it("counts a game that nobody won as drawn", async () => {
   answerWithMonths({
     "2026/12": [
-      archivedGame(1, {
+      archivedGame(TODAY, {
         white: { username: "Anna", result: "timevsinsufficient" },
         black: { username: "Ben", result: "timevsinsufficient" },
       }),
@@ -124,22 +189,22 @@ it.each([
   ["another variant", { rules: "chess960" }],
   ["another starting position", { initial_setup: "8/8/8/8/8/8/8/8 w - - 0 1" }],
 ])("leaves out a game with %s and says so", async (_case, changes) => {
-  answerWithMonths({ "2026/12": [archivedGame(1, changes)] });
+  answerWithMonths({ "2026/12": [archivedGame(TODAY, changes)] });
   expect(await lookUp()).toEqual({
     ok: true,
-    value: { games: [], hasOtherVariants: true },
+    value: { username: "Anna", games: [], hasOtherVariants: true },
   });
 });
 
 it("leaves out aborted games", async () => {
   answerWithMonths({
     "2026/12": [
-      archivedGame(1, { white: { username: "Anna", result: "aborted" } }),
+      archivedGame(TODAY, { white: { username: "Anna", result: "aborted" } }),
     ],
   });
   expect(await lookUp()).toEqual({
     ok: true,
-    value: { games: [], hasOtherVariants: false },
+    value: { username: "Anna", games: [], hasOtherVariants: false },
   });
 });
 

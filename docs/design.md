@@ -115,7 +115,9 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Layout
 
-**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
+**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
+
+The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole.
 
 **1024px and wider:** the board is on the left and the side panel is on the right.
 
@@ -133,7 +135,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, whose icon is blue while they are switched on, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
-- **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, style, flip board, new game. Each feature provides its own options, and `page.tsx` lists them inside `OptionsMenu`.
+- **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, style, flip board, new game. Each feature provides its own options, and `board-screen.tsx` lists them inside `OptionsMenu`.
 - **Menus of values.** `Select`, the browser's own menu, for a choice from more values than a segmented control fits.
 - **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
 - **Stockfish strength.** A segmented control with Beginner, Easy, Casual and Rating, the default. The first three are easier than Stockfish's lowest rating. They show a short description and an approximate rating, estimated from games against Stockfish at its lowest rating. A change applies from Stockfish's next move and lasts through new games.
@@ -162,17 +164,25 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Player search
 
-- The field in the navbar takes a chess.com username. It lists that player's 20 newest games in a popover under it, from up to the last four months they played in. It uses no login and no AI request.
-- A row shows the opponent and the result, and in `muted-foreground` the side the player had, the time control and the date.
-- Selecting a game opens it like an [imported](#import-game) one, with the board turned to the side the player had.
-- The browser remembers the last username that was found.
+- The field in the navbar takes a chess.com username and opens that player's [page](#player-page). It uses no login and no AI request.
+- The browser remembers the last username that was found and fills it in. On a player's page the field has that player's name.
+- Text that can't be a username stays in the field, with the reason beside it.
+
+### Player page
+
+- Each player has a page at `/player/<username>`, which can be shared. It lists their games of the last 90 days, the most it looks back. It uses no AI request and no Stockfish.
+- Beside the username, a segmented control chooses 7, 30 or 90 days, the default. Everything on the page follows it, at once, because the games are already loaded. The address keeps the choice, as in `?days=30`.
+- A row shows the opponent and the result, and in `muted-foreground` the side the player had, the time control and the date. The list starts with 50 games, and "Show more" adds 50.
+- Selecting a game opens it on the board like an [imported](#import-game) one, with the board turned to the side the player had. The line above the list warns when there is a game to lose.
+- The back button returns to the same place in the list, without loading it again for ten minutes.
+- Visiting the page keeps the game, the chat, an unsent message and the options. Stockfish waits until the board is back. A running chat reply carries on, unless another game is opened.
 - Variants and games from another starting position are left out, with a line that says so. Another line says that a new game can take up to a day to appear, because chess.com updates its public data late.
-- An unknown username says to check the spelling. When chess.com doesn't answer, there is a "Try again".
+- An unknown username says to check the spelling. When chess.com doesn't answer, there is a "Try again". Without games in the chosen days, one sentence says so.
 - Don't copy chess.com's board colors, pieces, sounds or rating icons. Their terms for the public data ask for this.
 
 ### Side panel
 
-- The right-hand panel, which is under the board below 1024px, has two tabs: Analysis and Chat. Chat is selected at first. Everything about the game goes in Analysis, and `page.tsx` lists it.
+- The right-hand panel, which is under the board below 1024px, has two tabs: Analysis and Chat. Chat is selected at first. Everything about the game goes in Analysis, and `board-screen.tsx` lists it.
 - Switching tabs keeps the messages, an unsent message and a running reply.
 - The selected tab has a `primary` line under it. After a click, the arrow keys still move through the game. A tab reached by keyboard uses them to switch tabs.
 - Opening practice sits above the tabs, so its buttons are always there. "Explain why" switches to Chat, where the answer appears.
