@@ -1,6 +1,6 @@
 import { STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { z } from "zod";
-import type { PlayerGame } from "./player-games";
+import { type PlayerGame, timeClassSchema } from "./player-games";
 
 /** What chess.com calls normal chess, as opposed to variants. */
 const STANDARD_RULES = "chess";
@@ -17,12 +17,19 @@ const MS_PER_SECOND = 1000;
 const PGN_EXTRAS = /^\[.*$|\{[^}]*\}|\d+\.{3}/gm;
 
 /** "win" for the winner, otherwise the reason, such as "resigned". */
-const playerSchema = z.object({ username: z.string(), result: z.string() });
+const playerSchema = z.object({
+  username: z.string(),
+  result: z.string(),
+  /** The rating after the game. */
+  rating: z.number(),
+});
 
 export const archivedGameSchema = z.object({
   url: z.string(),
   rules: z.string(),
   time_control: z.string(),
+  time_class: timeClassSchema,
+  rated: z.boolean(),
   end_time: z.number(),
   /** Left out for some unusual games. */
   pgn: z.string().optional(),
@@ -60,7 +67,7 @@ export function toPlayerGame(
   game: ArchivedGame,
   username: string,
 ): PlayerGame | null {
-  const { url, white, black, pgn, time_control } = game;
+  const { url, white, black, pgn } = game;
   const isAborted = [white.result, black.result].includes(ABORTED);
   if (!pgn || isAborted) return null;
 
@@ -71,7 +78,10 @@ export function toPlayerGame(
     opponent: opponent.username,
     side: isWhite ? "white" : "black",
     outcome: outcomeOf(player.result, opponent.result),
-    timeControl: time_control,
+    timeControl: game.time_control,
+    timeClass: game.time_class,
+    isRated: game.rated,
+    rating: player.rating,
     endedAt: endOf(game),
     pgn: onlyMoves(pgn),
   };

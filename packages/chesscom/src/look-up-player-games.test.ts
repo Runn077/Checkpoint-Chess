@@ -25,11 +25,13 @@ function archivedGame(endTime: number, changes: object = {}) {
     url: `https://www.chess.com/game/live/${endTime}`,
     rules: "chess",
     time_control: "600",
+    time_class: "rapid",
+    rated: true,
     end_time: endTime,
     pgn: "1. e4 e5 1-0",
     initial_setup: STARTING_FEN,
-    white: { username: "Anna", result: "win" },
-    black: { username: "Ben", result: "resigned" },
+    white: { username: "Anna", rating: 1510, result: "win" },
+    black: { username: "Ben", rating: 1490, result: "resigned" },
     ...changes,
   };
 }
@@ -146,8 +148,8 @@ it("describes a game from the searched player's side", async () => {
   answerWithMonths({
     "2026/12": [
       archivedGame(TODAY, {
-        white: { username: "Ben", result: "win" },
-        black: { username: "ANNA", result: "timeout" },
+        white: { username: "Ben", rating: 1490, result: "win" },
+        black: { username: "ANNA", rating: 1510, result: "timeout" },
       }),
     ],
   });
@@ -162,6 +164,9 @@ it("describes a game from the searched player's side", async () => {
           side: "black",
           outcome: "lost",
           timeControl: "600",
+          timeClass: "rapid",
+          isRated: true,
+          rating: 1510,
           endedAt: TODAY * 1000,
           pgn: "1. e4 e5 1-0",
         },
@@ -175,8 +180,8 @@ it("counts a game that nobody won as drawn", async () => {
   answerWithMonths({
     "2026/12": [
       archivedGame(TODAY, {
-        white: { username: "Anna", result: "timevsinsufficient" },
-        black: { username: "Ben", result: "timevsinsufficient" },
+        white: { username: "Anna", rating: 1510, result: "timevsinsufficient" },
+        black: { username: "Ben", rating: 1490, result: "timevsinsufficient" },
       }),
     ],
   });
@@ -199,7 +204,9 @@ it.each([
 it("leaves out aborted games", async () => {
   answerWithMonths({
     "2026/12": [
-      archivedGame(TODAY, { white: { username: "Anna", result: "aborted" } }),
+      archivedGame(TODAY, {
+        white: { username: "Anna", rating: 1510, result: "aborted" },
+      }),
     ],
   });
   expect(await lookUp()).toEqual({

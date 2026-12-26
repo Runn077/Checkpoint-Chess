@@ -104,7 +104,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 | `text-sm`   | 14px | Buttons, labels, move list    |
 | `text-base` | 16px | Chat messages and text fields |
 | `text-xl`   | 20px | Panel and dialog titles       |
-| `text-2xl`  | 24px | Page titles                   |
+| `text-2xl`  | 24px | Page titles, main numbers     |
 
 ## Space and shape
 
@@ -171,7 +171,12 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Player page
 
 - Each player has a page at `/player/<username>`, which can be shared. It lists their games of the last 90 days, the most it looks back. It uses no AI request and no Stockfish.
-- Beside the username, a segmented control chooses 7, 30 or 90 days, the default. Everything on the page follows it, at once, because the games are already loaded. The address keeps the choice, as in `?days=30`.
+- Under the username, one segmented control chooses the time control and another 7, 30 or 90 days, the default. Everything on the page follows both, at once, because the games are already loaded. The address keeps the choices, as in `?time=blitz&days=30`.
+- The time controls are Rapid, Blitz, Bullet and Daily, because chess.com keeps a rating for each. Only those with games in the 90 days are shown. The page opens on the one with the most games.
+- Three `card` boxes above the list show the rating, the games and the win rate. They are hidden when the chosen days have no games.
+  - The rating is the one after the newest rated game. Under it is the change since the last rated game before the chosen days, or since the first loaded one if there is none before. Unrated games don't count here.
+  - The games are split into won, drawn and lost, including unrated ones, so the numbers match the list.
+  - The win rate is the share of games won, so a draw is not a win. It is also shown as White and as Black. Each needs at least ten games, and shows a dash until then, because a few games say little.
 - A row shows the opponent and the result, and in `muted-foreground` the side the player had, the time control and the date. The list starts with 50 games, and "Show more" adds 50.
 - Selecting a game opens it on the board like an [imported](#import-game) one, with the board turned to the side the player had. The line above the list warns when there is a game to lose.
 - The back button returns to the same place in the list, without loading it again for ten minutes.

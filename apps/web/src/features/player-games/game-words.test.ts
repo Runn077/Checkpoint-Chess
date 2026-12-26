@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { timeControlWords } from "./game-words";
+import { ratingChangeWords, timeControlWords } from "./game-words";
 
 it.each([
   ["600", "10 min"],
@@ -10,4 +10,14 @@ it.each([
   ["something new", "something new"],
 ])("writes the time control %s as %s", (timeControl, words) => {
   expect(timeControlWords(timeControl)).toBe(words);
+});
+
+it.each([
+  [{ current: 1500, change: 36 }, "+36 in 30 days"],
+  [{ current: 1500, change: -36 }, "-36 in 30 days"],
+  [{ current: 1500, change: 0 }, "No change in 30 days"],
+  [{ current: 1500, change: null }, "Too few rated games to compare"],
+  [null, "No rated games"],
+])("describes the rating trend %j as %s", (rating, words) => {
+  expect(ratingChangeWords(rating, 30)).toBe(words);
 });

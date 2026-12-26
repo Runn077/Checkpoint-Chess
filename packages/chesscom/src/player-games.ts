@@ -16,6 +16,11 @@ export const usernameSchema = z
   .max(MAX_USERNAME_LENGTH)
   .regex(/^[\w-]+$/);
 
+/** How chess.com groups time controls. Each group has its own rating. */
+export const timeClassSchema = z.enum(["rapid", "blitz", "bullet", "daily"]);
+
+export type TimeClass = z.infer<typeof timeClassSchema>;
+
 export const playerGameSchema = z.object({
   id: z.string(),
   opponent: z.string(),
@@ -28,6 +33,10 @@ export const playerGameSchema = z.object({
    * and the seconds for it, such as "1/259200".
    */
   timeControl: z.string(),
+  timeClass: timeClassSchema,
+  isRated: z.boolean(),
+  /** The searched player's rating in this time class, after the game. */
+  rating: z.number(),
   /** When it ended, in milliseconds since 1970. */
   endedAt: z.number(),
   /** The moves only, without details and clock times. */

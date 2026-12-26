@@ -1,23 +1,33 @@
 import { type PlayedMove, parsePgn } from "@checkpoint-chess/chess-core";
-import type { PlayerGame } from "@checkpoint-chess/chesscom/player-games";
+import type {
+  PlayerGame,
+  TimeClass,
+} from "@checkpoint-chess/chesscom/player-games";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useState } from "react";
 import { useHasGame } from "@/features/board";
 import type { DayRange } from "../day-range";
+import { countWords, TIME_CLASS_WORDS } from "../game-words";
 import { usePlayerGamesStore } from "../store";
 import { GameRow } from "./game-row";
 
+/** Called with the game's legal moves and the side the player had. */
+export type OpenGame = (moves: PlayedMove[], side: PlayerGame["side"]) => void;
+
 type GameListProps = {
-  /** The games of the chosen days, newest first. */
+  /** The games of the chosen days and time class, newest first. */
   games: PlayerGame[];
+  /** Null for a player without any games. */
+  timeClass: TimeClass | null;
   days: DayRange;
   hasOtherVariants: boolean;
-  onOpen: (moves: PlayedMove[], side: PlayerGame["side"]) => void;
+  onOpen: OpenGame;
 };
 
 /** A player's games to pick one from. */
 export function GameList({
   games,
+  timeClass,
   days,
   hasOtherVariants,
   onOpen,
@@ -26,6 +36,9 @@ export function GameList({
   const { shownCount, showMore } = usePlayerGamesStore();
   const hasGame = useHasGame();
   const hasGames = games.length > 0;
+  const kind = timeClass
+    ? `${TIME_CLASS_WORDS[timeClass].toLowerCase()} games`
+    : "games";
 
   function openGame({ pgn, side }: PlayerGame) {
     const game = parsePgn(pgn);
@@ -40,8 +53,8 @@ export function GameList({
       </h2>
       <p role="status" className="text-muted-foreground text-sm">
         {hasGames
-          ? `${games.length} in the last ${days} days. Select one to analyze it.`
-          : `No games in the last ${days} days.`}
+          ? `${countWords(games.length)} ${kind} in the last ${days} days. Select one to analyze it.`
+          : `No ${kind} in the last ${days} days.`}
         {hasGames && hasGame && " It replaces the game on the board."}
       </p>
       {error && (

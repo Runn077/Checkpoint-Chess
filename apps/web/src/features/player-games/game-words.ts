@@ -1,7 +1,10 @@
 import type {
   PlayerGame,
   PlayerGamesProblem,
+  TimeClass,
 } from "@checkpoint-chess/chesscom/player-games";
+import type { DayRange } from "./day-range";
+import type { RatingTrend } from "./player-stats";
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -17,6 +20,10 @@ const dayFormat = new Intl.DateTimeFormat("en", {
   month: "short",
   year: "numeric",
 });
+
+const countFormat = new Intl.NumberFormat("en");
+const rateFormat = new Intl.NumberFormat("en", { style: "percent" });
+const changeFormat = new Intl.NumberFormat("en", { signDisplay: "always" });
 
 export const PROBLEM_WORDS: Record<PlayerGamesProblem, string> = {
   "invalid-username":
@@ -36,6 +43,13 @@ export const OUTCOME_WORDS: Record<PlayerGame["outcome"], string> = {
 export const SIDE_WORDS: Record<PlayerGame["side"], string> = {
   white: "White",
   black: "Black",
+};
+
+export const TIME_CLASS_WORDS: Record<TimeClass, string> = {
+  rapid: "Rapid",
+  blitz: "Blitz",
+  bullet: "Bullet",
+  daily: "Daily",
 };
 
 /** A time control as players say it, such as "3+2" or "10 min". */
@@ -59,4 +73,25 @@ export function timeControlWords(timeControl: string): string {
 /** The day a game ended, where the person is. */
 export function dayWords(endedAt: number): string {
   return dayFormat.format(endedAt);
+}
+
+/** A number of games, such as "1,943". */
+export function countWords(count: number): string {
+  return countFormat.format(count);
+}
+
+/** A share such as 0.52 as "52%", or a dash if it isn't known. */
+export function rateWords(rate: number | null): string {
+  return rate === null ? "–" : rateFormat.format(rate);
+}
+
+/** What happened to the rating in the chosen days, such as "+36 in 30 days". */
+export function ratingChangeWords(
+  rating: RatingTrend | null,
+  days: DayRange,
+): string {
+  if (!rating) return "No rated games";
+  if (rating.change === null) return "Too few rated games to compare";
+  if (rating.change === 0) return `No change in ${days} days`;
+  return `${changeFormat.format(rating.change)} in ${days} days`;
 }

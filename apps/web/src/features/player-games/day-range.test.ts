@@ -1,19 +1,11 @@
-import type { PlayerGame } from "@checkpoint-chess/chesscom/player-games";
 import { expect, it } from "vitest";
 import { gamesWithin, parseDayRange } from "./day-range";
+import { playerGame } from "./player-game-fixture";
 
 const NOW = Date.parse("2026-12-26T12:00:00Z");
 
-function gameEndedOn(day: string): PlayerGame {
-  return {
-    id: day,
-    opponent: "Ben",
-    side: "white",
-    outcome: "won",
-    timeControl: "600",
-    endedAt: Date.parse(`${day}T12:00:00Z`),
-    pgn: "1. e4 e5 1-0",
-  };
+function gameEndedOn(day: string) {
+  return playerGame({ id: day, endedAt: Date.parse(`${day}T12:00:00Z`) });
 }
 
 it.each([
