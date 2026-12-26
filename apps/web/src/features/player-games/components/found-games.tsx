@@ -74,6 +74,7 @@ export function FoundGames({ state, onOpen }: FoundGamesProps) {
       )}
       <div ref={listRef} className="scroll-mt-4">
         <GameList
+          username={found.username}
           games={choice ? gamesWithOpening(gamesInRange, choice) : gamesInRange}
           restOfRange={restOfRange}
           problem={problem}

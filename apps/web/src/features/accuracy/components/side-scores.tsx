@@ -1,3 +1,5 @@
+import { SideRow } from "./side-row";
+
 type SideScoresProps = {
   title: string;
   /** Explains the numbers in a tooltip. */
@@ -7,11 +9,11 @@ type SideScoresProps = {
   black: string | null;
   /** Whether they cover every move so far. Otherwise they are dimmed. */
   isFinal: boolean;
-  /** A short remark at the end of the line. */
+  /** Why there are no numbers. Shows in their place. */
   note?: string | null;
 };
 
-/** One line with a number for each side. */
+/** One line with a number for each side, under the names in SideHeader. */
 export function SideScores({
   title,
   description,
@@ -21,17 +23,17 @@ export function SideScores({
   note = null,
 }: SideScoresProps) {
   return (
-    <section
-      aria-label={title}
-      title={description}
-      className="flex flex-wrap items-center gap-x-4 border-border border-b px-4 py-2 text-sm"
-    >
-      <h2 className="font-medium">{title}</h2>
-      <dl className="flex gap-4">
-        <SideScore side="White" score={white} isFinal={isFinal} />
-        <SideScore side="Black" score={black} isFinal={isFinal} />
-      </dl>
-      {note && <p className="ml-auto text-muted-foreground">{note}</p>}
+    <section aria-label={title} title={description}>
+      <SideRow heading={<h2 className="font-medium">{title}</h2>}>
+        {note ? (
+          <p className="col-span-2 text-muted-foreground">{note}</p>
+        ) : (
+          <>
+            <SideScore side="White" score={white} isFinal={isFinal} />
+            <SideScore side="Black" score={black} isFinal={isFinal} />
+          </>
+        )}
+      </SideRow>
     </section>
   );
 }
@@ -44,13 +46,11 @@ type SideScoreProps = {
 
 function SideScore({ side, score, isFinal }: SideScoreProps) {
   return (
-    <div className="flex gap-1">
-      <dt className="text-muted-foreground">{side}</dt>
-      <dd
-        className={`font-medium tabular-nums ${isFinal ? "" : "text-muted-foreground"}`}
-      >
-        {score ?? "–"}
-      </dd>
-    </div>
+    <p
+      className={`font-medium tabular-nums ${isFinal ? "" : "text-muted-foreground"}`}
+    >
+      <span className="sr-only">{side} </span>
+      {score ?? "–"}
+    </p>
   );
 }

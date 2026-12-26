@@ -1,10 +1,10 @@
-import { type PlayedMove, parsePgn } from "@checkpoint-chess/chess-core";
+import { type FinishedGame, parsePgn } from "@checkpoint-chess/chess-core";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { Textarea } from "@checkpoint-chess/ui/components/textarea";
 import { type SubmitEvent, useId, useState } from "react";
 
 type PasteGameFormProps = {
-  onImport: (moves: PlayedMove[]) => void;
+  onImport: (game: FinishedGame) => void;
 };
 
 /** A box to paste a game in. A game that can't be read stays, to correct it. */

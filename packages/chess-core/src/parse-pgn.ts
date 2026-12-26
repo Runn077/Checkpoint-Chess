@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import { applyMove, type PlayedMove } from "./apply-move";
+import type { FinishedGame } from "./finished-game";
 import type { Result } from "./result";
 import { STARTING_FEN } from "./starting-fen";
 
@@ -9,15 +10,18 @@ const STANDARD_VARIANT = "standard";
 /** Web pages can use these for spaces, and chess.js can't read them. */
 const NON_BREAKING_SPACES = /\u00a0/g;
 
+/** PGN's sign for a name that isn't known. */
+const UNKNOWN_NAME = "?";
+
 /** A detail about the game, such as [White "Anna"], or a {comment}. */
 const DETAIL_OR_COMMENT = /^\s*\[.*$|\{[^}]*\}/gm;
 
 /**
- * Reads the moves of one game from PGN, the text format chess sites use to save
- * games. Clock times, comments and side variations are left out. The errors are
+ * Reads the moves and players of one game from PGN, the text format chess sites
+ * use to save games. Clock times, comments and side variations are left out. The errors are
  * written for the person who pasted the text.
  */
-export function parsePgn(pgn: string): Result<PlayedMove[]> {
+export function parsePgn(pgn: string): Result<FinishedGame> {
   const chess = new Chess();
   try {
     chess.loadPgn(
@@ -32,7 +36,12 @@ export function parsePgn(pgn: string): Result<PlayedMove[]> {
     };
   }
 
-  const { FEN: startFen, Variant: variant } = chess.getHeaders();
+  const {
+    FEN: startFen,
+    Variant: variant,
+    White: white,
+    Black: black,
+  } = chess.getHeaders();
   const hasOtherStart = startFen !== undefined && startFen !== STARTING_FEN;
   const hasOtherRules =
     variant !== undefined && variant.toLowerCase() !== STANDARD_VARIANT;
@@ -43,7 +52,15 @@ export function parsePgn(pgn: string): Result<PlayedMove[]> {
         "Only standard chess games from the normal starting position can be imported.",
     };
   }
-  return playMoves(chess.history());
+  const moves = playMoves(chess.history());
+  if (!moves.ok) return moves;
+  const players = { white: knownName(white), black: knownName(black) };
+  return { ok: true, value: { moves: moves.value, players } };
+}
+
+function knownName(name = UNKNOWN_NAME): string | null {
+  const trimmed = name.trim();
+  return trimmed === "" || trimmed === UNKNOWN_NAME ? null : trimmed;
 }
 
 /**

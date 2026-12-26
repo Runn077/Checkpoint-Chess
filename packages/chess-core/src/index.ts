@@ -15,6 +15,11 @@ export {
   type PositionAnalysis,
   whiteShare,
 } from "./evaluation";
+export {
+  type FinishedGame,
+  type PlayerNames,
+  UNKNOWN_PLAYERS,
+} from "./finished-game";
 export { type GameAccuracy, gameAccuracy } from "./game-accuracy";
 export { type LegalTarget, legalTargets } from "./legal-targets";
 export type { AnalyzedMove } from "./move-loss";

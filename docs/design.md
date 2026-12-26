@@ -160,7 +160,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - It replaces the current game, stops a running chat reply and ends opening practice. A line in the popover warns when there is a game to lose.
 - The AI pauses, so it doesn't play into the game. It stays paused when the person tries another move. "Resume AI" plays on from there, and a new game ends the pause.
 - Clock times, comments and side variations are left out. Text that isn't one whole game stays in the box, with the reason under it. Only standard games from the normal starting position can be imported.
-- Each way to import only has to hand over the game's moves. `lib/review-game.ts` does the rest.
+- Each way to import only has to hand over the game's moves and the players' names. `lib/review-game.ts` does the rest.
 
 ### Player search
 
@@ -201,6 +201,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Side panel
 
 - The right-hand panel, which is under the board below 1024px, has two tabs: Analysis and Chat. Chat is selected at first. Everything about the game goes in Analysis, and `board-screen.tsx` lists it.
+- Where the Analysis tab is too short for everything, mostly on phones, it scrolls as a whole and the [game graph](#game-graph) stays at its top.
 - Switching tabs keeps the messages, an unsent message and a running reply.
 - The selected tab has a `primary` line under it. After a click, the arrow keys still move through the game. A tab reached by keyboard uses them to switch tabs.
 - Opening practice sits above the tabs, so its buttons are always there. "Explain why" switches to Chat, where the answer appears.
@@ -219,11 +220,18 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
 - `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
 
+### Player names
+
+- A line above the accuracy and the Elo names the two sides, each above its own numbers. An imported game shows the players' names. Without a name, as in a game played here, it says White or Black.
+- A light or dark dot before each name says which color that player had. A name that doesn't fit is cut off, and a tooltip shows all of it with the color.
+- The names last until a new game, or until a new first move leaves nothing of the opened one.
+- They aren't beside the board, because the board would have to shrink to make room.
+
 ### Accuracy
 
-- A line above the moves shows how close each side's moves came to Stockfish's, from 0 to 100%. A tooltip explains it. It uses no AI request and no extra time from Stockfish, because it comes from the same analysis as the move ratings.
+- A line near the top of the Analysis tab shows how close each side's moves came to Stockfish's, from 0 to 100%. A tooltip explains it. It uses no AI request and no extra time from Stockfish, because it comes from the same analysis as the move ratings.
 - It covers the whole game, including moves that were taken back, so stepping through a game doesn't change it.
-- While moves are still being analyzed, it covers the ones from the start up to there, in `muted-foreground`, with "Analyzing" at the end of the line. If Stockfish fails, it says that some moves are missing. The line for move ratings offers to try again.
+- While moves are still being analyzed, it covers the ones from the start up to there, in `muted-foreground`, with "Analyzing" beside the [names](#player-names). If Stockfish fails, it says "Incomplete" there instead. The line for move ratings offers to try again.
 - It follows the method Lichess uses, so the numbers are comparable, but they come from a quicker analysis. Chess.com uses its own method. `chess-core/src/game-accuracy.ts` holds the rules.
 
 ### Approximate Elo
@@ -234,6 +242,16 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Like the accuracy, it covers the whole game and is in `muted-foreground` while moves are being analyzed.
 - If an imported game has the players' real ratings, never show them as the estimate.
 - `chess-core/src/estimate-elo.ts` holds the formula and where it comes from.
+
+### Game graph
+
+- A graph under the Elo shows who was winning after each move, from the first on the left to the last on the right. White's part is `foreground` and grows from the bottom, and Black's is `secondary`, like the evaluation bar. It doesn't turn with the board. The line across the middle is an even position.
+- It shows the chance to win, not pawns, so a big lead that grows changes little. It uses no AI request and no extra time from Stockfish.
+- Mistakes are marked with a dot and blunders with a diamond, in their [rating colors](#rating-colors). Inaccuracies are left out, so the marks stay few.
+- Selecting a place shows the position there, like selecting a move in the list. A mark close to the pointer wins, because in a long game a move is only a few pixels wide.
+- A `primary` line marks the position on the board, and a `muted-foreground` one the position under the mouse. The line of text below names that move with its rating and who is ahead.
+- By keyboard it is a slider. Left and right go one move at a time, and Page Up and Page Down go to the mistake before or after.
+- The part Stockfish hasn't reached yet stays empty and fills in from the left. Like the accuracy, the graph covers the whole game, including moves that were taken back.
 
 ### Variations
 

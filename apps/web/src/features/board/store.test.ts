@@ -179,7 +179,7 @@ describe("startNewGame", () => {
 
 describe("openGame", () => {
   function openShortGame() {
-    const game = parsePgn("1. e4 e5 2. Nf3");
+    const game = parsePgn('[White "Anna"]\n\n1. e4 e5 2. Nf3');
     if (!game.ok) throw new Error(game.error);
     openGame(game.value);
   }
@@ -193,6 +193,22 @@ describe("openGame", () => {
       redoMove();
       expect(movesPlayed()).toEqual(played);
     }
+  });
+
+  it("keeps the players' names until nothing of their game is left", () => {
+    const players = () => useGameStore.getState().players;
+    openShortGame();
+    goToMove(2);
+    playMove("d4");
+    expect(players()).toEqual({ white: "Anna", black: null });
+
+    goToMove(0);
+    playMove("d4");
+    expect(players().white).toBeNull();
+
+    openShortGame();
+    startNewGame();
+    expect(players().white).toBeNull();
   });
 
   it("keeps the AI from moving, also at the end and after a new move", () => {

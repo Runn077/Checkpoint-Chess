@@ -1,4 +1,4 @@
-import { AccuracySummary } from "@/features/accuracy";
+import { AccuracySummary, SideHeader } from "@/features/accuracy";
 import { BestMoveButton } from "@/features/best-move";
 import { FlipBoardButton, NewGameButton, SidePicker } from "@/features/board";
 import { EloSummary } from "@/features/elo-estimate";
@@ -9,6 +9,7 @@ import {
   StylePicker,
 } from "@/features/engine";
 import { EvaluationBar, EvaluationError } from "@/features/evaluation";
+import { GameGraph } from "@/features/game-graph";
 import { MoveHistory } from "@/features/history";
 import { OpeningTree } from "@/features/opening-tree";
 import { OpeningName } from "@/features/openings";
@@ -57,10 +58,18 @@ export function BoardScreen() {
             analysis={
               <>
                 <RatingError />
-                <AccuracySummary />
-                <EloSummary />
-                <MoveHistory />
-                <OpeningTree />
+                {/* Each part shows nothing before the first move. */}
+                <div className="flex flex-col gap-1 border-border border-b px-4 py-2 text-sm empty:hidden">
+                  <SideHeader />
+                  <AccuracySummary />
+                  <EloSummary />
+                </div>
+                <GameGraph />
+                {/* On phones this doesn't fit, so then the tab scrolls. */}
+                <div className="flex min-h-80 flex-1 flex-col">
+                  <MoveHistory />
+                  <OpeningTree />
+                </div>
               </>
             }
           />

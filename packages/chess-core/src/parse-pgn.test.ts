@@ -20,7 +20,7 @@ const LICHESS_PGN = `[Event "Rated blitz game"]
 
 function sansOf(pgn: string) {
   const result = parsePgn(pgn);
-  return result.ok ? result.value.map(({ san }) => san) : result.error;
+  return result.ok ? result.value.moves.map(({ san }) => san) : result.error;
 }
 
 describe("parsePgn", () => {
@@ -46,10 +46,22 @@ describe("parsePgn", () => {
   it("gives the positions before and after each move", () => {
     const result = parsePgn("1. e4 e5");
     if (!result.ok) throw new Error(result.error);
-    const [first, second] = result.value;
+    const [first, second] = result.value.moves;
     expect(first?.fenBefore).toBe(STARTING_FEN);
     expect(second?.fenBefore).toBe(first?.fenAfter);
     expect(second?.label).toBe("1... e5");
+  });
+
+  it.each([
+    ["both names", CHESS_COM_PGN, { white: "first", black: "second" }],
+    ["no names", LICHESS_PGN, { white: null, black: null }],
+    [
+      "one name and PGN's sign for an unknown one",
+      '[White "Anna Smith"]\n[Black "?"]\n\n1. e4 *',
+      { white: "Anna Smith", black: null },
+    ],
+  ])("reads the players from a game with %s", (_name, pgn, players) => {
+    expect(parsePgn(pgn)).toMatchObject({ ok: true, value: { players } });
   });
 
   it.each([

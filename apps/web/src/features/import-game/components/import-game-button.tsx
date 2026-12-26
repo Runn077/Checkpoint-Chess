@@ -1,4 +1,4 @@
-import type { PlayedMove } from "@checkpoint-chess/chess-core";
+import type { FinishedGame } from "@checkpoint-chess/chess-core";
 import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import {
   Popover,
@@ -13,8 +13,8 @@ import { PasteGameForm } from "./paste-game-form";
 const LABEL = "Import game";
 
 type ImportGameButtonProps = {
-  /** Called with the game's moves, which are all legal. */
-  onImport: (moves: PlayedMove[]) => void;
+  /** Called with a game whose moves are all legal. */
+  onImport: (game: FinishedGame) => void;
 };
 
 /** A button that opens the ways to bring in a game from elsewhere. */
@@ -22,9 +22,9 @@ export function ImportGameButton({ onImport }: ImportGameButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const hasGame = useHasGame();
 
-  function handleImport(moves: PlayedMove[]) {
+  function handleImport(game: FinishedGame) {
     setIsOpen(false);
-    onImport(moves);
+    onImport(game);
   }
 
   return (

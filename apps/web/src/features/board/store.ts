@@ -1,11 +1,14 @@
 import {
   type AiSide,
   applyMove,
+  type FinishedGame,
   isAiTurn,
   type Move,
   type PlayedMove,
+  type PlayerNames,
   type Result,
   STARTING_FEN,
+  UNKNOWN_PLAYERS,
 } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
 
@@ -21,6 +24,8 @@ type GameStore = {
   moves: GameMove[];
   /** The moves taken back since the last new move, next one to redo first. */
   undoneMoves: GameMove[];
+  /** Who played an opened game. Unknown in a game played here. */
+  players: PlayerNames;
   /** The side the AI plays by itself. */
   aiSide: AiSide;
   /** Whether the AI holds its moves until the person resumes it. */
@@ -70,11 +75,10 @@ type GameStore = {
   /** Resets the board for the person, which also ends a running chat reply. */
   startNewGame: () => void;
   /**
-   * Replaces the game with one played elsewhere, given as moves from the
-   * starting position. It opens before the first move, with the moves to redo,
+   * Replaces the game with one played elsewhere. It opens before the first move, with the moves to redo,
    * and pauses the AI. Like a new game, it ends a running chat reply.
    */
-  openGame: (moves: PlayedMove[]) => void;
+  openGame: (game: FinishedGame) => void;
 };
 
 /** The side the AI moves for right now, which is none while it is paused. */
@@ -123,13 +127,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
   fen: STARTING_FEN,
   moves: [],
   undoneMoves: [],
+  players: UNKNOWN_PLAYERS,
   aiSide: "none",
   isAiPaused: false,
   isPausedByJump: false,
   isPausedByOpenedGame: false,
   newGameCount: 0,
   playMove: (move, { isAiMove } = { isAiMove: false }) => {
-    const { fen, moves } = get();
+    const { fen, moves, players } = get();
     const result = applyMove(fen, move);
     if (!result.ok) return result;
 
@@ -138,6 +143,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       fen: played.fenAfter,
       moves: [...moves, played],
       undoneMoves: [],
+      // A new first move leaves nothing of the game those people played.
+      players: moves.length === 0 ? UNKNOWN_PLAYERS : players,
       ...withoutJumpPause(get()),
     });
     return { ok: true, value: played };
@@ -212,18 +219,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
       fen: STARTING_FEN,
       moves: [],
       undoneMoves: [],
+      players: UNKNOWN_PLAYERS,
       ...withoutAutomaticPause(get()),
     }),
   startNewGame: () => {
     get().resetBoard();
     set(({ newGameCount }) => ({ newGameCount: newGameCount + 1 }));
   },
-  openGame: (moves) => {
+  openGame: ({ moves, players }) => {
     get().startNewGame();
     const { aiSide, isAiPaused } = get();
     const isPausedByOpenedGame = !isAiPaused && aiSide !== "none";
     set({
       undoneMoves: moves.map((move) => ({ ...move, isAiMove: false })),
+      players,
       isAiPaused: isAiPaused || isPausedByOpenedGame,
       isPausedByOpenedGame,
     });

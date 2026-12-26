@@ -79,7 +79,9 @@ export function SidePanel({ analysis }: SidePanelProps) {
         </TabsList>
         <TabsContent
           value={TABS.analysis}
-          className="flex min-h-0 flex-1 flex-col"
+          // The padding keeps the current move out from under the game graph,
+          // which stays at the top while the rest scrolls.
+          className="flex min-h-0 flex-1 scroll-pt-24 flex-col overflow-y-auto"
         >
           {analysis}
         </TabsContent>

@@ -1,4 +1,4 @@
-import { type PlayedMove, parsePgn } from "@checkpoint-chess/chess-core";
+import { type FinishedGame, parsePgn } from "@checkpoint-chess/chess-core";
 import type {
   PlayerGame,
   PlayerGamesProblem,
@@ -11,13 +11,16 @@ import type { DayRange } from "../day-range";
 import { gamesLine } from "../games-line";
 import type { OlderGames } from "../load-months";
 import type { OpeningChoice } from "../openings";
+import { playersOf } from "../players-of";
 import { usePlayerGamesStore } from "../store";
 import { GameRow } from "./game-row";
 
-/** Called with the game's legal moves and the side the player had. */
-export type OpenGame = (moves: PlayedMove[], side: PlayerGame["side"]) => void;
+/** Called with a game whose moves are legal and the side the player had. */
+export type OpenGame = (game: FinishedGame, side: PlayerGame["side"]) => void;
 
 type GameListProps = {
+  /** The player whose games these are. */
+  username: string;
   /** The games of the chosen days, time class and opening, newest first. */
   games: PlayerGame[];
   /** Whether all games of the chosen days are here. */
@@ -36,6 +39,7 @@ type GameListProps = {
 
 /** A player's games to pick one from. */
 export function GameList({
+  username,
   games,
   restOfRange,
   problem,
@@ -59,10 +63,14 @@ export function GameList({
     problem,
   });
 
-  function openGame({ pgn, side }: PlayerGame) {
-    const game = parsePgn(pgn);
-    if (game.ok) onOpen(game.value, side);
-    else setError(game.error);
+  function openGame(playerGame: PlayerGame) {
+    const game = parsePgn(playerGame.pgn);
+    if (!game.ok) {
+      setError(game.error);
+      return;
+    }
+    const players = playersOf(playerGame, username);
+    onOpen({ ...game.value, players }, playerGame.side);
   }
 
   return (

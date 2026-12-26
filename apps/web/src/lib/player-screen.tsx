@@ -2,7 +2,7 @@
 // browser component. So this browser component connects the games to the board.
 "use client";
 
-import type { PlayedMove } from "@checkpoint-chess/chess-core";
+import type { FinishedGame } from "@checkpoint-chess/chess-core";
 import { useRouter } from "next/navigation";
 import { useBoardViewStore } from "@/features/board";
 import { PlayerGamesPanel } from "@/features/player-games";
@@ -13,9 +13,9 @@ import { reviewGame } from "./review-game";
 export function PlayerScreen({ username }: { username: string }) {
   const router = useRouter();
 
-  function openOnBoard(moves: PlayedMove[], side: "white" | "black") {
+  function openOnBoard(game: FinishedGame, side: "white" | "black") {
     useBoardViewStore.getState().showFrom(side);
-    reviewGame(moves);
+    reviewGame(game);
     router.push(BOARD_PATH);
   }
 
