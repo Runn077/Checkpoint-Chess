@@ -132,6 +132,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, whose icon is blue while they are switched on, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
 - **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, flip board, new game. Each feature provides its own options, and `page.tsx` lists them inside `OptionsMenu`.
+- **Menus of values.** `Select`, the browser's own menu, for a choice from more values than a segmented control fits.
 - **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
 - **Stockfish strength.** A segmented control with Beginner, Easy, Casual and Rating, the default. The first three are easier than Stockfish's lowest rating. They show a short description and an approximate rating, estimated from games against Stockfish at its lowest rating. A change applies from Stockfish's next move and lasts through new games.
 - **Stockfish rating.** Shown when Rating is selected. A slider over the ratings Stockfish supports, with full strength, the default, at the right end. A box beside it takes an exact rating. Empty means full strength, and a number outside the range becomes the nearest supported rating. A line below says that ratings are approximate.
@@ -169,11 +170,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Variations
 
-- A tree in the Analysis tab, below the moves, of the known moves that lead from the current position to named openings. It uses no AI request.
+- A tree in the Analysis tab, below the moves, of the moves that can come next and the named openings they lead to. It uses no AI request.
 - Each row is a move and the opening it reaches, without the part of the name its parent already says. A move without its own name says how many named lines it leads to, in `muted-foreground`.
-- The move with the most named lines comes first and starts unfolded. The others unfold with a chevron. Each branch shows five moves, then "Show more".
+- The percentage at the end of a row says how often the move is played, and the most played move comes first. A line above the rows says how many Lichess games that comes from, and warns when they are few. Bullet games don't count.
+- Popular moves without a named opening are listed too, from 1% of the games.
+- "Elo" beside the heading sets the players' ratings, from one of Lichess's rating groups to another. Both ends are menus, and one moves along when the other passes it.
+- While the numbers load, and without them, the tree shows only the moves that lead to named openings, most named lines first. A line above the rows says why, with "Try again". Without a Lichess token it asks for one.
+- The first move starts unfolded. The others unfold with a chevron. Each branch shows five moves, then "Show more".
 - Selecting a row plays every move up to it, for both sides, even on the AI's turn. The AI and opening practice then carry on as after any move. Following the game's own later moves keeps them, and leaving them replaces them.
-- It goes by the position, not the order of the moves. Where no named openings are left, one sentence says so.
+- It goes by the position, not the order of the moves. Where neither named openings nor played games are left, one sentence says so.
 - The tree takes half of the tab at first. Dragging the divider above it, or pressing the up and down arrow keys on it, gives the tree or the moves more room, up to 80%. Its heading folds it away to give the moves the room, mostly for phones.
 
 ### Evaluation bar

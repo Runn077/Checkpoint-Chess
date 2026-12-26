@@ -31,6 +31,8 @@ export {
   type OpeningNames,
 } from "./openings/opening-index";
 export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
+export { type PlayedCounts, popularMoves } from "./openings/popular-moves";
+export { positionKey } from "./openings/position-key";
 export {
   shortVariationName,
   type Variation,

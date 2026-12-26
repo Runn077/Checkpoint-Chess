@@ -13,6 +13,7 @@
     "@ai-sdk/react": "^3.0.355",
     "@chess-chat/ai": "workspace:*",
     "@chess-chat/chess-core": "workspace:*",
+    "@chess-chat/lichess": "workspace:*",
     "@chess-chat/ui": "workspace:*",
     "ai": "^6.0.352",
     "lucide-react": "^1.96.0",

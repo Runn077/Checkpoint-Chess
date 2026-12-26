@@ -7,11 +7,12 @@ How we write and organize code. The main goal is that **a new feature can be add
 ```
 apps/web/src/
   app/              Routes only: page.tsx, layout.tsx, api/*/route.ts
-  features/         One folder per feature: best-move, board, chat, engine, evaluation, history, opening-tree, openings, ratings
+  features/         One folder per feature: best-move, board, chat, engine, evaluation, history, move-stats, opening-tree, openings, ratings
   lib/              Code that connects features, such as the AI tool handlers
 packages/
   chess-core/       Chess rules and game logic. No React, no network
   ai/               Prompts, AI tool definitions, model calls
+  lichess/          Looks up how often moves are played. Holds the Lichess token
   ui/               Shared shadcn/ui components and globals.css
   shared/           Small types and helpers used everywhere
 ```
@@ -34,7 +35,7 @@ features/board/
 | `app/`                               | `features`, `lib`, packages                |
 | `lib/`                               | `features`, packages                       |
 | `features/`                          | packages, and another feature's `index.ts` |
-| `packages/ai`                        | `chess-core`, `shared`                     |
+| `packages/ai`, `packages/lichess`    | `chess-core`, `shared`                     |
 | `packages/chess-core`, `packages/ui` | `shared`                                   |
 | `packages/shared`                    | Nothing of ours                            |
 
@@ -117,6 +118,7 @@ Biome formats and lints every file, so we never format by hand: 2 spaces, semico
 
 - Add `"use client"` as low in the tree as you can. The board, chat and engine need it. Pages and layouts usually don't.
 - Keep routes thin: check the input, call a package, return the result.
+- The browser imports `@chess-chat/lichess/move-stats` for shared types and schemas, never the main `@chess-chat/lichess`, which is for routes.
 - Secrets stay on the server. Anything named `NEXT_PUBLIC_*` is visible to everyone.
 
 ## Shared state

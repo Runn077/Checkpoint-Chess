@@ -10,6 +10,12 @@ import { Button } from "@chess-chat/ui/components/button";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { useGameStore } from "@/features/board";
+import {
+  MoveStatsNote,
+  RatingFilter,
+  useIsPlayedOut,
+  useMoveStats,
+} from "@/features/move-stats";
 import { OpeningsError, useOpeningIndexStore } from "@/features/openings";
 import { playLine } from "../play-line";
 import { useOpeningTreeStore } from "../store";
@@ -17,20 +23,18 @@ import { Branches } from "./branches";
 import { ResizeHandle } from "./resize-handle";
 
 /**
- * The named openings that can still come from the current position, as a tree of
- * moves. Selecting a move plays the line up to it.
+ * The moves that can come next, as a tree with the openings they lead to and how
+ * often they are played. Selecting a move plays the line up to it.
  */
 export function OpeningTree() {
   const { isOpen, share, toggle, resize } = useOpeningTreeStore();
   const result = useOpeningIndexStore((state) => state.result);
-  const hasVariations = useGameStore(
-    ({ fen }) =>
-      result?.ok === true && variationsAt(result.value, fen).length > 0,
-  );
+  const index = result?.ok ? result.value : null;
+  const hasBranches = useHasBranches(index);
   const hasMoves = useGameStore(
     ({ moves, undoneMoves }) => moves.length + undoneMoves.length > 0,
   );
-  const isFilling = isOpen && hasVariations;
+  const isFilling = isOpen && hasBranches;
   const canResize = isFilling && hasMoves;
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLButtonElement>(null);
@@ -53,24 +57,27 @@ export function OpeningTree() {
     <section
       ref={sectionRef}
       aria-label="Variations"
-      className={`flex flex-col border-border border-t text-sm ${isFilling ? "min-h-20 flex-1" : "shrink-0"}`}
+      className={`flex flex-col border-border border-t text-sm ${isFilling ? "min-h-36 flex-1" : "shrink-0"}`}
       // The list of moves grows by 1, so this gives the tree its share.
       style={canResize ? { flexGrow: share / (1 - share) } : undefined}
     >
       {canResize && <ResizeHandle onDrag={resizeTo} />}
-      <h2 className="flex px-2 py-1">
-        <Button
-          ref={headerRef}
-          variant="ghost"
-          size="compact"
-          aria-expanded={isOpen}
-          onClick={toggle}
-          className="flex-1 justify-start gap-2"
-        >
-          <Chevron className="size-4" />
-          Variations
-        </Button>
-      </h2>
+      <div className="flex items-center gap-2 py-1 pr-4 pl-2">
+        <h2 className="flex flex-1">
+          <Button
+            ref={headerRef}
+            variant="ghost"
+            size="compact"
+            aria-expanded={isOpen}
+            onClick={toggle}
+            className="flex-1 justify-start gap-2"
+          >
+            <Chevron className="size-4" />
+            Variations
+          </Button>
+        </h2>
+        {isOpen && index && <RatingFilter />}
+      </div>
       {isOpen && (
         <div className="min-h-0 flex-1 overflow-auto px-4 pb-2">
           {!result && (
@@ -79,10 +86,10 @@ export function OpeningTree() {
             </p>
           )}
           {result && !result.ok && <OpeningsError />}
-          {result?.ok && (
-            <CurrentVariations
-              index={result.value}
-              hasVariations={hasVariations}
+          {index && (
+            <CurrentBranches
+              index={index}
+              hasBranches={hasBranches}
               onSelect={selectLine}
             />
           )}
@@ -92,37 +99,52 @@ export function OpeningTree() {
   );
 }
 
-type CurrentVariationsProps = {
+/** Whether the current position has known moves, or may still turn out to. */
+function useHasBranches(index: OpeningIndex | null) {
+  const fen = useGameStore((state) => state.fen);
+  const moves = useGameStore((state) => state.moves);
+  const stats = useMoveStats(fen);
+  const isPlayedOut = useIsPlayedOut(moves.map(({ fenAfter }) => fenAfter));
+  if (!index) return false;
+  const hasVariations = variationsAt(index, fen).length > 0;
+  return hasVariations || (stats !== "unavailable" && !isPlayedOut);
+}
+
+type CurrentBranchesProps = {
   index: OpeningIndex;
-  hasVariations: boolean;
+  hasBranches: boolean;
   onSelect: (line: string[]) => void;
 };
 
-function CurrentVariations({
+function CurrentBranches({
   index,
-  hasVariations,
+  hasBranches,
   onSelect,
-}: CurrentVariationsProps) {
+}: CurrentBranchesProps) {
   const fen = useGameStore((state) => state.fen);
   const moves = useGameStore((state) => state.moves);
-
-  if (!hasVariations) {
-    return (
-      <p className="text-muted-foreground">
-        No named variations from here. Go back to an earlier move to see some.
-      </p>
-    );
-  }
+  const stats = useMoveStats(fen);
 
   return (
-    // The key folds the tree again when the position changes.
-    <Branches
-      key={fen}
-      index={index}
-      fen={fen}
-      parentName={nameOpening(index.names, moves)}
-      onSelect={onSelect}
-      isFirstOpen
-    />
+    <>
+      {(hasBranches || stats === "unavailable") && (
+        <MoveStatsNote stats={stats} />
+      )}
+      {hasBranches ? (
+        // The key folds the tree again when the position changes.
+        <Branches
+          key={fen}
+          index={index}
+          fen={fen}
+          parentName={nameOpening(index.names, moves)}
+          onSelect={onSelect}
+          isFirstOpen
+        />
+      ) : (
+        <p className="text-muted-foreground">
+          No known moves from here. Go back to an earlier move to see some.
+        </p>
+      )}
+    </>
   );
 }
