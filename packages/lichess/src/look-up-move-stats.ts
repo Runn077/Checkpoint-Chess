@@ -1,5 +1,5 @@
+import { createQueue } from "@chess-chat/shared";
 import { z } from "zod";
-import { createQueue } from "./create-queue";
 import {
   type MoveStatsProblem,
   type MoveStatsResult,

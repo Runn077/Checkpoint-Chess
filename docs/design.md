@@ -115,13 +115,15 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Layout
 
+**Every width:** a slim navbar at the top has the app's name on the left and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
+
 **1024px and wider:** the board is on the left and the side panel is on the right.
 
 - The board is centered in the space left of the side panel and grows as large as the height and width allow. It always stays square.
-- The [side panel](#side-panel) is 400px wide, or 480px from 1536px up, and as tall as the window. Only the messages scroll, so the text field stays visible.
+- The [side panel](#side-panel) is 400px wide, or 480px from 1536px up, and as tall as the space below the navbar. Only the messages scroll, so the text field stays visible.
 - Board controls sit directly below the board: which side the AI plays, undo, redo, play next move, pause, show best move, import game, options.
 
-**Below 1024px:** the board is on top at full width, or up to 60% of the window's height if that is smaller, the controls are under it, and the side panel fills the rest.
+**Below 1024px:** the board is on top at full width, or up to 60% of the height below the navbar if that is smaller, the controls are under it, and the side panel fills the rest.
 
 New features go in the right-hand panel or in the controls under the board. The board doesn't move or shrink to make room for them, except for the [evaluation bar](#evaluation-bar).
 
@@ -156,7 +158,17 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - It replaces the current game, stops a running chat reply and ends opening practice. A line in the popover warns when there is a game to lose.
 - The AI pauses, so it doesn't play into the game. It stays paused when the person tries another move. "Resume AI" plays on from there, and a new game ends the pause.
 - Clock times, comments and side variations are left out. Text that isn't one whole game stays in the box, with the reason under it. Only standard games from the normal starting position can be imported.
-- Each way to import only has to hand over the game's moves. `lib/import-game.tsx` does the rest.
+- Each way to import only has to hand over the game's moves. `lib/review-game.ts` does the rest.
+
+### Player search
+
+- The field in the navbar takes a chess.com username. It lists that player's 20 newest games in a popover under it, from up to the last four months they played in. It uses no login and no AI request.
+- A row shows the opponent and the result, and in `muted-foreground` the side the player had, the time control and the date.
+- Selecting a game opens it like an [imported](#import-game) one, with the board turned to the side the player had.
+- The browser remembers the last username that was found.
+- Variants and games from another starting position are left out, with a line that says so. Another line says that a new game can take up to a day to appear, because chess.com updates its public data late.
+- An unknown username says to check the spelling. When chess.com doesn't answer, there is a "Try again".
+- Don't copy chess.com's board colors, pieces, sounds or rating icons. Their terms for the public data ask for this.
 
 ### Side panel
 

@@ -11,6 +11,8 @@ const WINDOW_GAP_PX = 16;
 
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
+/** Put it around what the popover should line up with, if not the trigger. */
+export const PopoverAnchor = PopoverPrimitive.Anchor;
 /** Put it around a button inside the popover that should also close it. */
 export const PopoverClose = PopoverPrimitive.Close;
 
