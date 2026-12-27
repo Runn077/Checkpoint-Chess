@@ -1,7 +1,16 @@
 import { type AnalyzedMove, isBestMove, moveLoss } from "./move-loss";
 
-export type MoveRating =
-  "best" | "good" | "inaccuracy" | "mistake" | "blunder" | "textbook";
+/** Every rating a move can get, in the order people read them. */
+export const MOVE_RATINGS = [
+  "best",
+  "good",
+  "textbook",
+  "inaccuracy",
+  "mistake",
+  "blunder",
+] as const;
+
+export type MoveRating = (typeof MOVE_RATINGS)[number];
 
 /**
  * How much of the chance to win, from 0 to 1, a move gives away before it gets

@@ -22,7 +22,7 @@ export {
 } from "./finished-game";
 export { type GameAccuracy, gameAccuracy } from "./game-accuracy";
 export { type LegalTarget, legalTargets } from "./legal-targets";
-export type { AnalyzedMove } from "./move-loss";
+export { type AnalyzedMove, isWhiteMove } from "./move-loss";
 export { type MoveRow, moveRows, type NumberedMove } from "./move-rows";
 export { type MoveTraits, moveTraits } from "./move-traits";
 export { findOpening } from "./openings/find-opening";
@@ -48,6 +48,6 @@ export {
   variationsAt,
 } from "./openings/variations";
 export { parsePgn } from "./parse-pgn";
-export { type MoveRating, rateMove } from "./rate-move";
+export { MOVE_RATINGS, type MoveRating, rateMove } from "./rate-move";
 export type { Result } from "./result";
 export { STARTING_FEN } from "./starting-fen";

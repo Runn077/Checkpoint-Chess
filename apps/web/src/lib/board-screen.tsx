@@ -15,6 +15,7 @@ import { MoveHistory } from "@/features/history";
 import { OpeningTree } from "@/features/opening-tree";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
+import { RatingSummary } from "@/features/rating-summary";
 import { RatingError } from "@/features/ratings";
 import { RetryMistakes, RetryPanel } from "@/features/retry-mistakes";
 import { AnalysisPanel } from "./analysis-panel";
@@ -71,6 +72,7 @@ export function BoardScreen() {
                   <AccuracySummary />
                   <EloSummary />
                   <RetryMistakes />
+                  <RatingSummary />
                 </div>
                 <GameGraph />
                 {/* On phones this doesn't fit, so then the tab scrolls. */}

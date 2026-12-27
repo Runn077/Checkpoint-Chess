@@ -256,9 +256,17 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - If an imported game has the players' real ratings, never show them as the estimate.
 - `chess-core/src/estimate-elo.ts` holds the formula and where it comes from.
 
+### Rating summary
+
+- "Move ratings", under the mistakes, counts how many of each side's moves got each [rating](#move-ratings), under the [names](#player-names). It uses no AI request and no extra time from Stockfish.
+- Every rating is always listed, even with 0, so the rows don't jump. The word has its rating color, and a 0 is in `muted-foreground`.
+- Like the accuracy, it covers the whole game but not a [branch](#branches), and is in `muted-foreground` while moves are being analyzed.
+- Its heading folds the counts away, mostly for phones. They start unfolded.
+- A new rating gets its row by being added to `MOVE_RATINGS` in `chess-core/src/rate-move.ts`, which also holds the order.
+
 ### Game graph
 
-- A graph under the Elo shows who was winning after each move, from the first on the left to the last on the right. White's part is `foreground` and grows from the bottom, and Black's is `secondary`, like the evaluation bar. It doesn't turn with the board. The line across the middle is an even position.
+- A graph under the move ratings shows who was winning after each move, from the first on the left to the last on the right. White's part is `foreground` and grows from the bottom, and Black's is `secondary`, like the evaluation bar. It doesn't turn with the board. The line across the middle is an even position.
 - It shows the chance to win, not pawns, so a big lead that grows changes little. It uses no AI request and no extra time from Stockfish.
 - Mistakes are marked with a dot and blunders with a diamond, in their [rating colors](#rating-colors). Inaccuracies are left out, so the marks stay few.
 - Selecting a place shows the position there, like selecting a move in the list. A mark close to the pointer wins, because in a long game a move is only a few pixels wide.
