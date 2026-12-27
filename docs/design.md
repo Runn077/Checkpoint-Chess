@@ -215,7 +215,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Branches
 
-- In an opened game, pasted or from a player's page, a different move starts a branch and the game stays whole. In a game played here, a new move still replaces the later ones, because taking a move back there means playing on differently.
+- In an opened game, pasted or from a player's page, a different move starts a branch and the game stays whole. In a game played here, a new move still replaces the later ones, because taking a move back there means playing on differently. [Retrying mistakes](#retry-mistakes) is the exception.
 - Playing the game's own next move follows the game. Playing on after its last move is a branch too.
 - The branch's moves are in the list, under the row of the move they replace, with a line along their left side. They have ratings like any other move.
 - While the board shows the branch, a line above the list says after which move it left the game, with "Back to game", which returns to that move. Selecting a move of the game, or undoing past the start of the branch, also returns to the game.
@@ -264,6 +264,17 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - A `primary` line marks the position on the board, and a `muted-foreground` one the position under the mouse. The line of text below names that move with its rating and who is ahead.
 - By keyboard it is a slider. Left and right go one move at a time, and Page Up and Page Down go to the mistake before or after.
 - The part Stockfish hasn't reached yet stays empty and fills in from the left. Like the accuracy, the graph covers the whole game, including moves that were taken back.
+
+### Retry mistakes
+
+- "Mistakes", a line under the Elo, has a button for each side, such as "Retry 3". It goes back to each of that side's mistakes and blunders, first one first, and asks for a better move. It uses no AI request.
+- A button for each side, because a pasted game doesn't say which side the person played. The board turns to the chosen side.
+- The buttons wait until the whole game is rated. A side without mistakes shows "None".
+- A panel at the top of the Analysis tab names the game's move with its rating. The person answers on the board, and Stockfish rates the answer like any other move. Best, Good and Textbook count as found. After anything else, "Try again" takes the board back.
+- "Show best move" takes the board back too and draws the [best move](#best-move)'s arrow. "Skip", or "Next mistake" once a move is found, goes on, and "Finish" ends it after the last one.
+- The board stays free. When it shows another position, the panel says so and "Try again" returns to the mistake.
+- A tried move is a [branch](#branches), so the game stays whole, also in a game played here. The AI pauses meanwhile. Afterwards, a game played here goes back to its last move without the branch, so it can go on.
+- It ends opening practice, and another game ends it.
 
 ### Variations
 

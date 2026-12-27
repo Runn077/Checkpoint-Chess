@@ -92,6 +92,16 @@ type GameStore = {
    * and pauses the AI. Like a new game, it ends a running chat reply.
    */
   openGame: (game: FinishedGame) => void;
+  /**
+   * Has different moves start a branch in any game, as in an opened one, and
+   * pauses the AI so it doesn't answer them. Returns the whole game.
+   */
+  keepGame: () => GameMove[];
+  /**
+   * Goes to the end of a kept game without its branch, so that a game played
+   * here can go on.
+   */
+  releaseGame: () => void;
 };
 
 /** The side the AI moves for right now, which is none while it is paused. */
@@ -134,6 +144,22 @@ function protectLaterMoves(
   const activeSide = activeAiSide({ aiSide: game.aiSide, isAiPaused });
   const isPausedByJump = undoneMoves.length > 0 && isAiTurn(fen, activeSide);
   return { isAiPaused: isAiPaused || isPausedByJump, isPausedByJump };
+}
+
+/** Pauses the AI, unless it is already, until the next new game or release. */
+function pauseForOpenedGame(
+  game: Pick<
+    GameStore,
+    "aiSide" | "isAiPaused" | "isPausedByJump" | "isPausedByOpenedGame"
+  >,
+) {
+  const { isAiPaused, isPausedByJump } = withoutJumpPause(game);
+  const isNewPause = !isAiPaused && game.aiSide !== "none";
+  return {
+    isAiPaused: isAiPaused || isNewPause,
+    isPausedByJump,
+    isPausedByOpenedGame: game.isPausedByOpenedGame || isNewPause,
+  };
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -253,15 +279,28 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
   openGame: ({ moves, players }) => {
     get().startNewGame();
-    const { aiSide, isAiPaused } = get();
-    const isPausedByOpenedGame = !isAiPaused && aiSide !== "none";
     const openedGame = moves.map((move) => ({ ...move, isAiMove: false }));
     set({
       undoneMoves: openedGame,
       openedGame,
       players,
-      isAiPaused: isAiPaused || isPausedByOpenedGame,
-      isPausedByOpenedGame,
+      ...pauseForOpenedGame(get()),
+    });
+  },
+  keepGame: () => {
+    const { moves, undoneMoves, openedGame } = get();
+    const game = openedGame ?? [...moves, ...undoneMoves];
+    set({ openedGame: game, ...pauseForOpenedGame(get()) });
+    return game;
+  },
+  releaseGame: () => {
+    const { openedGame, goToMove } = get();
+    if (!openedGame) return;
+    goToMove(openedGame.length, openedGame);
+    set({
+      openedGame: null,
+      branch: null,
+      ...withoutAutomaticPause(get()),
     });
   },
 }));

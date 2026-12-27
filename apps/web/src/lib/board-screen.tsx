@@ -16,6 +16,7 @@ import { OpeningTree } from "@/features/opening-tree";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { RatingError } from "@/features/ratings";
+import { RetryMistakes, RetryPanel } from "@/features/retry-mistakes";
 import { AnalysisPanel } from "./analysis-panel";
 import { GameBoard } from "./game-board";
 import { ImportGame } from "./import-game";
@@ -63,11 +64,13 @@ export function BoardScreen() {
             analysis={
               <>
                 <RatingError />
+                <RetryPanel />
                 {/* Each part shows nothing before the first move. */}
                 <div className="flex flex-col gap-1 border-border border-b px-4 py-2 text-sm empty:hidden">
                   <SideHeader />
                   <AccuracySummary />
                   <EloSummary />
+                  <RetryMistakes />
                 </div>
                 <GameGraph />
                 {/* On phones this doesn't fit, so then the tab scrolls. */}

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { GameMove } from "@/features/board";
+import { type GameMove, useGameStore } from "@/features/board";
 
 type BestMoveStore = {
   /**
@@ -13,3 +13,13 @@ type BestMoveStore = {
 export const useBestMoveStore = create<BestMoveStore>(() => ({
   askedAfter: null,
 }));
+
+/** Shows the best move in the position on the board. */
+export function showBestMove() {
+  const { moves } = useGameStore.getState();
+  useBestMoveStore.setState({ askedAfter: moves });
+}
+
+export function hideBestMove() {
+  useBestMoveStore.setState({ askedAfter: null });
+}

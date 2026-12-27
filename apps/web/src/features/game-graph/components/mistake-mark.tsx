@@ -1,5 +1,6 @@
+import type { KeyRating } from "@/features/ratings";
 import { heightOf, placeOf } from "../graph-shape";
-import type { KeyMistake, KeyRating } from "../key-mistakes";
+import type { KeyMistake } from "../key-mistakes";
 
 /** The shapes differ too, so telling them apart doesn't need color. */
 const LOOKS: Record<KeyRating, string> = {
