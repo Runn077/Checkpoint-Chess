@@ -5,14 +5,17 @@ import {
 } from "@checkpoint-chess/chess-core";
 import { createSearchQueue } from "./search-queue";
 import {
+  analyzeCommands,
   parseBestMove,
   parseScoredLine,
   type ScoredLine,
-  searchCommands,
 } from "./uci";
 
-/** Short, so the score follows the game closely. */
-const EVALUATE_MS = 300;
+/**
+ * How many positions Stockfish looks at for each answer. A fixed amount instead
+ * of a fixed time, so the same game always gets the same ratings.
+ */
+const EVALUATE_NODES = 150_000;
 
 /** Its own engine, so it never delays or changes the AI's moves. */
 const search = createSearchQueue();
@@ -27,7 +30,7 @@ export async function evaluatePosition(
 ): Promise<Result<AnalysisWithLine>> {
   const answer = await search(
     {
-      commands: searchCommands({ fen, rating: null, thinkMs: EVALUATE_MS }),
+      commands: analyzeCommands({ fen, nodes: EVALUATE_NODES }),
       parseAnswer: createAnswerReader(),
     },
     abortSignal,
@@ -39,7 +42,7 @@ export async function evaluatePosition(
     value: {
       evaluation: evaluationFromScore(fen, score),
       bestMove,
-      // The last line can be about another move if the time ran out just then.
+      // The last line can be about another move if the search ended just then.
       line: moves[0] === bestMove ? moves : [bestMove],
     },
   };

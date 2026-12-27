@@ -240,6 +240,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Textbook, Best and Good show only a dot in their color, so the words of the other three stand out. A tooltip names and explains every rating, and screen readers hear its name. The line under the [game graph](#game-graph) has the word for the current move, so the dot's color is never the only way to tell, also on touch screens.
 - The word is `text-xs` Geist Sans. Each rating has its own [color](#rating-colors), on a `card` background so it stays readable on the current move's green.
 - A rating goes by how much of the chance to win the move gave away, not by pawns, so a slip in a decided game stays small. Textbook means the position is in the openings list, even after a risky gambit, but a blunder keeps its own rating.
+- The same game gets the same ratings, accuracy and Elo every time. Stockfish does a fixed amount of work for each position instead of thinking for a fixed time, so a slower device takes longer but finds the same. `EVALUATE_NODES` in `features/engine/evaluate-position.ts` holds the amount.
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
 - `features/ratings/rating-looks.ts` holds the words, the colors and which ratings are a dot, and `chess-core/src/rate-move.ts` the rules.
 

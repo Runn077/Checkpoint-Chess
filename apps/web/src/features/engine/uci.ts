@@ -30,6 +30,9 @@ export type Rating = number | null;
 /** Asks which options the engine has. One of them is the rating. */
 export const LIST_OPTIONS_COMMAND = "uci";
 
+/** Forgets earlier searches, which would otherwise change what this one finds. */
+const FORGET_COMMAND = "setoption name Clear Hash";
+
 type Search = { fen: string; thinkMs: number };
 
 /** The commands that ask for the best move in a position. */
@@ -44,13 +47,33 @@ export function searchCommands({
   ];
 }
 
+type Analysis = {
+  fen: string;
+  /** How many positions to look at, which Stockfish calls nodes. */
+  nodes: number;
+};
+
+/**
+ * The commands that ask for the best move at full strength, with the same answer
+ * every time. A time limit would depend on how fast and how busy the device is.
+ */
+export function analyzeCommands({ fen, nodes }: Analysis): string[] {
+  return [
+    ...ratingCommands(null),
+    scoredMovesCommand(1),
+    FORGET_COMMAND,
+    positionCommand(fen),
+    `go nodes ${nodes}`,
+  ];
+}
+
 /** The commands that ask for a score for every legal move in a position. */
 export function scoreMovesCommands(search: Search): string[] {
   return [
     ...ratingCommands(null),
     scoredMovesCommand(MOST_LEGAL_MOVES),
-    // Forgets earlier searches, which would tell it more than its depth shows.
-    "setoption name Clear Hash",
+    // Earlier searches would tell it more than its depth shows.
+    FORGET_COMMAND,
     ...startCommands(search),
   ];
 }
@@ -79,7 +102,11 @@ export function compareMovesCommands({
 }
 
 function startCommands({ fen, thinkMs }: Search): [string, string] {
-  return [`position fen ${fen}`, `go movetime ${thinkMs}`];
+  return [positionCommand(fen), `go movetime ${thinkMs}`];
+}
+
+function positionCommand(fen: string): string {
+  return `position fen ${fen}`;
 }
 
 function scoredMovesCommand(count: number): string {

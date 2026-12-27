@@ -1,6 +1,7 @@
 import { applyMove, STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import {
+  analyzeCommands,
   compareMovesCommands,
   parseBestMove,
   parseRatingLimits,
@@ -56,6 +57,18 @@ describe("searchCommands", () => {
       "setoption name MultiPV value 1",
       `position fen ${STARTING_FEN}`,
       "go movetime 50",
+    ]);
+  });
+});
+
+describe("analyzeCommands", () => {
+  it("asks for a fixed amount of work at full strength, without earlier searches", () => {
+    expect(analyzeCommands({ fen: STARTING_FEN, nodes: 5_000 })).toEqual([
+      "setoption name UCI_LimitStrength value false",
+      "setoption name MultiPV value 1",
+      "setoption name Clear Hash",
+      `position fen ${STARTING_FEN}`,
+      "go nodes 5000",
     ]);
   });
 });
