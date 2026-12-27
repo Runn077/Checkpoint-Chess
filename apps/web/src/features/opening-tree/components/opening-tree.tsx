@@ -20,23 +20,16 @@ import { OpeningsError, useOpeningIndexStore } from "@/features/openings";
 import { playLine } from "../play-line";
 import { useOpeningTreeStore } from "../store";
 import { Branches } from "./branches";
-import { ResizeHandle } from "./resize-handle";
 
 /**
  * The moves that can come next, as a tree with the openings they lead to and how
  * often they are played. Selecting a move plays the line up to it.
  */
 export function OpeningTree() {
-  const { isOpen, share, toggle, resize } = useOpeningTreeStore();
+  const { isOpen, toggle } = useOpeningTreeStore();
   const result = useOpeningIndexStore((state) => state.result);
   const index = result?.ok ? result.value : null;
   const hasBranches = useHasBranches(index);
-  const hasMoves = useGameStore(
-    ({ moves, undoneMoves }) => moves.length + undoneMoves.length > 0,
-  );
-  const isFilling = isOpen && hasBranches;
-  const canResize = isFilling && hasMoves;
-  const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLButtonElement>(null);
   const Chevron = isOpen ? ChevronDown : ChevronRight;
 
@@ -46,22 +39,11 @@ export function OpeningTree() {
     headerRef.current?.focus();
   }
 
-  function resizeTo(clientY: number) {
-    if (!sectionRef.current) return;
-    const { bottom, height } = sectionRef.current.getBoundingClientRect();
-    // The height now stands for the share now, so the new ones match too.
-    resize((share * (bottom - clientY)) / height);
-  }
-
   return (
     <section
-      ref={sectionRef}
       aria-label="Variations"
-      className={`flex flex-col border-border border-t text-sm ${isFilling ? "min-h-36 flex-1" : "shrink-0"}`}
-      // The list of moves grows by 1, so this gives the tree its share.
-      style={canResize ? { flexGrow: share / (1 - share) } : undefined}
+      className="flex min-h-36 flex-1 flex-col border-border border-t text-sm"
     >
-      {canResize && <ResizeHandle onDrag={resizeTo} />}
       <div className="flex items-center gap-2 py-1 pr-4 pl-2">
         <h2 className="flex flex-1 text-heading">
           <Button

@@ -159,7 +159,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Import game
 
 - "Import game", under the board, opens a popover with a box to paste a game's PGN, the text that chess sites let you copy. It uses no AI request.
-- The game opens before its first move, with the Analysis tab selected, so the right arrow key steps through it. Stockfish rates the moves in the background, starting with the position on the board, so everything stays usable.
+- The game opens before its first move, with the Summary tab selected. The right arrow key steps through it from any tab. Stockfish rates the moves in the background, starting with the position on the board, so everything stays usable.
 - The board keeps its direction, because a pasted game doesn't say which side the person played.
 - It replaces the current game, stops a running chat reply and ends opening practice. A line in the popover warns when there is a game to lose.
 - The AI pauses, so it doesn't play into the game. It stays paused when the person tries another move. "Resume AI" plays on from there, and a new game ends the pause.
@@ -204,16 +204,22 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Side panel
 
-- The right-hand panel, which is under the board below 1024px, has two tabs: Analysis and Chat. Chat is selected at first. Everything about the game goes in Analysis, and `board-screen.tsx` lists it.
-- Where the Analysis tab is too short for everything, mostly on phones, it scrolls as a whole and the [game graph](#game-graph) stays at its top.
+- The right-hand panel, which is under the board below 1024px, has a tab for each question about the game, and the chat:
+  - **Summary:** how did each side play? The [names](#player-names), [accuracy](#accuracy), [Elo guess](#approximate-elo) and [counts of the ratings](#rating-summary). An opened game starts here. Without any moves, one sentence says how to get some.
+  - **Moves:** what happened, and what was better? The [game graph](#game-graph), [top moves](#top-moves) and [list of moves](#move-history). Selected at first, because the summary needs moves.
+  - **Openings:** what do people play here? The [opening's name](#opening-name) and the [variations](#variations).
+  - **[Chat](#chat)**
+- A new feature about the game goes in the tab whose question it answers. `lib/game-tabs.tsx` lists what is in each. Add a tab only for a new question, because four just fit a phone.
+- Where the Moves tab is too short for everything, mostly on phones, it scrolls as a whole and the graph stays at its top.
+- Switching tabs doesn't interrupt the rating of a game, because the evaluation bar beside the board runs it.
 - Switching tabs keeps the messages, an unsent message and a running reply.
 - The selected tab has a `primary` line under it. After a click, the arrow keys still move through the game. A tab reached by keyboard uses them to switch tabs.
 - Opening practice sits above the tabs, so its buttons are always there. "Explain why" switches to Chat, where the answer appears.
-- With the LLM [turned off](code-style.md#turning-the-llm-on-and-off), the panel shows only the analysis, without tabs or opening practice.
+- With the LLM [turned off](code-style.md#turning-the-llm-on-and-off), the panel has no Chat tab and no opening practice.
 
 ### Move history
 
-- The list of moves is in the Analysis tab, one numbered pair per row. It scrolls to keep the current move visible.
+- The list of moves is in the Moves tab, one numbered pair per row. It scrolls to keep the current move visible.
 - Selecting a move shows the position after it. That move has the `selected` background. Later moves turn `muted-foreground` and stay until a new move replaces them. In an opened game, a new move starts a [branch](#branches) instead.
 - If it is the AI's turn at an earlier move, the AI pauses so it can't replace the later moves. It resumes by itself after a new move, or when the board reaches a position where it has nothing to replace.
 
@@ -230,11 +236,12 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Move ratings
 
-- Each move in the list has its rating beside it, in one word: Textbook, Best, Good, Inaccuracy, Mistake or Blunder. A tooltip explains it.
+- The ratings are Textbook, Best, Good, Inaccuracy, Mistake and Blunder. Each move in the list has its own beside it.
+- Textbook, Best and Good show only a dot in their color, so the words of the other three stand out. A tooltip names and explains every rating, and screen readers hear its name. The line under the [game graph](#game-graph) has the word for the current move, so the dot's color is never the only way to tell, also on touch screens.
 - The word is `text-xs` Geist Sans. Each rating has its own [color](#rating-colors), on a `card` background so it stays readable on the current move's green.
 - A rating goes by how much of the chance to win the move gave away, not by pawns, so a slip in a decided game stays small. Textbook means the position is in the openings list, even after a risky gambit, but a blunder keeps its own rating.
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
-- `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
+- `features/ratings/rating-looks.ts` holds the words, the colors and which ratings are a dot, and `chess-core/src/rate-move.ts` the rules.
 
 ### Player names
 
@@ -245,7 +252,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Accuracy
 
-- A line near the top of the Analysis tab shows how close each side's moves came to Stockfish's, from 0 to 100%. A tooltip explains it. It uses no AI request and no extra time from Stockfish, because it comes from the same analysis as the move ratings.
+- A line in the Summary tab shows how close each side's moves came to Stockfish's, from 0 to 100%. A tooltip explains it. It uses no AI request and no extra time from Stockfish, because it comes from the same analysis as the move ratings.
 - It covers the whole game, including moves that were taken back but not a [branch](#branches), so stepping through a game doesn't change it.
 - While moves are still being analyzed, it covers the ones from the start up to there, in `muted-foreground`, with "Analyzing" beside the [names](#player-names). If Stockfish fails, it says "Incomplete" there instead. The line for move ratings offers to try again.
 - It follows the method Lichess uses, so the numbers are comparable, but they come from a quicker analysis. Chess.com uses its own method. `chess-core/src/game-accuracy.ts` holds the rules.
@@ -270,7 +277,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Game graph
 
-- A graph under the move ratings shows who was winning after each move, from the first on the left to the last on the right. White's part is `foreground` and grows from the bottom, and Black's is `secondary`, like the evaluation bar. It doesn't turn with the board. The line across the middle is an even position.
+- A graph at the top of the Moves tab shows who was winning after each move, from the first on the left to the last on the right. White's part is `foreground` and grows from the bottom, and Black's is `secondary`, like the evaluation bar. It doesn't turn with the board. The line across the middle is an even position.
 - It shows the chance to win, not pawns, so a big lead that grows changes little. It uses no AI request and no extra time from Stockfish.
 - Mistakes are marked with a dot and blunders with a diamond, in their [rating colors](#rating-colors). Inaccuracies are left out, so the marks stay few.
 - Selecting a place shows the position there, like selecting a move in the list. A mark close to the pointer wins, because in a long game a move is only a few pixels wide.
@@ -290,7 +297,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Variations
 
-- A tree in the Analysis tab, below the moves, of the moves that can come next and the named openings they lead to. It uses no AI request.
+- A tree in the Openings tab of the moves that can come next and the named openings they lead to. It uses no AI request.
 - Each row is a move and the opening it reaches, without the part of the name its parent already says. A move without its own name says how many named lines it leads to, in `muted-foreground`.
 - The percentage at the end of a row says how often the move is played, and the most played move comes first. A line above the rows says how many Lichess games that comes from, and warns when they are few. Bullet games don't count.
 - Popular moves without a named opening are listed too, from 1% of the games.
@@ -299,7 +306,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - The first move starts unfolded. The others unfold with a chevron. Each branch shows five moves, then "Show more".
 - Selecting a row plays every move up to it, for both sides, even on the AI's turn. The AI and opening practice then carry on as after any move. Following the game's own later moves keeps them. Leaving them replaces them, or starts a [branch](#branches) in an opened game.
 - It goes by the position, not the order of the moves. Where neither named openings nor played games are left, one sentence says so.
-- The tree takes half of the tab at first. Dragging the divider above it, or pressing the up and down arrow keys on it, gives the tree or the moves more room, up to 80%. Its heading folds it away to give the moves the room, mostly for phones.
+- Its heading folds it away.
 
 ### Evaluation bar
 
@@ -313,6 +320,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - A `muted-foreground` label beside the buttons under the board names the current opening. On phones it shares the line with the "AI plays" label. A name that doesn't fit is cut off, so the board never moves.
 - It goes by the position, not the order of the moves. Between and after the known positions it keeps the last name.
 - It is hidden during opening practice, because the panel already names the opening.
+- The Openings tab shows the whole name above the variations, also during practice. Before the first move it says "Starting position". The label under the board stays, because it shows with every tab.
 
 ### Opening practice
 

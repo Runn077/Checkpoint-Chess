@@ -5,7 +5,7 @@
 import { ImportGameButton } from "@/features/import-game";
 import { reviewGame } from "./review-game";
 
-/** The button that imports a game and shows its analysis. */
+/** The button that imports a game and shows its summary. */
 export function ImportGame() {
   return <ImportGameButton onImport={reviewGame} />;
 }

@@ -1,7 +1,7 @@
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useEffect, useRef } from "react";
 import type { GameMove } from "@/features/board";
-import { RatingLabel, ratingLook, useMoveRating } from "@/features/ratings";
+import { RatingMark, ratingLook, useMoveRating } from "@/features/ratings";
 
 type MoveButtonProps = {
   move: GameMove;
@@ -40,13 +40,13 @@ export function MoveButton({
       variant={isCurrent ? "current" : "ghost"}
       size="compact"
       aria-label={name ? `${move.label}, ${name}` : move.label}
-      title={description}
+      title={description ? `${name}: ${description}` : undefined}
       aria-current={isCurrent}
       onClick={onSelect}
       className={`scroll-my-2 gap-1 ${isTakenBack ? "text-muted-foreground" : ""}`}
     >
       {isNumbered ? move.label : move.san}
-      <RatingLabel rating={rating} />
+      <RatingMark rating={rating} />
     </Button>
   );
 }

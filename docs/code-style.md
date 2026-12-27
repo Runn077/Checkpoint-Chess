@@ -50,7 +50,7 @@ features/board/
 2. Put chess rules or calculations in `chess-core`, with tests.
 3. If the AI should control it, add a tool (see [AI tools](#ai-tools)).
 4. Export what other code needs from `index.ts`.
-5. Place it on the board's screen in `lib/board-screen.tsx`, or in a page in `app/`.
+5. Place it on the board's screen in `lib/board-screen.tsx`, in one of the side panel's tabs in `lib/game-tabs.tsx`, or in a page in `app/`.
 
 If a feature needs edits in many existing files, stop and rethink where the shared code belongs.
 
@@ -163,7 +163,7 @@ LLM requests can cost money, so every feature that uses the LLM sits behind one 
 | "Explain why" in opening practice, which asks in the chat    | Gone with the chat                                                 |
 | Starting opening practice, which only the chat can do so far | Practice is out of reach, although the practice itself uses no LLM |
 
-- `lib/board-screen.tsx` picks the side panel: `side-panel.tsx` with the chat, or `analysis-panel.tsx` without it.
+- `lib/board-screen.tsx` picks the side panel: `side-panel.tsx` with the chat, or `game-panel.tsx` without it. Both show the tabs in `game-tabs.tsx`.
 - Everything else, including the AI's moves, comes from Stockfish or stored data and works either way.
 - A new feature that uses the LLM checks the same switch, on the server as well as on the page, and is added to this table.
 

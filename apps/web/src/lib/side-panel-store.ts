@@ -1,6 +1,11 @@
 import { create } from "zustand";
 
-export const TABS = { analysis: "analysis", chat: "chat" } as const;
+export const TABS = {
+  summary: "summary",
+  moves: "moves",
+  openings: "openings",
+  chat: "chat",
+} as const;
 
 type SidePanelStore = {
   /** The selected tab, one of TABS. */
@@ -10,6 +15,7 @@ type SidePanelStore = {
 
 /** Which tab the side panel shows, so other parts of the page can open one. */
 export const useSidePanelStore = create<SidePanelStore>((set) => ({
-  tab: TABS.chat,
+  // The summary has nothing to show until there are moves.
+  tab: TABS.moves,
   setTab: (tab) => set({ tab }),
 }));

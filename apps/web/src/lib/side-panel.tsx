@@ -2,13 +2,7 @@
 // browser component. So this browser component connects the chat to the board.
 "use client";
 
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@checkpoint-chess/ui/components/tabs";
-import { type ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { getBoardState, useGameStore } from "@/features/board";
 import { ChatPanel, useToolChat } from "@/features/chat";
 import { useAutoPlay } from "@/features/engine";
@@ -18,7 +12,8 @@ import {
   PracticePanel,
   usePracticeReply,
 } from "@/features/openings";
-import { AnalysisArea } from "./analysis-area";
+import { GAME_TABS } from "./game-tabs";
+import { type PanelTab, PanelTabs } from "./panel-tabs";
 import { TABS, useSidePanelStore } from "./side-panel-store";
 import { toolHandlers } from "./tool-handlers";
 
@@ -27,17 +22,12 @@ function getChatBoardState() {
   return { ...getBoardState(), practice: getPracticeState() };
 }
 
-type SidePanelProps = {
-  /** What the Analysis tab shows about the game. */
-  analysis: ReactNode;
-};
-
 /**
- * The analysis and the chat in two tabs, with an AI that can see and change the
- * board. Opening practice shows above both.
+ * The tabs about the game and the chat, with an AI that can see and change the
+ * board. Opening practice shows above the tabs.
  */
-export function SidePanel({ analysis }: SidePanelProps) {
-  const { tab, setTab } = useSidePanelStore();
+export function SidePanel() {
+  const setTab = useSidePanelStore((state) => state.setTab);
   const chat = useToolChat({
     toolHandlers,
     getBoardState: getChatBoardState,
@@ -66,26 +56,18 @@ export function SidePanel({ analysis }: SidePanelProps) {
     void chat.sendText(question);
   }
 
+  const chatTab: PanelTab = {
+    id: TABS.chat,
+    label: "Chat",
+    content: <ChatPanel chat={chat} replyActions={<NextMoveButton />} />,
+    // Switching tabs keeps an unsent message.
+    isKeptMounted: true,
+  };
+
   return (
     <div className="flex size-full flex-col bg-card text-card-foreground">
       <PracticePanel onAsk={askInChat} canAsk={!chat.isReplying} />
-      <Tabs
-        value={tab}
-        onValueChange={setTab}
-        className="flex min-h-0 flex-1 flex-col"
-      >
-        <TabsList aria-label="Side panel">
-          <TabsTrigger value={TABS.analysis}>Analysis</TabsTrigger>
-          <TabsTrigger value={TABS.chat}>Chat</TabsTrigger>
-        </TabsList>
-        <TabsContent value={TABS.analysis} className="min-h-0 flex-1">
-          <AnalysisArea>{analysis}</AnalysisArea>
-        </TabsContent>
-        {/* Stays mounted, so switching tabs keeps an unsent message. */}
-        <TabsContent value={TABS.chat} forceMount className="min-h-0 flex-1">
-          <ChatPanel chat={chat} replyActions={<NextMoveButton />} />
-        </TabsContent>
-      </Tabs>
+      <PanelTabs tabs={[...GAME_TABS, chatTab]} />
     </div>
   );
 }

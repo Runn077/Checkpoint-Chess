@@ -1,3 +1,4 @@
+export { CurrentOpening } from "./components/current-opening";
 export { NextMoveButton } from "./components/next-move-button";
 export { OpeningName } from "./components/opening-name";
 export { OpeningsError } from "./components/openings-error";
