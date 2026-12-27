@@ -153,6 +153,20 @@ export function positionAfter(fen: string, move: string): Result<string> {
 
 Never leave a `catch` empty. Show people a plain message and a way to try again, and log the technical details.
 
+## Turning the LLM on and off
+
+LLM requests can cost money, so every feature that uses the LLM sits behind one switch: `IS_LLM_ENABLED` in `packages/ai/src/llm-switch.ts`. Set it to `false` to turn them all off.
+
+| Uses the LLM                                                 | When the switch is off                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| The chat, with the AI tools that change the board            | `app/api/chat/route.ts` refuses requests, and the Chat tab is gone |
+| "Explain why" in opening practice, which asks in the chat    | Gone with the chat                                                 |
+| Starting opening practice, which only the chat can do so far | Practice is out of reach, although the practice itself uses no LLM |
+
+- `lib/board-screen.tsx` picks the side panel: `side-panel.tsx` with the chat, or `analysis-panel.tsx` without it.
+- Everything else, including the AI's moves, comes from Stockfish or stored data and works either way.
+- A new feature that uses the LLM checks the same switch, on the server as well as on the page, and is added to this table.
+
 ## AI tools
 
 A tool is one thing the AI can do, such as play a move. Its **definition** says what it's called and what input it takes. Its **handler** does the work. New abilities are added as new tools, without changing the chat code.

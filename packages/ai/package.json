@@ -4,7 +4,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./chat-error": "./src/chat-error.ts"
+    "./chat-error": "./src/chat-error.ts",
+    "./llm-switch": "./src/llm-switch.ts"
   },
   "scripts": {
     "test": "vitest run",

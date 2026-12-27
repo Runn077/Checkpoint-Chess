@@ -1,3 +1,4 @@
+import { IS_LLM_ENABLED } from "@checkpoint-chess/ai/llm-switch";
 import { AccuracySummary, SideHeader } from "@/features/accuracy";
 import { BestMoveButton } from "@/features/best-move";
 import { FlipBoardButton, NewGameButton, SidePicker } from "@/features/board";
@@ -15,10 +16,14 @@ import { OpeningTree } from "@/features/opening-tree";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { RatingError } from "@/features/ratings";
+import { AnalysisPanel } from "./analysis-panel";
 import { GameBoard } from "./game-board";
 import { ImportGame } from "./import-game";
 import { Navbar } from "./navbar";
 import { SidePanel } from "./side-panel";
+
+/** The chat needs the LLM. Everything else works without it. */
+const GamePanel = IS_LLM_ENABLED ? SidePanel : AnalysisPanel;
 
 /** The board with its controls, and the side panel. */
 export function BoardScreen() {
@@ -54,7 +59,7 @@ export function BoardScreen() {
           />
         </div>
         <div className="min-h-0 flex-1 border-border border-t lg:w-100 lg:flex-none lg:border-t-0 lg:border-l 2xl:w-120">
-          <SidePanel
+          <GamePanel
             analysis={
               <>
                 <RatingError />

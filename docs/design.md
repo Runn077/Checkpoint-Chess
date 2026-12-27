@@ -205,6 +205,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Switching tabs keeps the messages, an unsent message and a running reply.
 - The selected tab has a `primary` line under it. After a click, the arrow keys still move through the game. A tab reached by keyboard uses them to switch tabs.
 - Opening practice sits above the tabs, so its buttons are always there. "Explain why" switches to Chat, where the answer appears.
+- With the LLM [turned off](code-style.md#turning-the-llm-on-and-off), the panel shows only the analysis, without tabs or opening practice.
 
 ### Move history
 

@@ -18,6 +18,7 @@ import {
   PracticePanel,
   usePracticeReply,
 } from "@/features/openings";
+import { AnalysisArea } from "./analysis-area";
 import { TABS, useSidePanelStore } from "./side-panel-store";
 import { toolHandlers } from "./tool-handlers";
 
@@ -77,13 +78,8 @@ export function SidePanel({ analysis }: SidePanelProps) {
           <TabsTrigger value={TABS.analysis}>Analysis</TabsTrigger>
           <TabsTrigger value={TABS.chat}>Chat</TabsTrigger>
         </TabsList>
-        <TabsContent
-          value={TABS.analysis}
-          // The padding keeps the current move out from under the game graph,
-          // which stays at the top while the rest scrolls.
-          className="flex min-h-0 flex-1 scroll-pt-24 flex-col overflow-y-auto"
-        >
-          {analysis}
+        <TabsContent value={TABS.analysis} className="min-h-0 flex-1">
+          <AnalysisArea>{analysis}</AnalysisArea>
         </TabsContent>
         {/* Stays mounted, so switching tabs keeps an unsent message. */}
         <TabsContent value={TABS.chat} forceMount className="min-h-0 flex-1">
