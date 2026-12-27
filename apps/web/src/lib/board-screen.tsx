@@ -17,7 +17,6 @@ import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { RatingSummary } from "@/features/rating-summary";
 import { RatingError } from "@/features/ratings";
-import { RetryMistakes, RetryPanel } from "@/features/retry-mistakes";
 import { TopMoves } from "@/features/top-moves";
 import { AnalysisPanel } from "./analysis-panel";
 import { GameBoard } from "./game-board";
@@ -66,13 +65,11 @@ export function BoardScreen() {
             analysis={
               <>
                 <RatingError />
-                <RetryPanel />
                 {/* Each part shows nothing before the first move. */}
                 <div className="flex flex-col gap-1 border-border border-b px-4 py-2 text-sm empty:hidden">
                   <SideHeader />
                   <AccuracySummary />
                   <EloSummary />
-                  <RetryMistakes />
                   <RatingSummary />
                 </div>
                 <GameGraph />

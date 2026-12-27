@@ -7,7 +7,7 @@ export { useAllMoves } from "./hooks/use-all-moves";
 export { useGameLines } from "./hooks/use-game-lines";
 export { useHasGame } from "./hooks/use-has-game";
 export { useSideNames } from "./hooks/use-side-names";
-export { allMoves, sharedLength } from "./lines";
+export { allMoves } from "./lines";
 export { activeAiSide, type GameMove, useGameStore } from "./store";
 export { boardToolHandlers } from "./tool-handlers";
 export { useBoardViewStore } from "./view-store";

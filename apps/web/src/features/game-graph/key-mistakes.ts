@@ -1,5 +1,10 @@
-import { isKeyRating, type KeyRating } from "@/features/ratings";
+import type { RatingState } from "@/features/ratings";
 import type { GraphPoint } from "./graph-points";
+
+/** The ratings that stand out in the graph. Inaccuracies would crowd it. */
+const KEY_RATINGS = ["mistake", "blunder"] as const;
+
+export type KeyRating = (typeof KEY_RATINGS)[number];
 
 export type KeyMistake = GraphPoint & { rating: KeyRating };
 
@@ -10,4 +15,8 @@ export function keyMistakes(points: GraphPoint[]): KeyMistake[] {
 
 function isKeyMistake(point: GraphPoint): point is KeyMistake {
   return isKeyRating(point.rating);
+}
+
+function isKeyRating(rating: RatingState): rating is KeyRating {
+  return KEY_RATINGS.some((keyRating) => keyRating === rating);
 }

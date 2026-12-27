@@ -216,7 +216,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Branches
 
-- In an opened game, pasted or from a player's page, a different move starts a branch and the game stays whole. In a game played here, a new move still replaces the later ones, because taking a move back there means playing on differently. [Retrying mistakes](#retry-mistakes) is the exception.
+- In an opened game, pasted or from a player's page, a different move starts a branch and the game stays whole. In a game played here, a new move still replaces the later ones, because taking a move back there means playing on differently.
 - Playing the game's own next move follows the game. Playing on after its last move is a branch too.
 - The branch's moves are in the list, under the row of the move they replace, with a line along their left side. They have ratings like any other move.
 - While the board shows the branch, a line above the list says after which move it left the game, with "Back to game", which returns to that move. Selecting a move of the game, or undoing past the start of the branch, also returns to the game.
@@ -259,7 +259,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Rating summary
 
-- "Move ratings", under the mistakes, counts how many of each side's moves got each [rating](#move-ratings), under the [names](#player-names). It uses no AI request and no extra time from Stockfish.
+- "Move ratings", under the Elo, counts how many of each side's moves got each [rating](#move-ratings), under the [names](#player-names). It uses no AI request and no extra time from Stockfish.
 - Every rating is always listed, even with 0, so the rows don't jump. The word has its rating color, and a 0 is in `muted-foreground`.
 - Like the accuracy, it covers the whole game but not a [branch](#branches), and is in `muted-foreground` while moves are being analyzed.
 - Its heading folds the counts away, mostly for phones. They start unfolded.
@@ -284,17 +284,6 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Selecting a move points it out with the [best move](#best-move)'s arrow, and selecting it again plays it. There is one arrow at a time: another move, or the lightbulb, takes it over. The move that has it is blue, and so is the lightbulb if it is the best one.
 - Its heading folds the list away, which also stops the search. The list starts unfolded and keeps its height, so nothing below it jumps.
 - `features/top-moves/constants.ts` holds how many moves it shows.
-
-### Retry mistakes
-
-- "Mistakes", a line under the Elo, has a button for each side, such as "Retry 3". It goes back to each of that side's mistakes and blunders, first one first, and asks for a better move. It uses no AI request.
-- A button for each side, because a pasted game doesn't say which side the person played. The board turns to the chosen side.
-- The buttons wait until the whole game is rated. A side without mistakes shows "None".
-- A panel at the top of the Analysis tab names the game's move with its rating. The person answers on the board, and Stockfish rates the answer like any other move. Best, Good and Textbook count as found. After anything else, "Try again" takes the board back.
-- "Show best move" takes the board back too and draws the [best move](#best-move)'s arrow. "Skip", or "Next mistake" once a move is found, goes on, and "Finish" ends it after the last one.
-- The board stays free. When it shows another position, the panel says so and "Try again" returns to the mistake.
-- A tried move is a [branch](#branches), so the game stays whole, also in a game played here. The AI pauses meanwhile. Afterwards, a game played here goes back to its last move without the branch, so it can go on.
-- It ends opening practice, and another game ends it.
 
 ### Variations
 
