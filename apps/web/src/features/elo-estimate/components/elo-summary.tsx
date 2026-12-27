@@ -5,13 +5,12 @@ import { ELO_MARGIN, estimateElo } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { SideScores, useAnalyzedGame } from "@/features/accuracy";
 
-const DESCRIPTION =
-  "A rough guess at each side's Lichess rating from this game alone. About two in three players are within the margin.";
+const DESCRIPTION = `A rough guess at each side's chess.com rating, from this game alone. It can easily be off by ${ELO_MARGIN} points.`;
 
 /** Finer steps would look more exact than the estimate is. */
-const ELO_STEP = 50;
+const ELO_STEP = 100;
 
-/** Each side's approximate Elo on one line. Without any moves it shows nothing. */
+/** A guess at each side's Elo on one line. Without any moves it shows nothing. */
 export function EloSummary() {
   const game = useAnalyzedGame();
   const elo = useMemo(() => game && estimateElo(game.moves), [game]);
@@ -21,7 +20,7 @@ export function EloSummary() {
 
   return (
     <SideScores
-      title="Elo"
+      title="Elo guess"
       description={DESCRIPTION}
       white={formatElo(elo.white)}
       black={formatElo(elo.black)}
@@ -33,5 +32,5 @@ export function EloSummary() {
 
 function formatElo(elo: number | null): string | null {
   if (elo === null) return null;
-  return `${Math.round(elo / ELO_STEP) * ELO_STEP} ± ${ELO_MARGIN}`;
+  return `About ${Math.round(elo / ELO_STEP) * ELO_STEP}`;
 }

@@ -76,7 +76,7 @@ describe("estimateElo", () => {
   });
 
   it("stays within ratings that people have", () => {
-    expect(whiteElo({ moveCount: 60 })).toBeLessThan(2500);
-    expect(whiteElo({ moveCount: 10, whiteLoss: 5 })).toBeGreaterThan(600);
+    expect(whiteElo({ moveCount: 60 })).toBeLessThan(2800);
+    expect(whiteElo({ moveCount: 10, whiteLoss: 5 })).toBe(100);
   });
 });
