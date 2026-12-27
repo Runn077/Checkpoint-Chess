@@ -18,7 +18,7 @@ export function TopMoves() {
       aria-label="Top moves"
       className="flex shrink-0 flex-col border-border border-b py-1 pr-4 pl-2 text-sm"
     >
-      <h2 className="flex">
+      <h2 className="flex text-heading">
         <Button
           ref={headerRef}
           variant="ghost"

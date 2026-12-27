@@ -60,7 +60,10 @@ export function PlayerOpenings({
   return (
     <section aria-labelledby="openings-heading" className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center justify-between gap-2 pointer-coarse:min-h-11">
-        <h2 id="openings-heading" className="font-semibold text-xl">
+        <h2
+          id="openings-heading"
+          className="font-semibold text-heading text-xl"
+        >
           Openings
         </h2>
         {!isLoading && hasMore && (

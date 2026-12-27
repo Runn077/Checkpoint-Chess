@@ -16,7 +16,7 @@ export function RatingSummary() {
 
   return (
     <section aria-label="Move ratings">
-      <h2 className="-mx-2 flex">
+      <h2 className="-mx-2 flex text-heading">
         <Button
           variant="ghost"
           size="compact"

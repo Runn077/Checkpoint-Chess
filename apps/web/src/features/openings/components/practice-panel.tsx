@@ -24,7 +24,7 @@ export function PracticePanel({ onAsk, canAsk }: PracticePanelProps) {
       className="flex flex-col gap-2 border-border border-b bg-card p-4 text-card-foreground text-sm"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-medium">{practice.opening}</h2>
+        <h2 className="font-medium text-heading">{practice.opening}</h2>
         <IconButton
           label="Stop practice"
           icon={<X className="size-4" />}

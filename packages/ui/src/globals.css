@@ -7,42 +7,47 @@
   color-scheme: dark;
   --radius: 0.5rem;
 
-  --background: oklch(0.17 0.008 255);
-  --foreground: oklch(0.95 0.004 255);
-  --card: oklch(0.205 0.01 255);
+  --background: #171615;
+  --foreground: #f2f2f2;
+  --heading: #ffe7bd;
+  --card: #211f1e;
   --card-foreground: var(--foreground);
-  --popover: oklch(0.235 0.012 255);
+  --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --secondary: oklch(0.27 0.014 255);
+  --secondary: #2c2a28;
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: oklch(0.72 0.015 255);
+  --muted-foreground: #b3b3b3;
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.31 0.014 255);
-  --input: oklch(0.52 0.018 255);
-  --primary: oklch(0.72 0.14 250);
-  --primary-foreground: oklch(0.17 0.02 255);
+  --border: #393633;
+  --input: #8c8378;
+  --primary: #889063;
+  --primary-foreground: var(--background);
   --ring: var(--primary);
+  --selected: #354024;
+  --selected-foreground: var(--foreground);
+  --navbar: #432b1d;
   --destructive: oklch(0.7 0.17 22);
   --destructive-foreground: var(--primary-foreground);
   --success: oklch(0.76 0.14 155);
   --warning: oklch(0.82 0.13 85);
 
-  --rating-textbook: oklch(0.7 0.06 60);
+  --rating-textbook: oklch(0.68 0.09 65);
   --rating-best: oklch(0.68 0.17 148);
-  --rating-good: oklch(0.86 0.1 140);
+  --rating-good: oklch(0.85 0.14 140);
   --rating-inaccuracy: oklch(0.88 0.15 98);
   --rating-mistake: oklch(0.75 0.16 55);
   --rating-blunder: var(--destructive);
 
-  --board-light: oklch(0.8 0.012 255);
-  --board-dark: oklch(0.53 0.022 255);
-  --board-last-move: color-mix(in oklab, var(--primary) 35%, transparent);
-  --board-selected: color-mix(in oklab, var(--primary) 60%, transparent);
+  --board-light: #ead7b7;
+  --board-dark: #b08a63;
+  --board-light-last-move: #b4b785;
+  --board-dark-last-move: #889063;
+  --board-selected: #7f9040;
   --board-legal: color-mix(in oklab, var(--background) 35%, transparent);
   --board-check: color-mix(in oklab, var(--destructive) 65%, transparent);
-  --board-arrow: color-mix(in oklab, var(--primary) 85%, transparent);
+  --board-arrow: oklch(0.72 0.14 250 / 85%);
   --board-arrow-alt: color-mix(in oklab, var(--foreground) 60%, transparent);
 }
 
@@ -56,6 +61,7 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -71,6 +77,9 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-navbar: var(--navbar);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -85,7 +94,8 @@
 
   --color-board-light: var(--board-light);
   --color-board-dark: var(--board-dark);
-  --color-board-last-move: var(--board-last-move);
+  --color-board-light-last-move: var(--board-light-last-move);
+  --color-board-dark-last-move: var(--board-dark-last-move);
   --color-board-selected: var(--board-selected);
   --color-board-legal: var(--board-legal);
   --color-board-check: var(--board-check);

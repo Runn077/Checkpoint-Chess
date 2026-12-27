@@ -23,7 +23,7 @@ export function GameEndings({ games, restOfRange }: GameEndingsProps) {
   return (
     <section aria-labelledby="endings-heading" className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="endings-heading" className="font-semibold text-xl">
+        <h2 id="endings-heading" className="font-semibold text-heading text-xl">
           How games end
         </h2>
         {restOfRange !== "loaded" && (

@@ -77,7 +77,7 @@ export function GameList({
     <section aria-labelledby="games-heading" className="flex flex-col gap-2">
       {/* As tall as the button, so the list stays in place when it shows. */}
       <div className="flex min-h-8 items-center justify-between gap-2 pointer-coarse:min-h-11">
-        <h2 id="games-heading" className="font-semibold text-xl">
+        <h2 id="games-heading" className="font-semibold text-heading text-xl">
           Games
         </h2>
         <div className="flex gap-2">

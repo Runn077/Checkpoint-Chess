@@ -21,7 +21,7 @@ export const boardTheme = {
   darkSquareStyle: { backgroundColor: "var(--board-dark)" },
   dropSquareStyle: { boxShadow: DROP_SQUARE_RING },
   lightSquareNotationStyle: { color: "var(--background)" },
-  darkSquareNotationStyle: { color: "var(--foreground)" },
+  darkSquareNotationStyle: { color: "var(--background)" },
   alphaNotationStyle: {
     ...defaultAlphaNotationStyle,
     fontSize: COORDINATE_FONT_SIZE,

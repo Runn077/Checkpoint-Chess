@@ -20,7 +20,7 @@ export function PlayerGamesPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="wrap-anywhere font-semibold text-2xl">
+      <h1 className="wrap-anywhere font-semibold text-2xl text-heading">
         {state.status === "found" ? state.found.username : username}
       </h1>
       {state.status === "loading" && (

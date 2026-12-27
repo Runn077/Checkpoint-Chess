@@ -13,9 +13,9 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground aria-pressed:bg-accent aria-pressed:text-primary",
-        /** The place in a list that the board shows, in the board's own blue. */
-        current: "bg-board-last-move text-foreground",
+          "hover:bg-accent hover:text-accent-foreground aria-pressed:bg-selected aria-pressed:text-selected-foreground",
+        /** The place in a list that the board shows. */
+        current: "bg-selected text-selected-foreground",
       },
       size: {
         default: "min-h-9 px-4 py-2",

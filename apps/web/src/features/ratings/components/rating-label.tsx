@@ -9,7 +9,7 @@ export function RatingLabel({ rating }: RatingLabelProps) {
   const { name, color } = ratingLook(rating);
   if (name === null) return null;
   return (
-    // The background keeps the colors readable on the blue of the current move.
+    // The background keeps the colors readable on the color of the current move.
     <span className={`rounded-sm bg-card px-1 font-sans text-xs ${color}`}>
       {name}
     </span>

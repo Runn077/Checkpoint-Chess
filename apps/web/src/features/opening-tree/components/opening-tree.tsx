@@ -63,7 +63,7 @@ export function OpeningTree() {
     >
       {canResize && <ResizeHandle onDrag={resizeTo} />}
       <div className="flex items-center gap-2 py-1 pr-4 pl-2">
-        <h2 className="flex flex-1">
+        <h2 className="flex flex-1 text-heading">
           <Button
             ref={headerRef}
             variant="ghost"

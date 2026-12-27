@@ -5,54 +5,57 @@ How the app looks and behaves. Follow this for every screen and component. If a 
 ## Principles
 
 1. **The board comes first.** Nothing else on the screen should compete with it.
-2. **Calm and minimal.** Neutral surfaces, plenty of space, and very little animation.
-3. **Blue means "act here" or "look here".** Use it for the main button, the selected option, focus, and board highlights. Don't use it as decoration.
+2. **Calm and minimal.** Warm dark gray surfaces, plenty of space, and very little animation.
+3. **Green means "act here" or "look here".** Use olive for the main button, the selected option, focus and the last move, and dark green for the selected row in a list. Don't use them as decoration. Blue is only for the arrow on the board.
 4. **Reuse before you create.** Use an existing component or token. Add a new one only when nothing fits.
 
 ## Theme
 
 The app is dark only. There is no light mode and no theme switch.
 
-Colors are CSS variables in one file, `globals.css`. Components use the variable's name (`bg-card`, `text-muted-foreground`) and never a raw value (`#14171c`, `bg-zinc-900`, `text-blue-400`).
+Colors are CSS variables in one file, `globals.css`. Components use the variable's name (`bg-card`, `text-muted-foreground`) and never a raw value (`#211f1e`, `bg-zinc-900`, `text-blue-400`).
 
 ### Interface colors
 
-| Token                          | Value                    | Approx. hex | Use                                         |
-| ------------------------------ | ------------------------ | ----------- | ------------------------------------------- |
-| `background`                   | `oklch(0.17 0.008 255)`  | `#0d1013`   | Page                                        |
-| `card`                         | `oklch(0.205 0.01 255)`  | `#14171c`   | Panels, such as the chat                    |
-| `popover`                      | `oklch(0.235 0.012 255)` | `#1a1e24`   | Menus, dialogs, tooltips                    |
-| `secondary`, `muted`, `accent` | `oklch(0.27 0.014 255)`  | `#22272d`   | Secondary buttons, your chat bubbles, hover |
-| `border`                       | `oklch(0.31 0.014 255)`  | `#2c3137`   | Dividers and panel edges                    |
-| `input`                        | `oklch(0.52 0.018 255)`  | `#626a73`   | Outline of text fields                      |
-| `foreground`                   | `oklch(0.95 0.004 255)`  | `#edeff1`   | Main text                                   |
-| `muted-foreground`             | `oklch(0.72 0.015 255)`  | `#9ea5ae`   | Secondary text                              |
-| `primary`, `ring`              | `oklch(0.72 0.14 250)`   | `#59aaf8`   | The blue accent, focus rings                |
-| `primary-foreground`           | `oklch(0.17 0.02 255)`   | `#091018`   | Text on blue                                |
-| `destructive`                  | `oklch(0.7 0.17 22)`     | `#f66c6d`   | Errors, irreversible actions                |
-| `success`                      | `oklch(0.76 0.14 155)`   | `#5ccb89`   | Correct move, finished line                 |
-| `warning`                      | `oklch(0.82 0.13 85)`    | `#ebbd57`   | Inaccuracy, caution                         |
+| Token                          | Value                  | Use                                                   |
+| ------------------------------ | ---------------------- | ----------------------------------------------------- |
+| `background`                   | `#171615`              | Page                                                  |
+| `card`, `popover`              | `#211f1e`              | Panels, menus, dialogs, tooltips                      |
+| `navbar`                       | `#432b1d`              | The navbar, in dark brown                             |
+| `secondary`, `muted`, `accent` | `#2c2a28`              | Secondary buttons, your chat bubbles, hover           |
+| `selected`                     | `#354024`              | The selected row in a list, an icon button that is on |
+| `border`                       | `#393633`              | Dividers and panel edges                              |
+| `input`                        | `#8c8378`              | Outline of text fields                                |
+| `foreground`                   | `#f2f2f2`              | Main text, labels and numbers, in near white          |
+| `heading`                      | `#ffe7bd`              | The app's name and section headings only, in cream    |
+| `muted-foreground`             | `#b3b3b3`              | Secondary text, in neutral gray                       |
+| `primary`, `ring`              | `#889063`              | The olive accent, focus rings                         |
+| `primary-foreground`           | `background`           | Text on olive. White is too hard to read there        |
+| `destructive`                  | `oklch(0.7 0.17 22)`   | Errors, irreversible actions                          |
+| `success`                      | `oklch(0.76 0.14 155)` | Correct move, finished line                           |
+| `warning`                      | `oklch(0.82 0.13 85)`  | Inaccuracy, caution                                   |
 
-In shadcn/ui, `accent` is the subtle hover background. **Our blue accent is `primary`.**
+In shadcn/ui, `accent` is the subtle hover background. **Our olive accent is `primary`.**
 
-`card-foreground`, `popover-foreground`, `secondary-foreground` and `accent-foreground` all use the `foreground` value. `destructive-foreground` uses `primary-foreground`.
+`card-foreground`, `popover-foreground`, `secondary-foreground`, `accent-foreground` and `selected-foreground` all use the `foreground` value. `destructive-foreground` uses `primary-foreground`.
 
 ### Board colors
 
-The squares are gray so that the blue highlights stand out.
+The squares are light brown. The last move is olive, in a lighter shade on light squares. The arrow is blue, so that it stands out from both.
 
-| Token             | Value                   | Use                                             |
-| ----------------- | ----------------------- | ----------------------------------------------- |
-| `board-light`     | `oklch(0.8 0.012 255)`  | Light squares                                   |
-| `board-dark`      | `oklch(0.53 0.022 255)` | Dark squares                                    |
-| `board-last-move` | `primary` at 35%        | Both squares of the last move                   |
-| `board-selected`  | `primary` at 60%        | The selected piece's square                     |
-| `board-legal`     | `background` at 35%     | Dot on an empty legal square, ring on a capture |
-| `board-check`     | `destructive` at 65%    | The king's square when in check                 |
-| `board-arrow`     | `primary` at 85%        | A move to point out, such as the best one       |
-| `board-arrow-alt` | `foreground` at 60%     | Alternative moves                               |
+| Token                   | Value                        | Use                                             |
+| ----------------------- | ---------------------------- | ----------------------------------------------- |
+| `board-light`           | `#ead7b7`                    | Light squares                                   |
+| `board-dark`            | `#b08a63`                    | Dark squares                                    |
+| `board-light-last-move` | `#b4b785`                    | A light square of the last move                 |
+| `board-dark-last-move`  | `#889063`                    | A dark square of the last move                  |
+| `board-selected`        | `#7f9040`                    | The selected piece's square                     |
+| `board-legal`           | `background` at 35%          | Dot on an empty legal square, ring on a capture |
+| `board-check`           | `destructive` at 65%         | The king's square when in check                 |
+| `board-arrow`           | `oklch(0.72 0.14 250 / 85%)` | A move to point out, such as the best one       |
+| `board-arrow-alt`       | `foreground` at 60%          | Alternative moves                               |
 
-Board coordinates use `background` on light squares and `foreground` on dark squares.
+Board coordinates use `background` on every square.
 
 Show at most three arrows at once.
 
@@ -62,9 +65,9 @@ Only for [move ratings](#move-ratings), in the order people know from chess site
 
 | Token               | Value                  | Color       |
 | ------------------- | ---------------------- | ----------- |
-| `rating-textbook`   | `oklch(0.7 0.06 60)`   | Brown       |
+| `rating-textbook`   | `oklch(0.68 0.09 65)`  | Brown       |
 | `rating-best`       | `oklch(0.68 0.17 148)` | Green       |
-| `rating-good`       | `oklch(0.86 0.1 140)`  | Light green |
+| `rating-good`       | `oklch(0.85 0.14 140)` | Light green |
 | `rating-inaccuracy` | `oklch(0.88 0.15 98)`  | Yellow      |
 | `rating-mistake`    | `oklch(0.75 0.16 55)`  | Orange      |
 | `rating-blunder`    | `destructive`          | Red         |
@@ -77,16 +80,16 @@ Only for [move ratings](#move-ratings), in the order people know from chess site
 :root {
   color-scheme: dark;
   --radius: 0.5rem;
-  --background: oklch(0.17 0.008 255);
-  --primary: oklch(0.72 0.14 250);
-  --board-last-move: color-mix(in oklab, var(--primary) 35%, transparent);
+  --background: #171615;
+  --primary: #889063;
+  --board-dark-last-move: #889063;
   /* ...the rest of the tokens above */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-primary: var(--primary);
-  --color-board-last-move: var(--board-last-move);
+  --color-board-dark-last-move: var(--board-dark-last-move);
   /* ...one line per token */
 }
 ```
@@ -133,11 +136,11 @@ New features go in the right-hand panel or in the controls under the board. The 
 
 Use shadcn/ui components. Change their look through tokens or variants, not with one-off classes where they're used.
 
-- **Buttons.** `default` (blue) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, whose icon is blue while they are switched on, and `destructive` for actions that can't be undone.
+- **Buttons.** `default` (olive) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, which are `selected` while they are switched on, and `destructive` for actions that can't be undone.
 - **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
 - **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, style, flip board, new game. Each feature provides its own options, and `board-screen.tsx` lists them inside `OptionsMenu`.
 - **Menus of values.** `Select`, the browser's own menu, for a choice from more values than a segmented control fits.
-- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is blue. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
+- **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is olive. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
 - **Stockfish strength.** A segmented control with Beginner, Easy, Casual and Rating, the default. The first three are easier than Stockfish's lowest rating. They show a short description and an approximate rating, estimated from games against Stockfish at its lowest rating. A change applies from Stockfish's next move and lasts through new games.
 - **Stockfish rating.** Shown when Rating is selected. A slider over the ratings Stockfish supports, with full strength, the default, at the right end. A box beside it takes an exact rating. Empty means full strength, and a number outside the range becomes the nearest supported rating. A line below says that ratings are approximate.
 - **Style.** A segmented control with Balanced, the default, Aggressive, Solid and Defensive, and a line that describes the selected one. It chooses between moves about as good as the one Stockfish picks at its strength, so it changes how Stockfish plays more than how well. A change applies from Stockfish's next move and lasts through new games. Best move, the evaluation bar and move ratings ignore it. `features/engine/styles.ts` holds what each style prefers.
@@ -211,7 +214,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Move history
 
 - The list of moves is in the Analysis tab, one numbered pair per row. It scrolls to keep the current move visible.
-- Selecting a move shows the position after it. That move has the board's `board-last-move` blue. Later moves turn `muted-foreground` and stay until a new move replaces them. In an opened game, a new move starts a [branch](#branches) instead.
+- Selecting a move shows the position after it. That move has the `selected` background. Later moves turn `muted-foreground` and stay until a new move replaces them. In an opened game, a new move starts a [branch](#branches) instead.
 - If it is the AI's turn at an earlier move, the AI pauses so it can't replace the later moves. It resumes by itself after a new move, or when the board reaches a position where it has nothing to replace.
 
 ### Branches
@@ -228,7 +231,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Move ratings
 
 - Each move in the list has its rating beside it, in one word: Textbook, Best, Good, Inaccuracy, Mistake or Blunder. A tooltip explains it.
-- The word is `text-xs` Geist Sans. Each rating has its own [color](#rating-colors), on a `card` background so it stays readable on the current move's blue.
+- The word is `text-xs` Geist Sans. Each rating has its own [color](#rating-colors), on a `card` background so it stays readable on the current move's green.
 - A rating goes by how much of the chance to win the move gave away, not by pawns, so a slip in a decided game stays small. Textbook means the position is in the openings list, even after a risky gambit, but a blunder keeps its own rating.
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
 - `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
@@ -281,7 +284,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - `+0.3` means that White is ahead by 0.3 pawns, `-0.3` that Black is, and `+M3` that White can force checkmate in 3 moves. A tooltip says it in a sentence, with the whole line.
 - The first move is always the [best move](#best-move), with the score of the evaluation bar. It comes from the same analysis, so it is there as soon as the bar is. The others come from a second, short search. They never score above the first, because two short searches can differ a little.
 - The second search has its own engine, so it doesn't hold up the bar, the ratings or the AI. It starts once the board rests on a position, so holding an arrow key starts none, and never on the AI's turn.
-- Selecting a move points it out with the [best move](#best-move)'s arrow, and selecting it again plays it. There is one arrow at a time: another move, or the lightbulb, takes it over. The move that has it is blue, and so is the lightbulb if it is the best one.
+- Selecting a move points it out with the [best move](#best-move)'s arrow, and selecting it again plays it. There is one arrow at a time: another move, or the lightbulb, takes it over. The move that has it is `selected`, and so is the lightbulb if it is the best one.
 - Its heading folds the list away, which also stops the search. The list starts unfolded and keeps its height, so nothing below it jumps.
 - `features/top-moves/constants.ts` holds how many moves it shows.
 
@@ -347,9 +350,9 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ## Accessibility
 
-- Text has a contrast of at least 4.5:1. The text and accent colors above meet this on every interface surface in the table.
+- Text has a contrast of at least 4.5:1. `foreground`, `heading` and `muted-foreground` meet this on every interface surface in the table. The rating and status colors meet it on `background` and `card`. Olive is for lines, fills and focus rings, which need 3:1, not for text.
 - Never rely on color alone. Pair it with an icon, a label or a shape, for example "?!" beside an inaccuracy.
-- Everything works by keyboard, with a visible blue focus ring. Moves can also be typed in the chat.
+- Everything works by keyboard, with a visible olive focus ring. Moves can also be typed in the chat.
 - Touch targets are at least 44px on touch screens.
 
 ## Wording
@@ -362,7 +365,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ## Before you finish a screen
 
 - [ ] Only tokens, no raw colors or custom spacing
-- [ ] One blue main action at most
+- [ ] One olive main action at most
 - [ ] Empty, loading and error states exist
 - [ ] Works at 375px, 1024px and 1440px wide
 - [ ] Works by keyboard

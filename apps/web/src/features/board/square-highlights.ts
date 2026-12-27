@@ -5,7 +5,10 @@ import type { CSSProperties } from "react";
 const DOT_RADIUS = "30%";
 const RING_INNER_RADIUS = "84%";
 
-const LAST_MOVE_STYLE = { backgroundColor: "var(--board-last-move)" };
+const LIGHT_LAST_MOVE_STYLE = {
+  backgroundColor: "var(--board-light-last-move)",
+};
+const DARK_LAST_MOVE_STYLE = { backgroundColor: "var(--board-dark-last-move)" };
 const SELECTED_STYLE = { backgroundColor: "var(--board-selected)" };
 const DOT_STYLE = {
   backgroundImage: `radial-gradient(closest-side, var(--board-legal) ${DOT_RADIUS}, transparent ${DOT_RADIUS})`,
@@ -30,8 +33,8 @@ export function squareHighlights({
   const styles: Record<string, CSSProperties> = {};
 
   if (lastMove) {
-    styles[lastMove.from] = LAST_MOVE_STYLE;
-    styles[lastMove.to] = LAST_MOVE_STYLE;
+    styles[lastMove.from] = lastMoveStyle(lastMove.from);
+    styles[lastMove.to] = lastMoveStyle(lastMove.to);
   }
   if (selectedSquare) {
     styles[selectedSquare] = SELECTED_STYLE;
@@ -44,4 +47,14 @@ export function squareHighlights({
     };
   }
   return styles;
+}
+
+function lastMoveStyle(square: string) {
+  return isLightSquare(square) ? LIGHT_LAST_MOVE_STYLE : DARK_LAST_MOVE_STYLE;
+}
+
+/** Colors alternate, and a1 is dark. */
+function isLightSquare(square: string) {
+  const [file = "", rank = ""] = square;
+  return (file.charCodeAt(0) + Number(rank)) % 2 === 1;
 }
