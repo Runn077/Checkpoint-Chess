@@ -1,9 +1,9 @@
-import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { Redo2, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useShortcuts } from "../hooks/use-shortcuts";
 import { useGameStore } from "../store";
 import { AiSideLabel } from "./ai-side-label";
+import { StepButton } from "./step-button";
 
 type BoardControlsProps = {
   /** More buttons, shown after undo and redo. */
@@ -16,8 +16,6 @@ type BoardControlsProps = {
 export function BoardControls({ children, gameInfo }: BoardControlsProps) {
   const canUndo = useGameStore((state) => state.moves.length > 0);
   const canRedo = useGameStore((state) => state.undoneMoves.length > 0);
-  const undoMove = useGameStore((state) => state.undoMove);
-  const redoMove = useGameStore((state) => state.redoMove);
   useShortcuts();
 
   return (
@@ -29,17 +27,17 @@ export function BoardControls({ children, gameInfo }: BoardControlsProps) {
         <AiSideLabel />
       </div>
       <div className="order-last col-span-full flex justify-self-center sm:order-none sm:col-span-1 sm:gap-2">
-        <IconButton
+        <StepButton
+          action="undoMove"
           label="Undo move"
           icon={<Undo2 className="size-4" />}
           disabled={!canUndo}
-          onClick={undoMove}
         />
-        <IconButton
+        <StepButton
+          action="redoMove"
           label="Redo move"
           icon={<Redo2 className="size-4" />}
           disabled={!canRedo}
-          onClick={redoMove}
         />
         {children}
       </div>

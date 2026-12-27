@@ -2,8 +2,11 @@ import { useEffect } from "react";
 import { loadMoveStats } from "../load-move-stats";
 import { statsKey, useMoveStatsStore } from "../store";
 
-/** Going quickly through a game skips the positions on the way. */
-const LOOKUP_DELAY_MS = 250;
+/**
+ * Going quickly through a game skips the positions on the way. It is longer than
+ * a step while undo or redo is held, which takes up to 400ms.
+ */
+const LOOKUP_DELAY_MS = 450;
 
 /** Looks a position up, unless its answer is known or lookups are failing. */
 export function useLoadMoveStats(fen: string) {
