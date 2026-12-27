@@ -19,6 +19,11 @@ function analyzed(analysis = E4_ANALYSIS) {
   };
 }
 
+/** What the person wants to see now: a move, or the best one if left out. */
+function asked(san: string | null = null) {
+  return { after: game().moves, san };
+}
+
 const NOT_ANALYZED = { analyses: new Map(), failedFens: new Set<string>() };
 
 beforeEach(() => {
@@ -32,36 +37,55 @@ describe("readBestMove", () => {
       canShow: true,
       isShown: false,
       move: null,
+      arrow: null,
     });
-    expect(readBestMove(game(), analyzed(), game().moves)).toMatchObject({
+    expect(readBestMove(game(), analyzed(), asked())).toMatchObject({
       isShown: true,
       move: { from: "e2", to: "e4", san: "e4" },
     });
   });
 
+  it("points out another chosen move instead", () => {
+    expect(readBestMove(game(), analyzed(), asked("d4"))).toMatchObject({
+      isShown: false,
+      move: null,
+      arrow: { from: "d2", to: "d4" },
+    });
+  });
+
+  it("counts choosing the best move as asking for it", () => {
+    expect(readBestMove(game(), analyzed(), asked("e4"))).toMatchObject({
+      isShown: true,
+      move: { san: "e4" },
+      arrow: { san: "e4" },
+    });
+  });
+
   it("waits for Stockfish", () => {
-    expect(readBestMove(game(), NOT_ANALYZED, game().moves)).toEqual({
+    expect(readBestMove(game(), NOT_ANALYZED, asked())).toEqual({
       canShow: true,
       isShown: true,
       move: null,
+      arrow: null,
     });
   });
 
   it("hides after a move, and stays hidden when that move is undone", () => {
     const evaluation = analyzed();
-    const askedAfter = game().moves;
+    const askedBefore = asked();
     game().playMove("d4");
-    expect(readBestMove(game(), evaluation, askedAfter).isShown).toBe(false);
+    expect(readBestMove(game(), evaluation, askedBefore).isShown).toBe(false);
     game().undoMove();
-    expect(readBestMove(game(), evaluation, askedAfter).isShown).toBe(false);
+    expect(readBestMove(game(), evaluation, askedBefore).isShown).toBe(false);
   });
 
   it("can't be asked on the AI's turn, unless the AI is paused", () => {
     game().setAiSide("white");
-    expect(readBestMove(game(), analyzed(), game().moves)).toEqual({
+    expect(readBestMove(game(), analyzed(), asked())).toEqual({
       canShow: false,
       isShown: false,
       move: null,
+      arrow: null,
     });
     game().setIsAiPaused(true);
     expect(readBestMove(game(), analyzed(), null).canShow).toBe(true);
@@ -79,6 +103,6 @@ describe("readBestMove", () => {
 
   it("never shows an illegal move", () => {
     const illegal = analyzed({ ...E4_ANALYSIS, bestMove: "e2e5" });
-    expect(readBestMove(game(), illegal, game().moves).move).toBeNull();
+    expect(readBestMove(game(), illegal, asked()).move).toBeNull();
   });
 });

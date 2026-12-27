@@ -24,14 +24,16 @@ type BoardProps = {
   sideBar?: ReactNode;
   /** Moves to point out, such as the best one. */
   arrows?: BoardArrow[];
+  /** Runs after a click that neither selects a piece nor plays a move. */
+  onSelectNothing?: () => void;
 };
 
 /** The largest square board that fits its parent. */
-export function Board({ sideBar, arrows = [] }: BoardProps) {
+export function Board({ sideBar, arrows = [], onSelectNothing }: BoardProps) {
   const playMove = useGameStore((state) => state.playMove);
   const isFlipped = useBoardViewStore((state) => state.isFlipped);
   const { selectedSquare, targets, selectSquare, clickSquare } =
-    usePieceSelection();
+    usePieceSelection({ onSelectNothing });
   const isReducedMotion = useReducedMotion();
   const { moves, returningPiece } = useShownGame({
     isInstant: isReducedMotion,
@@ -78,7 +80,9 @@ export function Board({ sideBar, arrows = [] }: BoardProps) {
                 </SquareContent>
               ),
               onSquareClick: ({ square }) => clickSquare(square),
-              onPieceDrag: ({ square }) => selectSquare(square),
+              onPieceDrag: ({ square }) => {
+                selectSquare(square);
+              },
               onPieceDrop: handlePieceDrop,
               dragActivationDistance: DRAG_START_PX,
               arrows: themedArrows(arrows),

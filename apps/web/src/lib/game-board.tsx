@@ -3,13 +3,23 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { useBestMove } from "@/features/best-move";
+import { hideMove, useBestMove, useHideOnEscape } from "@/features/best-move";
 import { BoardPanel } from "@/features/board";
 
-type GameBoardProps = Omit<ComponentProps<typeof BoardPanel>, "arrows">;
+type GameBoardProps = Omit<
+  ComponentProps<typeof BoardPanel>,
+  "arrows" | "onSelectNothing"
+>;
 
 /** The board with the arrows that other features show on it. */
 export function GameBoard(props: GameBoardProps) {
-  const { move } = useBestMove();
-  return <BoardPanel {...props} arrows={move ? [move] : []} />;
+  const { arrow } = useBestMove();
+  useHideOnEscape();
+  return (
+    <BoardPanel
+      {...props}
+      arrows={arrow ? [arrow] : []}
+      onSelectNothing={hideMove}
+    />
+  );
 }

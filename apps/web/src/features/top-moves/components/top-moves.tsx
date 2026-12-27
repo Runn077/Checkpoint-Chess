@@ -3,12 +3,14 @@
 
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { useRef } from "react";
 import { useTopMovesViewStore } from "../view-store";
 import { TopMoveList } from "./top-move-list";
 
 /** Stockfish's best moves on the board. Folded away, it uses no Stockfish. */
 export function TopMoves() {
   const { isOpen, toggle } = useTopMovesViewStore();
+  const headerRef = useRef<HTMLButtonElement>(null);
   const Chevron = isOpen ? ChevronDown : ChevronRight;
 
   return (
@@ -18,6 +20,7 @@ export function TopMoves() {
     >
       <h2 className="flex">
         <Button
+          ref={headerRef}
           variant="ghost"
           size="compact"
           aria-expanded={isOpen}
@@ -28,7 +31,8 @@ export function TopMoves() {
           Top moves
         </Button>
       </h2>
-      {isOpen && <TopMoveList />}
+      {/* A played move leaves the list, so keyboard users continue from here. */}
+      {isOpen && <TopMoveList onPlay={() => headerRef.current?.focus()} />}
     </section>
   );
 }

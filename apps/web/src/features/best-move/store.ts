@@ -1,25 +1,39 @@
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
 import { type GameMove, useGameStore } from "@/features/board";
 
-type BestMoveStore = {
+/** What the person wants an arrow for. */
+export type AskedMove = {
   /**
-   * The game's moves when the person asked for the best one. The board store
-   * makes a new list on every change, so the answer hides after any change.
+   * The game's moves at that time. The board store makes a new list on every
+   * change, so the arrow hides after any change.
    */
-  askedAfter: GameMove[] | null;
+  after: GameMove[];
+  /** The move in standard notation. Null for the best one, once it is known. */
+  san: string | null;
 };
 
-/** Whether the person wants to see the best move. */
-export const useBestMoveStore = create<BestMoveStore>(() => ({
-  askedAfter: null,
-}));
+type BestMoveStore = { asked: AskedMove | null };
 
-/** Shows the best move in the position on the board. */
+/** The one move the board points out, which is the best one or a chosen one. */
+export const useBestMoveStore = create<BestMoveStore>(() => ({ asked: null }));
+
+/** Points out the best move in the position on the board. */
 export function showBestMove() {
-  const { moves } = useGameStore.getState();
-  useBestMoveStore.setState({ askedAfter: moves });
+  ask(null);
 }
 
-export function hideBestMove() {
-  useBestMoveStore.setState({ askedAfter: null });
+/** Points out a move, or plays it for the person if it is already pointed out. */
+export function showOrPlayMove({ san }: PlayedMove, isShown: boolean) {
+  if (isShown) useGameStore.getState().playMove(san);
+  else ask(san);
+}
+
+export function hideMove() {
+  useBestMoveStore.setState({ asked: null });
+}
+
+function ask(san: string | null) {
+  const { moves } = useGameStore.getState();
+  useBestMoveStore.setState({ asked: { after: moves, san } });
 }

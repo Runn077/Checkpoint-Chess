@@ -8,9 +8,9 @@ import { useBestMoveStore } from "../store";
 export function useBestMove(): BestMove {
   const game = useGameStore();
   const evaluation = useEvaluationStore();
-  const askedAfter = useBestMoveStore((state) => state.askedAfter);
+  const asked = useBestMoveStore((state) => state.asked);
   return useMemo(
-    () => readBestMove(game, evaluation, askedAfter),
-    [game, evaluation, askedAfter],
+    () => readBestMove(game, evaluation, asked),
+    [game, evaluation, asked],
   );
 }

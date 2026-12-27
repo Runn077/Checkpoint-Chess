@@ -147,7 +147,8 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Best move
 
-- "Show best move", a lightbulb under the board, draws the best move as a `board-arrow` arrow. It plays nothing and uses no AI request. Selecting it again hides the arrow, and so does any change to the game.
+- "Show best move", a lightbulb under the board, draws the best move as a `board-arrow` arrow. Selecting it again plays the move, like a move the person made on the board. It uses no AI request. While Stockfish is still looking, selecting it again cancels.
+- Escape hides the arrow without playing the move. So does a click on the board that selects no piece, such as on an empty square, and any change to the game.
 - It is Stockfish's move at full strength, whatever strength it plays at. It comes from the same analysis as the evaluation bar and the move ratings, so playing it earns Best or Textbook.
 - During opening practice it is still Stockfish's move, which may leave the opening. "Play next move" plays the opening's.
 - It is disabled on the AI's turn unless the AI is paused, when the game is over, and where Stockfish failed, which has its own "Try again".
@@ -280,6 +281,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - `+0.3` means that White is ahead by 0.3 pawns, `-0.3` that Black is, and `+M3` that White can force checkmate in 3 moves. A tooltip says it in a sentence, with the whole line.
 - The first move is always the [best move](#best-move), with the score of the evaluation bar. It comes from the same analysis, so it is there as soon as the bar is. The others come from a second, short search. They never score above the first, because two short searches can differ a little.
 - The second search has its own engine, so it doesn't hold up the bar, the ratings or the AI. It starts once the board rests on a position, so holding an arrow key starts none, and never on the AI's turn.
+- Selecting a move points it out with the [best move](#best-move)'s arrow, and selecting it again plays it. There is one arrow at a time: another move, or the lightbulb, takes it over. The move that has it is blue, and so is the lightbulb if it is the best one.
 - Its heading folds the list away, which also stops the search. The list starts unfolded and keeps its height, so nothing below it jumps.
 - `features/top-moves/constants.ts` holds how many moves it shows.
 

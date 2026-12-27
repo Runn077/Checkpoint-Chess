@@ -4,20 +4,27 @@
 import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { Lightbulb } from "lucide-react";
 import { useBestMove } from "../hooks/use-best-move";
-import { hideBestMove, showBestMove } from "../store";
+import { hideMove, showBestMove, showOrPlayMove } from "../store";
 
-/** Shows or hides the best move. The board draws it as an arrow. */
+/** Points out the best move with an arrow on the board, and then plays it. */
 export function BestMoveButton() {
   const { canShow, isShown, move } = useBestMove();
+
+  function handleClick() {
+    if (move) showOrPlayMove(move, isShown);
+    // Stockfish is still looking for it, so there is nothing to play yet.
+    else if (isShown) hideMove();
+    else showBestMove();
+  }
 
   return (
     <>
       <IconButton
-        label="Show best move"
+        label={move ? "Play best move" : "Show best move"}
         icon={<Lightbulb className="size-4" />}
         aria-pressed={isShown}
         disabled={!canShow}
-        onClick={isShown ? hideBestMove : showBestMove}
+        onClick={handleClick}
       />
       {/* Says what the arrow shows to people who can't see it. */}
       <span role="status" className="sr-only">
