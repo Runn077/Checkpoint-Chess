@@ -274,6 +274,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - By keyboard it is a slider. Left and right go one move at a time, and Page Up and Page Down go to the mistake before or after.
 - The part Stockfish hasn't reached yet stays empty and fills in from the left. Like the accuracy, the graph covers the whole game, including moves that were taken back.
 
+### Top moves
+
+- "Top moves", under the game graph, lists Stockfish's three best moves in the position on the board, each with its score, the move and what would likely follow. It works at every move of the game and in a [branch](#branches), and uses no AI request.
+- `+0.3` means that White is ahead by 0.3 pawns, `-0.3` that Black is, and `+M3` that White can force checkmate in 3 moves. A tooltip says it in a sentence, with the whole line.
+- The first move is always the [best move](#best-move), with the score of the evaluation bar. It comes from the same analysis, so it is there as soon as the bar is. The others come from a second, short search. They never score above the first, because two short searches can differ a little.
+- The second search has its own engine, so it doesn't hold up the bar, the ratings or the AI. It starts once the board rests on a position, so holding an arrow key starts none, and never on the AI's turn.
+- Its heading folds the list away, which also stops the search. The list starts unfolded and keeps its height, so nothing below it jumps.
+- `features/top-moves/constants.ts` holds how many moves it shows.
+
 ### Retry mistakes
 
 - "Mistakes", a line under the Elo, has a button for each side, such as "Retry 3". It goes back to each of that side's mistakes and blunders, first one first, and asks for a better move. It uses no AI request.

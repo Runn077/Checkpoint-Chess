@@ -1,9 +1,11 @@
 import { applyMove, STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
 import {
+  compareMovesCommands,
   parseBestMove,
   parseRatingLimits,
   parseScore,
+  parseScoredLine,
   parseScoredMove,
   scoreMovesCommands,
   searchCommands,
@@ -68,6 +70,40 @@ describe("scoreMovesCommands", () => {
       `position fen ${STARTING_FEN}`,
       "go movetime 50",
     ]);
+  });
+});
+
+describe("compareMovesCommands", () => {
+  it("asks for the best few of the given moves at full strength", () => {
+    const moves = ["e2e4", "d2d4", "c2c4"];
+    expect(
+      compareMovesCommands({ fen: STARTING_FEN, thinkMs: 50, moves, count: 2 }),
+    ).toEqual([
+      "setoption name UCI_LimitStrength value false",
+      "setoption name MultiPV value 2",
+      `position fen ${STARTING_FEN}`,
+      "go movetime 50 searchmoves e2e4 d2d4 c2c4",
+    ]);
+  });
+});
+
+describe("parseScoredLine", () => {
+  it("reads the rank, the score and every move", () => {
+    const line =
+      "info depth 9 seldepth 12 multipv 2 score cp -8 nodes 9 time 5 pv a7a8q h7h5";
+    expect(parseScoredLine(line)).toEqual({
+      rank: 2,
+      score: { unit: "centipawns", amount: -8 },
+      moves: ["a7a8q", "h7h5"],
+    });
+  });
+
+  it.each([
+    "info depth 9 multipv 2 score cp -8 upperbound nodes 9 pv e2e4",
+    "info depth 3 currmove e2e4 currmovenumber 1",
+    "bestmove e2e4",
+  ])("ignores %s", (line) => {
+    expect(parseScoredLine(line)).toBeNull();
   });
 });
 

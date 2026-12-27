@@ -53,6 +53,31 @@ export function evaluationFromScore(
   };
 }
 
+/** Puts any checkmate above any score, and a quick one above a slow one. */
+const MATE_VALUE = 1_000_000;
+
+/**
+ * An evaluation of one move, but never better for the side to move than the
+ * best move's. Two short searches can disagree a little, and then the one that
+ * chose the best move decides.
+ */
+export function noBetterThan(
+  fen: string,
+  best: Evaluation,
+  evaluation: Evaluation,
+): Evaluation {
+  const direction = new Chess(fen).turn() === WHITE ? 1 : -1;
+  const lead = direction * (valueForWhite(evaluation) - valueForWhite(best));
+  return lead > 0 ? best : evaluation;
+}
+
+function valueForWhite(evaluation: Evaluation): number {
+  if (evaluation.kind === "score") return evaluation.centipawns;
+  if (evaluation.winner === null) return 0;
+  const delay = evaluation.kind === "mate" ? evaluation.moves : 0;
+  return (evaluation.winner === "white" ? 1 : -1) * (MATE_VALUE - delay);
+}
+
 /** White's part of an evaluation bar, from 0 to 1. Even is 0.5. */
 export function whiteShare(evaluation: Evaluation): number {
   if (evaluation.kind === "score") {

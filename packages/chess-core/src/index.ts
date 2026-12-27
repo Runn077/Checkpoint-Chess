@@ -12,6 +12,7 @@ export {
   type Evaluation,
   evaluationFromScore,
   finalEvaluation,
+  noBetterThan,
   type PositionAnalysis,
   whiteShare,
 } from "./evaluation";
@@ -47,7 +48,9 @@ export {
   type Variation,
   variationsAt,
 } from "./openings/variations";
+export { otherMoves } from "./other-moves";
 export { parsePgn } from "./parse-pgn";
+export { playMoves } from "./play-moves";
 export { MOVE_RATINGS, type MoveRating, rateMove } from "./rate-move";
 export type { Result } from "./result";
 export { STARTING_FEN } from "./starting-fen";

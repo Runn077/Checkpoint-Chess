@@ -4,6 +4,7 @@ import {
   type Evaluation,
   evaluationFromScore,
   finalEvaluation,
+  noBetterThan,
   whiteShare,
 } from "./evaluation";
 import { STARTING_FEN } from "./starting-fen";
@@ -45,6 +46,25 @@ describe("evaluationFromScore", () => {
       winner,
       moves: 2,
     });
+  });
+});
+
+describe("noBetterThan", () => {
+  const LOW: Evaluation = { kind: "score", centipawns: 10 };
+  const HIGH: Evaluation = { kind: "score", centipawns: 40 };
+  const FAST: Evaluation = { kind: "mate", winner: "white", moves: 2 };
+  const SLOW: Evaluation = { kind: "mate", winner: "white", moves: 5 };
+
+  it.each<[string, string, Evaluation, Evaluation, Evaluation]>([
+    ["keeps a worse move for White", STARTING_FEN, HIGH, LOW, LOW],
+    ["caps a better move for White", STARTING_FEN, LOW, HIGH, LOW],
+    ["keeps a worse move for Black", BLACK_TO_MOVE_FEN, LOW, HIGH, HIGH],
+    ["caps a better move for Black", BLACK_TO_MOVE_FEN, HIGH, LOW, HIGH],
+    ["caps a checkmate", STARTING_FEN, HIGH, SLOW, HIGH],
+    ["caps a faster checkmate", STARTING_FEN, SLOW, FAST, SLOW],
+    ["keeps a slower checkmate", STARTING_FEN, FAST, SLOW, SLOW],
+  ])("%s", (_name, fen, best, evaluation, expected) => {
+    expect(noBetterThan(fen, best, evaluation)).toEqual(expected);
   });
 });
 

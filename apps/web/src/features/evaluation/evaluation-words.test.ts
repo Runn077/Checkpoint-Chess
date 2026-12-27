@@ -4,6 +4,7 @@ import {
   describeEvaluation,
   leadingSide,
   shortScore,
+  signedScore,
 } from "./evaluation-words";
 
 describe("shortScore and describeEvaluation", () => {
@@ -40,5 +41,16 @@ describe("leadingSide", () => {
     [{ kind: "over", winner: null }, null],
   ])("for %o is %s", (evaluation, side) => {
     expect(leadingSide(evaluation)).toBe(side);
+  });
+});
+
+describe("signedScore", () => {
+  it.each<[Evaluation, string]>([
+    [{ kind: "score", centipawns: 32 }, "+0.3"],
+    [{ kind: "score", centipawns: -150 }, "-1.5"],
+    [{ kind: "score", centipawns: -4 }, "0.0"],
+    [{ kind: "mate", winner: "black", moves: 3 }, "-M3"],
+  ])("words %o as %s", (evaluation, words) => {
+    expect(signedScore(evaluation)).toBe(words);
   });
 });

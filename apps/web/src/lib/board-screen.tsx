@@ -18,6 +18,7 @@ import { OptionsMenu } from "@/features/options";
 import { RatingSummary } from "@/features/rating-summary";
 import { RatingError } from "@/features/ratings";
 import { RetryMistakes, RetryPanel } from "@/features/retry-mistakes";
+import { TopMoves } from "@/features/top-moves";
 import { AnalysisPanel } from "./analysis-panel";
 import { GameBoard } from "./game-board";
 import { ImportGame } from "./import-game";
@@ -75,6 +76,7 @@ export function BoardScreen() {
                   <RatingSummary />
                 </div>
                 <GameGraph />
+                <TopMoves />
                 {/* On phones this doesn't fit, so then the tab scrolls. */}
                 <div className="flex min-h-80 flex-1 flex-col">
                   <MoveHistory />

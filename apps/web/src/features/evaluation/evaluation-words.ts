@@ -30,6 +30,13 @@ export function shortScore(evaluation: Evaluation): string {
   }
 }
 
+/** A score that says who is ahead: "+0.3" for White, "-0.3" for Black. */
+export function signedScore(evaluation: Evaluation): string {
+  const signs = { white: "+", black: "-" };
+  const leader = leadingSide(evaluation);
+  return `${leader ? signs[leader] : ""}${shortScore(evaluation)}`;
+}
+
 /** The same in a sentence, for screen readers and people new to chess scores. */
 export function describeEvaluation(evaluation: Evaluation): string {
   switch (evaluation.kind) {

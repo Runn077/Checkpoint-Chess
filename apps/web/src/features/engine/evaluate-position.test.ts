@@ -17,7 +17,7 @@ class FakeWorker extends EventTarget {
     if (!command.startsWith("go ")) return;
     for (const data of [
       "info depth 1 score cp 10 nodes 9 pv e7e5",
-      "info depth 2 score cp 30 nodes 9 pv e7e5",
+      "info depth 2 score cp 30 nodes 9 pv e7e5 g1f3",
       "info depth 3 score cp 90 lowerbound nodes 9 pv e7e5",
       "bestmove e7e5",
     ]) {
@@ -36,13 +36,14 @@ afterEach(() => {
 });
 
 describe("evaluatePosition", () => {
-  it("gives the last exact score from White's side, and the best move", async () => {
+  it("gives the last exact score from White's side, and the best move with its line", async () => {
     const { signal } = new AbortController();
     expect(await evaluatePosition(AFTER_E4_FEN, signal)).toEqual({
       ok: true,
       value: {
         evaluation: { kind: "score", centipawns: -30 },
         bestMove: "e7e5",
+        line: ["e7e5", "g1f3"],
       },
     });
   });

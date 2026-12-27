@@ -8,6 +8,9 @@ const SCORED_MOVE_LINE =
 /** Leaves out rough scores, which are only a lower or upper bound. */
 const EXACT_SCORE_LINE =
   /^info depth .*\bscore (cp|mate) (-?\d+)(?! (?:lower|upper)bound)\b/;
+/** A line's place among the ones being compared, and its moves. */
+const RANK = / multipv (\d+) /;
+const LINE_MOVES = / pv (.+)$/;
 const RATING_LIMITS_LINE = /^option name UCI_Elo .*\bmin (\d+) max (\d+)/;
 
 /** No chess position has more legal moves than this. */
@@ -52,7 +55,30 @@ export function scoreMovesCommands(search: Search): string[] {
   ];
 }
 
-function startCommands({ fen, thinkMs }: Search): string[] {
+type Comparison = Search & {
+  /** The moves to choose from, such as "e2e4". */
+  moves: string[];
+  /** How many of them to report, best one first. */
+  count: number;
+};
+
+/** The commands that ask which of these moves are the best. */
+export function compareMovesCommands({
+  fen,
+  thinkMs,
+  moves,
+  count,
+}: Comparison): string[] {
+  const [position, go] = startCommands({ fen, thinkMs });
+  return [
+    ...ratingCommands(null),
+    scoredMovesCommand(count),
+    position,
+    `${go} searchmoves ${moves.join(" ")}`,
+  ];
+}
+
+function startCommands({ fen, thinkMs }: Search): [string, string] {
   return [`position fen ${fen}`, `go movetime ${thinkMs}`];
 }
 
@@ -102,6 +128,23 @@ export function parseScore(line: string): EngineScore | null {
     unit: unit === "mate" ? "mate" : "centipawns",
     amount: Number(amount),
   };
+}
+
+/** A move with the ones that Stockfish expects after it. */
+export type ScoredLine = {
+  /** Its place among the moves being compared. 1 is the best. */
+  rank: number;
+  score: EngineScore;
+  moves: string[];
+};
+
+/** Reads an exact score with its moves. Null for any other line. */
+export function parseScoredLine(line: string): ScoredLine | null {
+  const score = parseScore(line);
+  const moves = LINE_MOVES.exec(line)?.[1]?.trim().split(" ");
+  if (!score || !moves) return null;
+  // The rank may be left out when only one move is asked for.
+  return { rank: Number(RANK.exec(line)?.[1] ?? 1), score, moves };
 }
 
 /** Negative moves to mate mean that the side to move gets checkmated. */

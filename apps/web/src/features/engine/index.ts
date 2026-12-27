@@ -3,6 +3,7 @@ export { AutoPlayStatus } from "./components/auto-play-status";
 export { EngineControls } from "./components/engine-controls";
 export { StrengthPicker } from "./components/strength-picker";
 export { StylePicker } from "./components/style-picker";
-export { evaluatePosition } from "./evaluate-position";
+export { type AnalysisWithLine, evaluatePosition } from "./evaluate-position";
+export { type EngineLine, findOtherLines } from "./find-other-lines";
 export { useAutoPlay } from "./hooks/use-auto-play";
 export { engineToolHandlers } from "./tool-handlers";

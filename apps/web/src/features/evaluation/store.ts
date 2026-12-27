@@ -1,15 +1,15 @@
-import type { PositionAnalysis } from "@checkpoint-chess/chess-core";
 import { create } from "zustand";
+import type { AnalysisWithLine } from "@/features/engine";
 
 type EvaluationStore = {
   /**
    * What Stockfish found, by position. It stays true when the game moves on, so
    * undo, redo and new games reuse it.
    */
-  analyses: ReadonlyMap<string, PositionAnalysis>;
+  analyses: ReadonlyMap<string, AnalysisWithLine>;
   /** The positions Stockfish couldn't analyze. They wait for a new try. */
   failedFens: ReadonlySet<string>;
-  addAnalysis: (fen: string, analysis: PositionAnalysis) => void;
+  addAnalysis: (fen: string, analysis: AnalysisWithLine) => void;
   addFailure: (fen: string) => void;
   retryFailed: () => void;
 };
