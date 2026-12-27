@@ -106,10 +106,11 @@ describe("rateMove", () => {
     );
   });
 
-  it("calls a known opening move textbook unless it's a serious error", () => {
+  it("calls a known opening move textbook unless it's a blunder", () => {
     const known = { isOpeningMove: true };
     expect(rate({ ...known, san: "e4" })).toBe("textbook");
     expect(rate({ ...known, after: pawns(-0.7) })).toBe("textbook");
+    expect(rate({ ...known, after: pawns(-1.3) })).toBe("textbook");
     expect(rate({ ...known, after: BLACK_MATES })).toBe("blunder");
   });
 });

@@ -228,7 +228,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - Each move in the list has its rating beside it, in one word: Textbook, Best, Good, Inaccuracy, Mistake or Blunder. A tooltip explains it.
 - The word is `text-xs` Geist Sans. Each rating has its own [color](#rating-colors), on a `card` background so it stays readable on the current move's blue.
-- A rating goes by how much of the chance to win the move gave away, not by pawns, so a slip in a decided game stays small. Textbook means the position is in the openings list, but a mistake or blunder keeps its own rating.
+- A rating goes by how much of the chance to win the move gave away, not by pawns, so a slip in a decided game stays small. Textbook means the position is in the openings list, even after a risky gambit, but a blunder keeps its own rating.
 - "Analyzing" shows until the rating is ready. If Stockfish fails, a line above the list offers to try again.
 - `features/ratings/rating-looks.ts` holds the words and colors, and `chess-core/src/rate-move.ts` the rules.
 

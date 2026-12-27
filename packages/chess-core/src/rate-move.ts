@@ -21,13 +21,14 @@ type MoveFacts = {
 type RatingRule = { rating: MoveRating; fits: (facts: MoveFacts) => boolean };
 
 /**
- * The first rule that fits decides. Serious errors come before textbook, because
- * the openings list also has traps, such as the Fool's Mate.
+ * The first rule that fits decides. Textbook covers the risky gambits people play
+ * on purpose. Blunders come before it, because the openings list also has losing
+ * moves, such as the one that allows the Fool's Mate.
  */
 const RATING_RULES: RatingRule[] = [
   { rating: "blunder", fits: ({ loss }) => loss >= LOWEST_LOSS.blunder },
-  { rating: "mistake", fits: ({ loss }) => loss >= LOWEST_LOSS.mistake },
   { rating: "textbook", fits: ({ isOpeningMove }) => isOpeningMove },
+  { rating: "mistake", fits: ({ loss }) => loss >= LOWEST_LOSS.mistake },
   { rating: "inaccuracy", fits: ({ loss }) => loss >= LOWEST_LOSS.inaccuracy },
   { rating: "best", fits: ({ isBest }) => isBest },
 ];
