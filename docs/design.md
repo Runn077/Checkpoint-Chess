@@ -21,7 +21,8 @@ Colors are CSS variables in one file, `globals.css`. Components use the variable
 | ------------------------------ | ---------------------- | ----------------------------------------------------- |
 | `background`                   | `#171615`              | Page                                                  |
 | `card`, `popover`              | `#211f1e`              | Panels, menus, dialogs, tooltips                      |
-| `navbar`                       | `#432b1d`              | The navbar, in dark brown                             |
+| `navbar`                       | `#654d3e`              | The navbar, in brown                                  |
+| `navbar-muted-foreground`      | `#cccccc`              | Secondary text and outlines in the navbar             |
 | `secondary`, `muted`, `accent` | `#2c2a28`              | Secondary buttons, your chat bubbles, hover           |
 | `selected`                     | `#354024`              | The selected row in a list, an icon button that is on |
 | `border`                       | `#393633`              | Dividers and panel edges                              |
@@ -366,7 +367,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ## Accessibility
 
-- Text has a contrast of at least 4.5:1. `foreground`, `heading` and `muted-foreground` meet this on every interface surface in the table. The rating and status colors meet it on `background` and `card`. Olive is for lines, fills and focus rings, which need 3:1, not for text.
+- Text has a contrast of at least 4.5:1. `foreground`, `heading` and `muted-foreground` meet this on every interface surface in the table. The rating and status colors meet it on `background` and `card`. Olive is for lines, fills and focus rings, which need 3:1, not for text. The usual gray and olive are too faint on `navbar`, so there `navbar-muted-foreground` replaces `muted-foreground` and `input`, and focus rings are `heading`.
 - Never rely on color alone. Pair it with an icon, a label or a shape, for example "?!" beside an inaccuracy.
 - Everything works by keyboard, with a visible olive focus ring. Moves can also be typed in the chat.
 - Touch targets are at least 44px on touch screens.

@@ -10,7 +10,8 @@ type NavbarProps = {
 /** The top of every page: the way back to the board, and the player search. */
 export function Navbar({ username }: NavbarProps) {
   return (
-    <header className="flex items-center justify-between gap-4 border-border border-b bg-navbar px-4 py-1">
+    // The usual gray and olive are too faint on the brown, so they are lighter here.
+    <header className="flex items-center justify-between gap-4 border-border border-b bg-navbar px-4 py-1 [--input:var(--navbar-muted-foreground)] [--muted-foreground:var(--navbar-muted-foreground)] [--ring:var(--heading)]">
       {/* Next.js: Link changes the page without a reload, which keeps the game. */}
       <Link
         href={BOARD_PATH}

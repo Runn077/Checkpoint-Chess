@@ -27,7 +27,8 @@
   --ring: var(--primary);
   --selected: #354024;
   --selected-foreground: var(--foreground);
-  --navbar: #432b1d;
+  --navbar: #654d3e;
+  --navbar-muted-foreground: #cccccc;
   --destructive: oklch(0.7 0.17 22);
   --destructive-foreground: var(--primary-foreground);
   --success: oklch(0.76 0.14 155);
