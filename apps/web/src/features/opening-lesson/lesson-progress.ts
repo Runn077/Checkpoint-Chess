@@ -25,10 +25,10 @@ export const LESSON_START: LessonProgress = {
 };
 
 /** Puts the line's next move on the board. */
-export function playNext(
-  progress: LessonProgress,
+export function playNext<Progress extends LessonProgress>(
+  progress: Progress,
   next: PlayedMove,
-): LessonProgress {
+): Progress {
   return {
     ...progress,
     played: [...progress.played, next],
@@ -49,25 +49,43 @@ export function tryMove(
   const tried = applyMove(next.fenBefore, move);
   // Dropping a piece where it can't go is a slip, not an answer.
   if (!tried.ok) return progress;
-  return { ...withHelp(progress), triedLabel: tried.value.label };
+  return rejectMove(progress, tried.value);
 }
 
-export function toggleHint(progress: LessonProgress): LessonProgress {
+/** Notes a move that doesn't count, so the person can try another one. */
+export function rejectMove<Progress extends LessonProgress>(
+  progress: Progress,
+  { label }: PlayedMove,
+): Progress {
+  return { ...withHelp(progress), triedLabel: label };
+}
+
+export function toggleHint<Progress extends LessonProgress>(
+  progress: Progress,
+): Progress {
   return progress.isHintShown
     ? { ...progress, isHintShown: false }
     : { ...withHelp(progress), isHintShown: true };
 }
 
-function withHelp(progress: LessonProgress): LessonProgress {
+function withHelp<Progress extends LessonProgress>(
+  progress: Progress,
+): Progress {
   const { helpedMoves, played } = progress;
   return { ...progress, helpedMoves: new Set(helpedMoves).add(played.length) };
 }
 
-/** How many moves the person made, and how many without any help. */
+/**
+ * How many moves the person made, and how many without any help. The first ones
+ * don't count if they were already on the board.
+ */
 export function countFound(
   { played, helpedMoves }: LessonProgress,
   side: Side,
+  givenCount = 0,
 ): { moveCount: number; foundCount: number } {
-  const moveCount = played.filter((_, index) => isTurnOf(side, index)).length;
+  const moveCount = played.filter(
+    (_, index) => index >= givenCount && isTurnOf(side, index),
+  ).length;
   return { moveCount, foundCount: moveCount - helpedMoves.size };
 }

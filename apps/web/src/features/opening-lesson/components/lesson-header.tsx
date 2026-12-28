@@ -1,0 +1,44 @@
+import { SegmentedControl } from "@checkpoint-chess/ui/components/segmented-control";
+import type { Side } from "../sides";
+
+export type LessonKind = "mainLine" | "mistakes";
+
+const KIND_OPTIONS = [
+  { value: "mainLine", label: "Main line" },
+  { value: "mistakes", label: "Common mistakes" },
+] as const;
+
+type LessonHeaderProps = {
+  openingName: string;
+  variationName: string;
+  side: Side;
+  kind: LessonKind;
+  onKindChange: (kind: LessonKind) => void;
+};
+
+/** Names the variation and chooses what to practice in it. */
+export function LessonHeader({
+  openingName,
+  variationName,
+  side,
+  kind,
+  onKindChange,
+}: LessonHeaderProps) {
+  return (
+    <div className="flex flex-col gap-4 text-sm lg:col-start-2">
+      <div className="flex flex-col gap-1">
+        <h1 className="font-semibold text-2xl text-heading">{variationName}</h1>
+        <p className="text-muted-foreground">
+          {openingName}. You play {side === "white" ? "White" : "Black"}.
+        </p>
+      </div>
+      <SegmentedControl
+        aria-label="Practice"
+        options={KIND_OPTIONS}
+        value={kind}
+        onValueChange={onKindChange}
+        className="self-start"
+      />
+    </div>
+  );
+}

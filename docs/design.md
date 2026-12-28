@@ -221,7 +221,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Each opening has a page such as `/openings/italian-game`, with its board and moves at the top and its variations below.
 - The variations are cards like the openings', with the same order, loading and errors. The 12 most played show first, and "Show all" adds the rest, which have no number of games.
 - Finer lines count towards their variation, so the page isn't a list of hundreds.
-- Selecting a variation opens its [main line](#main-line-lesson).
+- Selecting a variation opens its lessons: the [main line](#main-line-lesson) first, and its [common mistakes](#common-mistakes-lesson).
 
 ### Main line lesson
 
@@ -233,7 +233,18 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - At the end it says how many moves the person found on the first try without a hint, with "Practice again".
 - When Lichess or Stockfish doesn't answer, the line ends early. A line says why, with "Try again", which carries on from there.
 - The board is the lesson's own, so the open game and the chat stay as they were.
-- From 1024px the text is beside the board, and below that under it.
+- From 1024px the text is beside the board. Below that, the name and the choice of lesson are above it and the rest is under it.
+
+### Common mistakes lesson
+
+- "Common mistakes", beside "Main line" on a variation's page, lists bad moves that many people play against this variation. The person chooses one, the opponent plays it, and the person punishes it. It uses no AI request, and nothing is written for a single opening.
+- It looks at each of the opponent's turns in the main line, from where the variation starts. What counts as popular and bad is the same as in [opening practice](#opening-practice), but players of all ratings count. Rare moves and small slips are left out.
+- A row shows the move, its [rating](#move-ratings) and how many players make it. The rows come one by one in the order of the line, so none of them moves. Some variations have no common mistake, and one sentence says so.
+- Any move that Stockfish rates Best or Good counts. Before a close call is turned down, Stockfish looks at it for about a second longer, because the short search can undervalue a strong move. A weaker one goes back, and a line says that there is a better move. The opponent defends with Stockfish's best moves.
+- It ends after three good moves, or at checkmate if that can be forced soon. Then it says how the chance to win changed and how many moves the person found on the first try without a hint.
+- "Show hint", "Start over" and "Practice again" work as in the main line. There are no explanations.
+- When Lichess or Stockfish doesn't answer, the mistakes that were found stay. A line says why, with "Try again".
+- `features/opening-lesson/punishment.ts` holds the rules of the lesson, and `find-mistakes.ts` where it looks.
 
 ### Side panel
 

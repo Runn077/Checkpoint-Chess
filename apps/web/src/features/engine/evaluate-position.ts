@@ -17,6 +17,9 @@ import {
  */
 const EVALUATE_NODES = 150_000;
 
+/** For a second look at a close call. It takes about a second. */
+const LONGER_NODES = 4 * EVALUATE_NODES;
+
 /** Its own engine, so it never delays or changes the AI's moves. */
 const search = createSearchQueue();
 
@@ -24,13 +27,22 @@ const search = createSearchQueue();
 export type AnalysisWithLine = PositionAnalysis & { line: string[] };
 
 /** Asks Stockfish at full strength who is ahead and which move is best. */
-export async function evaluatePosition(
-  fen: string,
+export function evaluatePosition(fen: string, abortSignal: AbortSignal) {
+  return evaluate({ fen, nodes: EVALUATE_NODES }, abortSignal);
+}
+
+/** The same with a longer search, which is more reliable but slower. */
+export function evaluateLonger(fen: string, abortSignal: AbortSignal) {
+  return evaluate({ fen, nodes: LONGER_NODES }, abortSignal);
+}
+
+async function evaluate(
+  { fen, nodes }: { fen: string; nodes: number },
   abortSignal: AbortSignal,
 ): Promise<Result<AnalysisWithLine>> {
   const answer = await search(
     {
-      commands: analyzeCommands({ fen, nodes: EVALUATE_NODES }),
+      commands: analyzeCommands({ fen, nodes }),
       parseAnswer: createAnswerReader(),
     },
     abortSignal,

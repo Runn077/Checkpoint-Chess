@@ -12,7 +12,8 @@ const ALMOST_ONE = 0.999;
 function reply(san: string, share: number, isMistake = false): PopularReply {
   const move = applyMove(STARTING_FEN, san);
   if (!move.ok) throw new Error(move.error);
-  return { move: move.value, share, isMistake };
+  const rating = isMistake ? "mistake" : "good";
+  return { move: move.value, share, rating, isMistake };
 }
 
 const E4 = reply("e4", 0.5);

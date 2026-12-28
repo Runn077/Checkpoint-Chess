@@ -7,7 +7,7 @@ type LineErrorProps = {
   onRetry: () => void;
 };
 
-/** Says why the line ends early, with a way to go on. Otherwise nothing. */
+/** Says why moves are missing, with a way to go on. Otherwise nothing. */
 export function LineError({ status, onRetry }: LineErrorProps) {
   if (status === "noStats") {
     return <MoveStatsNote stats="unavailable" onRetry={onRetry} />;
@@ -16,7 +16,7 @@ export function LineError({ status, onRetry }: LineErrorProps) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-2">
         <p className="text-destructive">
-          Stockfish didn't answer, so the line ends early.
+          Stockfish didn't answer, so some moves are missing.
         </p>
         <Button variant="secondary" onClick={onRetry}>
           Try again

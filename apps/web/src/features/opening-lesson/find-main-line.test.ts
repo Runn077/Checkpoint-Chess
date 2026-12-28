@@ -7,7 +7,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { lookUpGames } from "@/features/move-stats";
 import { chooseMainMove } from "./choose-main-move";
-import { findMainLine, type MainLine } from "./find-main-line";
+import { EMPTY_LINE, findMainLine, type MainLine } from "./find-main-line";
 
 vi.mock("@/features/move-stats", () => ({ lookUpGames: vi.fn() }));
 vi.mock("./choose-main-move", () => ({ chooseMainMove: vi.fn() }));
@@ -26,13 +26,20 @@ async function search(
 ) {
   const progress: MainLine[] = [];
   await findMainLine(variation, {
-    knownMoves: playMoves(STARTING_FEN, options.known ?? []),
+    knownLine: {
+      ...EMPTY_LINE,
+      moves: playMoves(STARTING_FEN, options.known ?? []),
+    },
     side: options.side ?? "white",
     signal: new AbortController().signal,
     onProgress: (line) => progress.push(line),
   });
   const last = progress.at(-1);
-  return { status: last?.status, sans: last?.moves.map(({ san }) => san) };
+  return {
+    status: last?.status,
+    wayLength: last?.wayLength,
+    sans: last?.moves.map(({ san }) => san),
+  };
 }
 
 beforeEach(() => {
@@ -50,6 +57,7 @@ describe("findMainLine", () => {
   it("goes on after the variation and ends with the person's move", async () => {
     const white = await search(variationOf("e4 e5"));
     expect(white.status).toBe("complete");
+    expect(white.wayLength).toBe(2);
     expect(white.sans?.slice(0, 3)).toEqual(["e4", "e5", "Nc3"]);
     expect(white.sans).toHaveLength(17);
     const black = await search(variationOf("e4 e5"), { side: "black" });
@@ -75,6 +83,7 @@ describe("findMainLine", () => {
     });
     expect(await search(variationOf("e4 e5"))).toEqual({
       status: "noStats",
+      wayLength: 2,
       sans: ["e4", "e5"],
     });
   });
@@ -89,6 +98,7 @@ describe("findMainLine", () => {
     const mate = variationOf("f3 e5 g4 Qh4#");
     expect(await search(mate)).toEqual({
       status: "complete",
+      wayLength: 4,
       sans: ["f3", "e5", "g4", "Qh4#"],
     });
   });

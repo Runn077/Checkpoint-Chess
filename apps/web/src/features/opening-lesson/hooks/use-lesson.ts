@@ -1,5 +1,6 @@
 import type { Move, PlayedMove } from "@checkpoint-chess/chess-core";
 import { useEffect, useState } from "react";
+import { ANSWER_DELAY_MS } from "../constants";
 import {
   LESSON_START,
   playNext,
@@ -7,9 +8,6 @@ import {
   tryMove,
 } from "../lesson-progress";
 import { isTurnOf, type Side } from "../sides";
-
-/** Long enough to see the person's move land before the answer comes. */
-const ANSWER_DELAY_MS = 500;
 
 /** Goes through a line: the person plays one side, and the other one answers. */
 export function useLesson(line: PlayedMove[], side: Side) {

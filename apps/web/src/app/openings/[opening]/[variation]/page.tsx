@@ -3,8 +3,8 @@ import { VariationLesson } from "@/features/opening-lesson";
 import { Navbar } from "@/lib/navbar";
 
 export const metadata: Metadata = {
-  title: "Main line · Checkpoint Chess",
-  description: "Play through the main line of an opening's variation.",
+  title: "Opening lesson · Checkpoint Chess",
+  description: "Play an opening's main line and punish its common mistakes.",
 };
 
 // Next.js: folders in brackets nest, like /openings/:opening/:variation in Express.

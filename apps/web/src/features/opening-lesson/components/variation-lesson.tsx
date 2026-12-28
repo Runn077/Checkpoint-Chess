@@ -13,7 +13,7 @@ import {
   OPENINGS_PATH,
   OpeningLoader,
 } from "@/features/opening-catalog";
-import { MainLineLesson } from "./main-line-lesson";
+import { Lesson } from "./lesson";
 
 type VariationLessonProps = {
   /** The opening's name in the address, such as "italian-game". */
@@ -51,7 +51,7 @@ function FoundVariation({ opening, slug }: FoundVariationProps) {
     return <p>There is no variation here. Look for it in all variations.</p>;
   }
   return (
-    <MainLineLesson
+    <Lesson
       openingName={opening.name}
       variation={variation}
       side={choosingSide(opening.moves)}

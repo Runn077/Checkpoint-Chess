@@ -56,7 +56,7 @@ describe("findPopularReplies", () => {
     });
     expect(await findPopularReplies(STARTING_FEN, signal)).toMatchObject([
       { move: { san: "e4" }, share: 0.8, isMistake: false },
-      { move: { san: "f3" }, share: 0.1, isMistake: true },
+      { move: { san: "f3" }, share: 0.1, rating: "mistake", isMistake: true },
     ]);
   });
 
@@ -71,7 +71,7 @@ describe("findPopularReplies", () => {
     playedMoves({ f3: 100 });
     scorePositions({ [STARTING_FEN]: 30 });
     expect(await findPopularReplies(STARTING_FEN, signal)).toMatchObject([
-      { isMistake: false },
+      { rating: null, isMistake: false },
     ]);
   });
 

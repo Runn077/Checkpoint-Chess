@@ -1,7 +1,6 @@
 import {
   applyMove,
   finalEvaluation,
-  type MoveRating,
   type PlayedMove,
   type PositionAnalysis,
   rateMove,
@@ -12,6 +11,7 @@ import {
   findMoveStats,
   MIN_RELIABLE_GAMES,
 } from "@/features/move-stats";
+import { SOUND_RATINGS } from "./constants";
 
 /** Who didn't answer, so that the line can't go on. */
 export type LineProblem = "noStats" | "noEngine";
@@ -21,9 +21,6 @@ type MainMove =
 
 /** The part of the players, from 0 to 1, that a main line's move needs. */
 const MIN_MAIN_SHARE = 0.05;
-
-/** A main line has no moves that Stockfish finds worse than these. */
-const SOUND_RATINGS: MoveRating[] = ["best", "good"];
 
 /**
  * The move a main line goes on with: the most played one that Stockfish finds

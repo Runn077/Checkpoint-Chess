@@ -19,12 +19,20 @@ const MIN_MOVES_AFTER_VARIATION = 6;
 export type MainLine = {
   /** From the start of the game. It grows at the end during the search. */
   moves: PlayedMove[];
+  /** How many of the moves lead into the variation. 0 until that is known. */
+  wayLength: number;
   status: "searching" | "complete" | LineProblem;
 };
 
+export const EMPTY_LINE: MainLine = {
+  moves: [],
+  wayLength: 0,
+  status: "searching",
+};
+
 type SearchOptions = {
-  /** What an earlier search found. Empty to start from the beginning. */
-  knownMoves: PlayedMove[];
+  /** What an earlier search found, or the empty line to start a new one. */
+  knownLine: MainLine;
   /** The side that learns the line. It gets the last move. */
   side: Side;
   signal: AbortSignal;
@@ -35,16 +43,17 @@ type SearchOptions = {
 /** Finds the moves into a variation and the best known ones after it. */
 export async function findMainLine(
   variation: OpeningGroup,
-  { knownMoves, side, signal, onProgress }: SearchOptions,
+  { knownLine, side, signal, onProgress }: SearchOptions,
 ) {
-  let moves =
-    knownMoves.length > 0
-      ? knownMoves
-      : playMoves(STARTING_FEN, await findWayInto(variation, signal));
+  let { moves, wayLength } = knownLine;
+  if (moves.length === 0) {
+    moves = playMoves(STARTING_FEN, await findWayInto(variation, signal));
+    wayLength = moves.length;
+  }
   let status: MainLine["status"] = "searching";
 
   while (status === "searching" && !signal.aborted) {
-    onProgress({ moves, status });
+    onProgress({ moves, wayLength, status });
     const fen = moves.at(-1)?.fenAfter ?? STARTING_FEN;
     if (isLongEnough(moves, variation, side) || finalEvaluation(fen)) {
       status = "complete";
@@ -54,7 +63,7 @@ export async function findMainLine(
     if (next.ok) moves = [...moves, next.value];
     else status = next.problem;
   }
-  if (!signal.aborted) onProgress({ moves, status });
+  if (!signal.aborted) onProgress({ moves, wayLength, status });
 }
 
 /** The most played way into the variation, or the shortest if that is unknown. */
