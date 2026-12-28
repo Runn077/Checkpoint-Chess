@@ -6,4 +6,5 @@ export { findMoveStats } from "./find-move-stats";
 export { useIsPlayedOut } from "./hooks/use-is-played-out";
 export { useLoadMoveStats } from "./hooks/use-load-move-stats";
 export { type MoveStatsState, useMoveStats } from "./hooks/use-move-stats";
-export { shareWords } from "./stats-words";
+export { countWords, shareWords } from "./stats-words";
+export { ALL_RATINGS, useMoveStatsStore } from "./store";

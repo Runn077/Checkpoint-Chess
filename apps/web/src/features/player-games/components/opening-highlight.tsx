@@ -1,6 +1,6 @@
+import { LineBoardFrame } from "@/features/board";
 import { NO_HIGHLIGHT_WORDS, REST_WORDS } from "../game-words";
 import type { OpeningResult } from "../openings";
-import { OpeningBoardFrame } from "./opening-board";
 import { OpeningRow } from "./opening-row";
 
 type OpeningHighlightProps = {
@@ -35,7 +35,7 @@ export function OpeningHighlight({
       ) : (
         // As tall as the opening, so the page keeps its height.
         <div className="flex items-center gap-3 py-2">
-          <OpeningBoardFrame />
+          <LineBoardFrame />
           <div>
             <p>–</p>
             <p className="text-muted-foreground">

@@ -26,8 +26,14 @@ type MoveStatsStore = {
 const [FIRST_GROUP] = RATING_GROUPS;
 const LAST_GROUP = RATING_GROUPS[RATING_GROUPS.length - 1] ?? FIRST_GROUP;
 
+/** Counts the games of all players. */
+export const ALL_RATINGS: RatingRange = {
+  lowest: FIRST_GROUP,
+  highest: LAST_GROUP,
+};
+
 export const useMoveStatsStore = create<MoveStatsStore>((set) => ({
-  ratingRange: { lowest: FIRST_GROUP, highest: LAST_GROUP },
+  ratingRange: ALL_RATINGS,
   statsByKey: new Map(),
   problem: null,
   setLowest: (lowest) =>

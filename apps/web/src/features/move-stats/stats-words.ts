@@ -24,6 +24,11 @@ export function shareWords(share: number): string {
     : percentFormat.format(share);
 }
 
+/** A number of games, such as "247M games". */
+export function countWords(gameCount: number): string {
+  return `${numberFormat.format(gameCount)} ${gameCount === 1 ? "game" : "games"}`;
+}
+
 /** Says how many games the percentages come from. */
 export function gameCountWords({ gameCount }: MoveStats): string {
   if (gameCount === 0) return "No Lichess games here at these ratings";

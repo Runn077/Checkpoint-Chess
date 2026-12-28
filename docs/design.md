@@ -119,9 +119,9 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Layout
 
-**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
+**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, a link to the [openings](#openings-page) beside it, and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
 
-The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole.
+The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole. The [openings page](#openings-page) and the [page of an opening](#opening-page) scroll too, and are at most 896px wide.
 
 **1024px and wider:** the board is on the left and the side panel is on the right.
 
@@ -203,6 +203,25 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Variants and games from another starting position are left out, with a line that says so. Another line says that a new game can take up to a day to appear, because chess.com updates its public data late.
 - An unknown username says to check the spelling. When chess.com doesn't answer, there is a "Try again". Without games in the chosen days, one sentence says so.
 - Don't copy chess.com's board colors, pieces, sounds or rating icons. Their terms for the public data ask for this.
+
+### Openings page
+
+- `/openings` shows the openings as cards, in one to three columns. It starts with 24, and "Show more" adds 24. The sorting and the search cover all of them, and changing either starts at 24 again. It uses no AI request and no Stockfish.
+- No opening is written into the code. Names and moves come from the Lichess list in `apps/web/public/openings/`, and the order from how many Lichess games reached each one. Players of all ratings count, whatever the [Elo filter](#variations) says, so these pages have no filter. `chess-core/src/openings/opening-groups.ts` holds what counts as one opening, and `rank-by-games.ts` how the most played are found with few lookups.
+- A gambit's accepted and declined lines belong to the gambit, so the Queen's Gambit is one opening.
+- A card has a small board, the name, the moves and the number of games. The board is seen from the side whose move makes it this opening.
+- "Top", the default, sorts by the number of games, and "Alphabetical" by name. An arrow button beside them turns the order around: down for the most played or Z first, up for the least played or A first. Choosing a sorting starts with the most played or with A.
+- With "Top", the 12 most played appear one by one in their final order while the numbers load, and the others all at once after them, so no card moves. Empty cards keep their places. "Alphabetical" doesn't wait for the numbers.
+- When Lichess doesn't answer, the openings without a number come after the others, those with the most named lines first. A line above says why, with "Try again".
+- The search covers every opening, as the person types. The name of a variation finds its opening, so "Najdorf" shows the Sicilian Defense. The results follow the sorting, but matches in an opening's own name come first.
+- The back button finds the page as it was.
+
+### Opening page
+
+- Each opening has a page such as `/openings/italian-game`, with its board and moves at the top and its variations below.
+- The variations are cards like the openings', with the same order, loading and errors. The 12 most played show first, and "Show all" adds the rest, which have no number of games.
+- Finer lines count towards their variation, so the page isn't a list of hundreds.
+- A variation can't be selected yet, so its card has no hover.
 
 ### Side panel
 

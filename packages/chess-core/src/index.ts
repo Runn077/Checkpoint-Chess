@@ -28,6 +28,7 @@ export { type LegalTarget, legalTargets } from "./legal-targets";
 export { type AnalyzedMove, isWhiteMove, moveLoss } from "./move-loss";
 export { type MoveRow, moveRows, type NumberedMove } from "./move-rows";
 export { type MoveTraits, moveTraits } from "./move-traits";
+export { countGames } from "./openings/count-games";
 export { findOpening } from "./openings/find-opening";
 export {
   type BookProgress,
@@ -35,7 +36,13 @@ export {
   type KnownMove,
 } from "./openings/follow-book";
 export { nameOpening } from "./openings/name-opening";
+export { openingSlug } from "./openings/name-words";
 export { createOpeningBook, type OpeningBook } from "./openings/opening-book";
+export {
+  groupOpenings,
+  groupVariations,
+  type OpeningGroup,
+} from "./openings/opening-groups";
 export {
   createOpeningIndex,
   isOpeningMove,
@@ -45,6 +52,12 @@ export {
 export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
 export { type PlayedCounts, popularMoves } from "./openings/popular-moves";
 export { positionKey } from "./openings/position-key";
+export {
+  type LookUpGames,
+  type RankedGroup,
+  rankByGames,
+} from "./openings/rank-by-games";
+export { searchOpenings } from "./openings/search-openings";
 export { usualMoves } from "./openings/usual-moves";
 export {
   shortVariationName,

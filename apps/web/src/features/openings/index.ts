@@ -5,6 +5,7 @@ export { PracticeActions } from "./components/practice-actions";
 export { PracticePanel } from "./components/practice-panel";
 export { useNextMove } from "./hooks/use-next-move";
 export { usePracticeNotes } from "./hooks/use-practice-notes";
+export { loadOpenings } from "./load-openings";
 export { useOpeningIndexStore } from "./opening-index-store";
 export { getPracticeState, stopPractice } from "./practice";
 export { openingToolHandlers } from "./tool-handlers";
