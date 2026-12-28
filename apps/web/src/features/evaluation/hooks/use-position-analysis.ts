@@ -1,9 +1,16 @@
+// Next.js: this file runs in the browser because it starts searches. It says so
+// itself because board-screen.tsx, on the server, also imports this feature.
+"use client";
+
+import { isGameOver } from "@checkpoint-chess/chess-core";
 import { useEffect } from "react";
-import { analyzePosition, useEvaluationStore } from "@/features/evaluation";
+import { analyzePosition } from "../analyze-position";
+import { useEvaluationStore } from "../store";
 
 /**
- * What Stockfish finds in a position. Null while it is thinking, and for no
- * position, such as when the game is over.
+ * Has Stockfish analyze a position, and gives what it finds. Null while it is
+ * thinking, when the game is over, and for no position. Use it once for a
+ * position at a time, because each use starts a search of its own.
  */
 export function usePositionAnalysis(fen: string | null) {
   const analysis = useEvaluationStore((state) =>
@@ -16,7 +23,7 @@ export function usePositionAnalysis(fen: string | null) {
   const isNeeded = !analysis && !hasFailed;
 
   useEffect(() => {
-    if (fen === null || !isNeeded) return;
+    if (fen === null || !isNeeded || isGameOver(fen)) return;
     const search = new AbortController();
     // The answer arrives through the store.
     void analyzePosition(fen, search.signal);

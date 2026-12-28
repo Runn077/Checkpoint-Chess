@@ -7,7 +7,7 @@ import {
   StrengthPicker,
   StylePicker,
 } from "@/features/engine";
-import { EvaluationBar, EvaluationError } from "@/features/evaluation";
+import { GameEvaluationBar, GameEvaluationError } from "@/features/evaluation";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
 import { GameBoard } from "./game-board";
@@ -28,7 +28,7 @@ export function BoardScreen() {
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="max-h-3/5 w-full p-4 lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">
           <GameBoard
-            sideBar={<EvaluationBar />}
+            sideBar={<GameEvaluationBar />}
             extraControls={
               <>
                 <EngineControls />
@@ -45,7 +45,7 @@ export function BoardScreen() {
             }
             gameInfo={
               <>
-                <EvaluationError />
+                <GameEvaluationError />
                 <OpeningName />
               </>
             }

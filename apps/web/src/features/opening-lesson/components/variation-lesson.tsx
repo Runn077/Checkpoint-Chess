@@ -7,13 +7,9 @@ import {
   openingSlug,
 } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
-import {
-  BackLink,
-  choosingSide,
-  OPENINGS_PATH,
-  OpeningLoader,
-} from "@/features/opening-catalog";
+import { choosingSide, OpeningLoader } from "@/features/opening-catalog";
 import { Lesson } from "./lesson";
+import { LessonMessage } from "./lesson-message";
 
 type VariationLessonProps = {
   /** The opening's name in the address, such as "italian-game". */
@@ -25,16 +21,14 @@ type VariationLessonProps = {
 /** The page for learning one variation. */
 export function VariationLesson(props: VariationLessonProps) {
   return (
-    <div className="flex flex-col gap-4">
-      <BackLink href={`${OPENINGS_PATH}/${props.openingSlug}`}>
-        All variations
-      </BackLink>
-      <OpeningLoader slug={props.openingSlug}>
-        {(opening) => (
-          <FoundVariation opening={opening} slug={props.variationSlug} />
-        )}
-      </OpeningLoader>
-    </div>
+    <OpeningLoader
+      slug={props.openingSlug}
+      renderMessage={(message) => <LessonMessage>{message}</LessonMessage>}
+    >
+      {(opening) => (
+        <FoundVariation opening={opening} slug={props.variationSlug} />
+      )}
+    </OpeningLoader>
   );
 }
 
@@ -48,7 +42,11 @@ function FoundVariation({ opening, slug }: FoundVariationProps) {
     [opening, slug],
   );
   if (!variation) {
-    return <p>There is no variation here. Look for it in all variations.</p>;
+    return (
+      <LessonMessage>
+        <p>There is no variation here. Look for its opening first.</p>
+      </LessonMessage>
+    );
   }
   return (
     <Lesson

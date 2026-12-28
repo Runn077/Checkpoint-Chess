@@ -1,13 +1,8 @@
-// Next.js: this file runs in the browser because it follows the game.
-"use client";
-
 import { Button } from "@checkpoint-chess/ui/components/button";
-import { useGameStore } from "@/features/board";
 import { useEvaluationStore } from "../store";
 
 /** Shows when Stockfish couldn't score the position. Otherwise nothing. */
-export function EvaluationError() {
-  const fen = useGameStore((state) => state.fen);
+export function EvaluationError({ fen }: { fen: string }) {
   const hasFailed = useEvaluationStore(({ failedFens }) => failedFens.has(fen));
   const retryFailed = useEvaluationStore((state) => state.retryFailed);
   if (!hasFailed) return null;

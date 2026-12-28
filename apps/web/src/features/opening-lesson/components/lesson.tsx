@@ -20,7 +20,7 @@ export function Lesson({ openingName, variation, side }: LessonProps) {
   const ChosenLesson = kind === "mainLine" ? MainLineLesson : MistakesLesson;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_--spacing(72)] lg:grid-rows-[auto_1fr]">
+    <div className="flex flex-col lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_--spacing(100)] lg:grid-rows-[auto_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_--spacing(120)]">
       <LessonHeader
         openingName={openingName}
         variationName={variation.name}

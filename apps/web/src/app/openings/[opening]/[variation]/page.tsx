@@ -13,11 +13,11 @@ export default async function VariationPage({
 }: PageProps<"/openings/[opening]/[variation]">) {
   const { opening, variation } = await params;
   return (
-    <>
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
       <Navbar />
-      <main className="mx-auto w-full max-w-4xl p-4">
+      <main className="min-h-0 flex-1">
         <VariationLesson openingSlug={opening} variationSlug={variation} />
       </main>
-    </>
+    </div>
   );
 }

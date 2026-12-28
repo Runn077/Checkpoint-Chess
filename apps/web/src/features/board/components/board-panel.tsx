@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { BoardArrow } from "../board-theme";
 import { Board } from "./board";
 import { BoardControls } from "./board-controls";
+import { BoardStack } from "./board-stack";
 
 type BoardPanelProps = {
   /** Shown along the left edge of the board, such as the evaluation. */
@@ -22,7 +23,7 @@ type BoardPanelProps = {
   status?: ReactNode;
 };
 
-/** The board with its controls directly below, centered in its parent. */
+/** The board of the current game with its controls. */
 export function BoardPanel({
   sideBar,
   arrows,
@@ -32,19 +33,17 @@ export function BoardPanel({
   status,
 }: BoardPanelProps) {
   return (
-    <div className="flex size-full flex-col justify-center gap-4">
-      {/* Starts as a full-width square and shrinks if the height is short. */}
-      {/* Moved right by half the side bar and its gap, which centers the two
-          together and fits the bar in the page's padding. */}
-      <div className="relative left-3.5 aspect-square min-h-0 w-full">
+    <BoardStack
+      board={
         <Board
           sideBar={sideBar}
           arrows={arrows}
           onSelectNothing={onSelectNothing}
         />
-      </div>
+      }
+    >
       <BoardControls gameInfo={gameInfo}>{extraControls}</BoardControls>
       {status}
-    </div>
+    </BoardStack>
   );
 }

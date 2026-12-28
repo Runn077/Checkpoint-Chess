@@ -1,5 +1,6 @@
 import { finalEvaluation, type Move } from "@checkpoint-chess/chess-core";
 import { useEffect, useMemo, useState } from "react";
+import { usePositionAnalysis } from "@/features/evaluation";
 import { ANSWER_DELAY_MS } from "../constants";
 import type { CommonMistake } from "../find-mistakes";
 import { judgeMove } from "../judge-move";
@@ -13,7 +14,6 @@ import {
   startPunishment,
 } from "../punishment";
 import type { Side } from "../sides";
-import { usePositionAnalysis } from "./use-position-analysis";
 
 /** Plays a mistake for the opponent and has the person punish it. */
 export function usePunishment(side: Side) {

@@ -121,7 +121,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 **Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, a link to the [openings](#openings-page) beside it, and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
 
-The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole. The [openings page](#openings-page) the [page of an opening](#opening-page) and its [lessons](#main-line-lesson) scroll too, and are at most 896px wide.
+The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole. The [openings page](#openings-page) and the [page of an opening](#opening-page) scroll too, and are at most 896px wide. The [lessons](#main-line-lesson) are laid out like the board's page.
 
 **1024px and wider:** the board is on the left and the side panel is on the right.
 
@@ -233,7 +233,8 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - At the end it says how many moves the person found on the first try without a hint, with "Practice again".
 - When Lichess or Stockfish doesn't answer, the line ends early. A line says why, with "Try again", which carries on from there.
 - The board is the lesson's own, so the open game and the chat stay as they were.
-- From 1024px the text is beside the board. Below that, the name and the choice of lesson are above it and the rest is under it.
+- From 1024px the page is laid out like the board's: the lesson is in a side panel of the same width, its buttons are under the board, and the board has the same size. `BoardStack` holds the size for both. Below 1024px the page scrolls, with the name and the choice of lesson above the board and the rest under it.
+- The [evaluation bar](#evaluation-bar) is beside the board, in both lessons.
 
 ### Common mistakes lesson
 

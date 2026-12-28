@@ -1,5 +1,6 @@
 export { getBoardState } from "./board-state";
 export { BoardPanel } from "./components/board-panel";
+export { BoardStack } from "./components/board-stack";
 export { FlipBoardButton } from "./components/flip-board-button";
 export { LineBoard, LineBoardFrame } from "./components/line-board";
 export { MoveBoard } from "./components/move-board";

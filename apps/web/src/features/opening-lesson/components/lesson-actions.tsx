@@ -21,14 +21,10 @@ export function LessonActions({
   onStartOver,
 }: LessonActionsProps) {
   if (isFinished) {
-    return (
-      <Button onClick={onStartOver} className="self-start">
-        Practice again
-      </Button>
-    );
+    return <Button onClick={onStartOver}>Practice again</Button>;
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex gap-2">
       <Button variant="secondary" disabled={!moveToFind} onClick={onToggleHint}>
         {isHintShown ? "Hide hint" : "Show hint"}
       </Button>

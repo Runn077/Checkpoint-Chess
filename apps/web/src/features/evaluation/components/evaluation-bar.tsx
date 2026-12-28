@@ -1,28 +1,26 @@
-// Next.js: this file runs in the browser because it follows the game.
-"use client";
-
-import { whiteShare } from "@checkpoint-chess/chess-core";
-import { useBoardViewStore } from "@/features/board";
+import { type Evaluation, whiteShare } from "@checkpoint-chess/chess-core";
 import {
   describeEvaluation,
   leadingSide,
   shortScore,
 } from "../evaluation-words";
-import { useAnalyzeGame } from "../hooks/use-analyze-game";
-import { useEvaluation } from "../hooks/use-evaluation";
 
 /** Shown before the first score, as if the position were even. */
 const EVEN_SHARE = 0.5;
+
+type EvaluationBarProps = {
+  /** Null before the first score. */
+  evaluation: Evaluation | null;
+  /** The side at the bottom of the board. */
+  side: "white" | "black";
+};
 
 /**
  * Fills up from White's side of the board as White gets ahead. The score is at
  * the end of the side that leads.
  */
-export function EvaluationBar() {
-  useAnalyzeGame();
-  const evaluation = useEvaluation();
-  const isFlipped = useBoardViewStore((state) => state.isFlipped);
-
+export function EvaluationBar({ evaluation, side }: EvaluationBarProps) {
+  const isFlipped = side === "black";
   const share = evaluation ? whiteShare(evaluation) : EVEN_SHARE;
   const description = evaluation ? describeEvaluation(evaluation) : "Analyzing";
   const isBlackAhead =

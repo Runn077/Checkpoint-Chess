@@ -1,4 +1,5 @@
 import { SegmentedControl } from "@checkpoint-chess/ui/components/segmented-control";
+import { BackLink, openingPath } from "@/features/opening-catalog";
 import type { Side } from "../sides";
 
 export type LessonKind = "mainLine" | "mistakes";
@@ -25,7 +26,8 @@ export function LessonHeader({
   onKindChange,
 }: LessonHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 text-sm lg:col-start-2">
+    <div className="flex flex-col gap-4 border-border px-4 pt-4 text-sm lg:col-start-2 lg:border-l">
+      <BackLink href={openingPath(openingName)}>All variations</BackLink>
       <div className="flex flex-col gap-1">
         <h1 className="font-semibold text-2xl text-heading">{variationName}</h1>
         <p className="text-muted-foreground">

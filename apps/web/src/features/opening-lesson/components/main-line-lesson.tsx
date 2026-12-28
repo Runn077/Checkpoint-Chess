@@ -1,4 +1,10 @@
+import { STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { MoveBoard } from "@/features/board";
+import {
+  EvaluationError,
+  LineEvaluationBar,
+  usePositionAnalysis,
+} from "@/features/evaluation";
 import type { MainLine } from "../find-main-line";
 import { useLesson } from "../hooks/use-lesson";
 import type { Side } from "../sides";
@@ -27,6 +33,8 @@ export function MainLineLesson({
     side,
   );
   const { played, isHintShown } = progress;
+  const fen = played.at(-1)?.fenAfter ?? STARTING_FEN;
+  usePositionAnalysis(fen);
   const isAtEnd = played.length === line.moves.length;
   const isLookingUp = isAtEnd && line.status === "searching";
   const isFinished = isAtEnd && !isLookingUp;
@@ -40,6 +48,17 @@ export function MainLineLesson({
           canMove={moveToFind !== null}
           onMove={playMove}
           arrows={moveToFind && isHintShown ? [moveToFind] : []}
+          sideBar={<LineEvaluationBar moves={played} side={side} />}
+        />
+      }
+      controls={
+        <LessonActions
+          moveToFind={moveToFind}
+          isHintShown={isHintShown}
+          isFinished={isFinished}
+          canStartOver={played.length > 0}
+          onToggleHint={toggleHint}
+          onStartOver={startOver}
         />
       }
     >
@@ -50,15 +69,8 @@ export function MainLineLesson({
         isLookingUp={isLookingUp}
         isFinished={isFinished}
       />
+      <EvaluationError fen={fen} />
       <LineError status={line.status} onRetry={onRetryLine} />
-      <LessonActions
-        moveToFind={moveToFind}
-        isHintShown={isHintShown}
-        isFinished={isFinished}
-        canStartOver={played.length > 0}
-        onToggleHint={toggleHint}
-        onStartOver={startOver}
-      />
       <PlayedLine moves={played} />
     </LessonFrame>
   );

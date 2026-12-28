@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { MoveBoard } from "@/features/board";
+import { LineEvaluationBar, usePositionAnalysis } from "@/features/evaluation";
 import type { MainLine } from "../find-main-line";
 import { useMistakes } from "../hooks/use-mistakes";
 import { usePunishment } from "../hooks/use-punishment";
@@ -35,6 +36,10 @@ export function MistakesLesson({
     [lineMoves, wayLength],
   );
   const moves = lesson.moves ?? variationMoves;
+  // Once there is a mistake, the lesson asks for its positions itself.
+  usePositionAnalysis(
+    punishment ? null : (variationMoves.at(-1)?.fenAfter ?? null),
+  );
 
   return (
     <LessonFrame
@@ -45,7 +50,20 @@ export function MistakesLesson({
           canMove={moveToFind !== null}
           onMove={lesson.playMove}
           arrows={moveToFind && isHintShown ? [moveToFind] : []}
+          sideBar={<LineEvaluationBar moves={moves} side={side} />}
         />
+      }
+      controls={
+        punishment && (
+          <LessonActions
+            moveToFind={moveToFind}
+            isHintShown={isHintShown}
+            isFinished={punishment.finalChance !== null}
+            canStartOver={moves.length > punishment.mistake.movesBefore.length}
+            onToggleHint={lesson.toggleHint}
+            onStartOver={() => lesson.start(punishment.mistake)}
+          />
+        )
       }
     >
       {punishment && (
@@ -58,14 +76,6 @@ export function MistakesLesson({
           {lesson.hasFailed && (
             <LineError status="noEngine" onRetry={lesson.retry} />
           )}
-          <LessonActions
-            moveToFind={moveToFind}
-            isHintShown={isHintShown}
-            isFinished={punishment.finalChance !== null}
-            canStartOver={moves.length > punishment.mistake.movesBefore.length}
-            onToggleHint={lesson.toggleHint}
-            onStartOver={() => lesson.start(punishment.mistake)}
-          />
         </>
       )}
       <MistakeList
