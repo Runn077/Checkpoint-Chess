@@ -2,6 +2,7 @@ import type { OpeningGroup } from "@checkpoint-chess/chess-core";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useState } from "react";
 import { useRanking } from "../hooks/use-ranking";
+import { variationPath } from "../paths";
 import { withRest } from "../with-rest";
 import { CardGrid } from "./card-grid";
 import { OpeningCard } from "./opening-card";
@@ -44,7 +45,11 @@ export function VariationList({
       <CardGrid emptyCount={isLoading ? commonCount - shownCount : 0}>
         {shown.map((variation) => (
           <li key={variation.name}>
-            <OpeningCard opening={variation} side={side} />
+            <OpeningCard
+              opening={variation}
+              side={side}
+              href={variationPath(openingName, variation.name)}
+            />
           </li>
         ))}
       </CardGrid>

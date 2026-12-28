@@ -7,3 +7,8 @@ export const OPENINGS_PATH = "/openings";
 export function openingPath(name: string): string {
   return `${OPENINGS_PATH}/${openingSlug(name)}`;
 }
+
+/** The address of one variation, such as /openings/italian-game/evans-gambit. */
+export function variationPath(openingName: string, name: string): string {
+  return `${openingPath(openingName)}/${openingSlug(name)}`;
+}

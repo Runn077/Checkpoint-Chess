@@ -7,7 +7,7 @@ How we write and organize code. The main goal is that **a new feature can be add
 ```
 apps/web/src/
   app/              Routes only: page.tsx, layout.tsx, api/*/route.ts
-  features/         One folder per feature: accuracy, best-move, board, chat, common-mistakes, elo-estimate, engine, evaluation, game-graph, history, import-game, move-stats, opening-catalog, opening-tree, openings, player-games, rating-summary, ratings, top-moves
+  features/         One folder per feature: accuracy, best-move, board, chat, common-mistakes, elo-estimate, engine, evaluation, game-graph, history, import-game, move-stats, opening-catalog, opening-lesson, opening-tree, openings, player-games, rating-summary, ratings, top-moves
   lib/              Code that connects features, such as the AI tool handlers
 packages/
   chess-core/       Chess rules and game logic. No React, no network
@@ -128,7 +128,7 @@ Biome formats and lints every file, so we never format by hand: 2 spaces, semico
 
 - Zustand holds data that several components or features need. `useState` holds everything else, such as whether a menu is open.
 - Each feature owns its store. Other features read or change it through what `index.ts` exports.
-- **The board store is the only place the current game lives.** The chat, engine and openings features read it from there and never keep their own copy.
+- **The board store is the only place the current game lives.** The chat, engine and openings features read it from there and never keep their own copy. A lesson on the openings pages isn't the current game. It keeps its own moves and shows them on `MoveBoard`, so it never touches the open game.
 - Read only what you need, so components don't re-render for unrelated changes: `useGameStore((state) => state.fen)`.
 - Store actions call `chess-core` for the rules. The store itself contains no chess logic.
 

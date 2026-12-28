@@ -121,7 +121,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 **Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, a link to the [openings](#openings-page) beside it, and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
 
-The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole. The [openings page](#openings-page) and the [page of an opening](#opening-page) scroll too, and are at most 896px wide.
+The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole. The [openings page](#openings-page) the [page of an opening](#opening-page) and its [lessons](#main-line-lesson) scroll too, and are at most 896px wide.
 
 **1024px and wider:** the board is on the left and the side panel is on the right.
 
@@ -221,7 +221,19 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Each opening has a page such as `/openings/italian-game`, with its board and moves at the top and its variations below.
 - The variations are cards like the openings', with the same order, loading and errors. The 12 most played show first, and "Show all" adds the rest, which have no number of games.
 - Finer lines count towards their variation, so the page isn't a list of hundreds.
-- A variation can't be selected yet, so its card has no hover.
+- Selecting a variation opens its [main line](#main-line-lesson).
+
+### Main line lesson
+
+- Each variation has a page such as `/openings/italian-game/evans-gambit`, with a board for playing its main line. The person plays the side that chose the opening, at the bottom, and the other side answers by itself. It uses no AI request.
+- The line starts with the most played way into the variation. After that comes the most played move that Stockfish rates Best or Good, or Stockfish's own choice where few people have played. It goes on to at least move 8 and ends with the person's move. `features/opening-lesson/` holds the rules, and nothing is written for a single opening.
+- The person can start right away, while the rest of the line is looked up.
+- Another move goes back, and a line names it: "1. a3 isn't the move in this line. Try another one." Never call it wrong, because it can be a good move.
+- "Show hint" draws the move as an arrow. "Start over" goes back to the first move. There are no explanations.
+- At the end it says how many moves the person found on the first try without a hint, with "Practice again".
+- When Lichess or Stockfish doesn't answer, the line ends early. A line says why, with "Try again", which carries on from there.
+- The board is the lesson's own, so the open game and the chat stay as they were.
+- From 1024px the text is beside the board, and below that under it.
 
 ### Side panel
 

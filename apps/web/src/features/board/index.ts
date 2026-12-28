@@ -2,6 +2,7 @@ export { getBoardState } from "./board-state";
 export { BoardPanel } from "./components/board-panel";
 export { FlipBoardButton } from "./components/flip-board-button";
 export { LineBoard, LineBoardFrame } from "./components/line-board";
+export { MoveBoard } from "./components/move-board";
 export { NewGameButton } from "./components/new-game-button";
 export { PositionBoard } from "./components/position-board";
 export { SidePicker } from "./components/side-picker";

@@ -1,11 +1,9 @@
 import {
   countGames,
   type OpeningGroup,
-  playMoves,
   rankByGames,
-  STARTING_FEN,
 } from "@checkpoint-chess/chess-core";
-import { ALL_RATINGS, findMoveStats } from "@/features/move-stats";
+import { lookUpGames } from "@/features/move-stats";
 import type { Ranking } from "./store";
 
 type RankOptions = {
@@ -26,12 +24,7 @@ export async function rankOpenings(
   let hasFailed = false;
 
   async function lookUp(moves: string[]) {
-    const position = playMoves(STARTING_FEN, moves).at(-1);
-    const stats = await findMoveStats(
-      position?.fenAfter ?? STARTING_FEN,
-      signal,
-      ALL_RATINGS,
-    );
+    const stats = await lookUpGames(moves, signal);
     hasFailed = stats === null;
     return stats;
   }
