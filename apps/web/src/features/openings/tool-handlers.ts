@@ -2,10 +2,14 @@ import type { ToolHandlers } from "@checkpoint-chess/ai";
 import { createOpeningBook, findOpening } from "@checkpoint-chess/chess-core";
 import { loadOpenings } from "./load-openings";
 import { getPracticeState, startPractice, stopPractice } from "./practice";
+import { usePracticeStore } from "./store";
 
 /** What the AI can do with opening practice. */
 export const openingToolHandlers = {
-  startOpeningPractice: async ({ opening, userSide }, { abortSignal }) => {
+  startOpeningPractice: async (
+    { opening, userSide, opponentPlay },
+    { abortSignal },
+  ) => {
     const lines = await loadOpenings(abortSignal);
     if (!lines.ok) {
       // Stopping it is not a problem to look into.
@@ -21,6 +25,8 @@ export const openingToolHandlers = {
       };
     }
 
+    // Left out, it stays the way the person set it.
+    if (opponentPlay) usePracticeStore.getState().setOpponentPlay(opponentPlay);
     startPractice(createOpeningBook(lines.value, name.value), userSide);
     return { ok: true, value: `Started practicing: ${name.value}` };
   },

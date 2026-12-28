@@ -2,7 +2,7 @@ import type { KnownMove } from "@checkpoint-chess/chess-core";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { hideMove, showMove, useBestMove } from "@/features/best-move";
 
-/** Points out the opening's next move on the board without playing it. */
+/** Points out the next move on the board without playing it. */
 export function HintButton({ move }: { move: KnownMove }) {
   const { canShow, arrow } = useBestMove();
   const isShown = arrow?.san === move.san;

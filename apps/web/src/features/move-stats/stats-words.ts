@@ -2,9 +2,7 @@ import type {
   MoveStats,
   MoveStatsProblem,
 } from "@checkpoint-chess/lichess/move-stats";
-
-/** With fewer games, one game more or less changes the percentages a lot. */
-const MIN_RELIABLE_GAMES = 100;
+import { MIN_RELIABLE_GAMES } from "./constants";
 
 const SMALLEST_SHOWN_SHARE = 0.01;
 

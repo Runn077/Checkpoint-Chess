@@ -6,6 +6,7 @@ import {
   finalEvaluation,
   noBetterThan,
   whiteShare,
+  winChance,
 } from "./evaluation";
 import { STARTING_FEN } from "./starting-fen";
 
@@ -87,4 +88,10 @@ describe("whiteShare", () => {
   it("is half when the score is even", () => {
     expect(whiteShare({ kind: "score", centipawns: 0 })).toBe(0.5);
   });
+});
+
+it("gives each side its own part of the chance to win", () => {
+  const evaluation: Evaluation = { kind: "score", centipawns: 120 };
+  expect(winChance(evaluation, "white")).toBeCloseTo(0.61);
+  expect(winChance(evaluation, "black")).toBeCloseTo(0.39);
 });

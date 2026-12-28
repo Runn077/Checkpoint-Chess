@@ -2,6 +2,7 @@ import {
   applyMove,
   createOpeningBook,
   createOpeningIndex,
+  positionKey,
   STARTING_FEN,
 } from "@checkpoint-chess/chess-core";
 import { describe, expect, it } from "vitest";
@@ -29,8 +30,44 @@ function play(moves: string): GameMove[] {
   });
 }
 
+const NO_MISTAKES = { metMistakes: new Map(), analyses: new Map() };
+
 function notesAfter(moves: string, aiSide: "white" | "black" = "black") {
-  return practiceNotes({ book: BOOK, names, moves: play(moves), aiSide });
+  return practiceNotes({
+    book: BOOK,
+    names,
+    moves: play(moves),
+    aiSide,
+    ...NO_MISTAKES,
+  });
+}
+
+/** 5... Nxd5 in the Italian Game, which 6. Nxf7 punishes. */
+const MISTAKE_LINE = "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5";
+
+/** The notes when the last move of MISTAKE_LINE was a common mistake. */
+function notesAfterMistake(answers: string, whiteLeads: number[]) {
+  const moves = play(`${MISTAKE_LINE} ${answers}`.trim());
+  const mistakeIndex = MISTAKE_LINE.split(" ").length - 1;
+  const mistake = moves[mistakeIndex];
+  if (!mistake) throw new Error("The mistake is missing.");
+  const fens = moves.slice(mistakeIndex).map(({ fenBefore }) => fenBefore);
+  return practiceNotes({
+    book: BOOK,
+    names,
+    moves,
+    aiSide: "black",
+    metMistakes: new Map([[positionKey(mistake.fenAfter), 0.46]]),
+    analyses: new Map(
+      fens.map((fen, index) => [
+        fen,
+        {
+          evaluation: { kind: "score", centipawns: whiteLeads[index] ?? 0 },
+          bestMove: index === 1 ? "g5f7" : "a2a3",
+        },
+      ]),
+    ),
+  }).map(({ text }) => text);
 }
 
 describe("practiceNotes", () => {
@@ -62,5 +99,29 @@ describe("practiceNotes", () => {
     ]);
     expect(notesAfter("e4 e5 d4 exd4")).toHaveLength(1);
     expect(notesAfter("e4 e5 d4 exd4 c3")).toEqual([]);
+  });
+});
+
+describe("practiceNotes about common mistakes", () => {
+  it("asks for the best reply, and doesn't blame the person for leaving", () => {
+    expect(notesAfterMistake("", [0])).toEqual([
+      "You played 5. exd5, and Black answered 5... Nxd5",
+      "5... Nxd5 is a common mistake: 46% of players make it here. Can you find the best reply?",
+    ]);
+  });
+
+  it("says how much a good reply gained, once it is answered", () => {
+    expect(notesAfterMistake("Nxf7", [0, 120])).toEqual([]);
+    expect(notesAfterMistake("Nxf7 Kxf7", [0, 120, 120])).toEqual([
+      "You played 6. Nxf7, and Black answered 6... Kxf7",
+      "6. Nxf7 punishes the mistake. Your chance to win went from 50% to 61%.",
+    ]);
+  });
+
+  it("says when there was a better reply, without giving it away", () => {
+    const [, verdict] = notesAfterMistake("O-O Be7", [0, 120, -40]);
+    expect(verdict).toContain("better reply than 6. O-O");
+    expect(verdict).toContain("61%");
+    expect(verdict).not.toContain("Nxf7");
   });
 });

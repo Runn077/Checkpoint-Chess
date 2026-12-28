@@ -21,9 +21,15 @@ const bookProgressSchema: z.ZodType<BookProgress> = z.discriminatedUnion(
   ],
 );
 
+/** How the AI's side plays during practice, in the order people see them. */
+export const OPPONENT_PLAYS = ["mainLine", "commonMistakes"] as const;
+
+export type OpponentPlay = (typeof OPPONENT_PLAYS)[number];
+
 /** The opening the user is practicing, and how the game compares to it. */
 export const practiceStateSchema = z.object({
   opening: z.string(),
+  opponentPlay: z.enum(OPPONENT_PLAYS),
   progress: bookProgressSchema,
 });
 

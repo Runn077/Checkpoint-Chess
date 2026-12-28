@@ -7,7 +7,7 @@ How we write and organize code. The main goal is that **a new feature can be add
 ```
 apps/web/src/
   app/              Routes only: page.tsx, layout.tsx, api/*/route.ts
-  features/         One folder per feature: accuracy, best-move, board, chat, elo-estimate, engine, evaluation, game-graph, history, import-game, move-stats, opening-tree, openings, player-games, rating-summary, ratings, top-moves
+  features/         One folder per feature: accuracy, best-move, board, chat, common-mistakes, elo-estimate, engine, evaluation, game-graph, history, import-game, move-stats, opening-tree, openings, player-games, rating-summary, ratings, top-moves
   lib/              Code that connects features, such as the AI tool handlers
 packages/
   chess-core/       Chess rules and game logic. No React, no network
@@ -212,7 +212,7 @@ Rules:
 - Handlers return a `Result<string>`. The chat shows the value, such as "Played 3. Bc4". The error text goes back to the AI, so write it to help the AI correct itself.
 - When the AI can't correct a problem, such as Stockfish not starting, return `{ ok: false, failure }` instead. The chat shows that text to the person with a "Try again" button.
 - Handlers may be async. The chat runs them one at a time, in order. Pass `abortSignal` to slow work so that Stop ends it.
-- The AI never chooses its own moves. Stockfish does, either through `playEngineMove` or by itself for the side set in "AI plays" (`features/engine/hooks/use-auto-play.ts`). During opening practice, the opening's known moves come first. Automatic moves cost no AI request and wait while a chat reply is running.
+- The AI never chooses its own moves. Stockfish does, either through `playEngineMove` or by itself for the side set in "AI plays" (`features/engine/hooks/use-auto-play.ts`). During opening practice, the opening's known moves come first, or common mistakes if the person chose those. Automatic moves cost no AI request and wait while a chat reply is running.
 - When the user does something outside the chat that the AI should know about, such as moving a piece, add it to their next message as data in `packages/ai/src/chat-data.ts`.
 - Opening moves come from the Lichess list in `apps/web/public/openings/`, never from the AI. The AI only explains them.
 - `toolInput` adds the AI's closing words to a tool, so a finished action doesn't need a second request. Leave it out when the AI must see the result before it can comment, as in `playEngineMove`.

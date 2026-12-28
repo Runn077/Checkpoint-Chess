@@ -14,7 +14,13 @@ it.each([
   ],
   [{ status: "finished" } as const, "The known moves have run out."],
 ])("tells the AI how the practice is going: $status", (progress, line) => {
-  expect(practiceContext({ opening: "Italian Game", progress })).toBe(
-    `Opening practice: Italian Game\n${line}`,
+  expect(
+    practiceContext({
+      opening: "Italian Game",
+      opponentPlay: "mainLine",
+      progress,
+    }),
+  ).toBe(
+    `Opening practice: Italian Game\nYour side plays: the main line\n${line}`,
   );
 });

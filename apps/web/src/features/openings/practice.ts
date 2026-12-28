@@ -8,7 +8,7 @@ export function startPractice(book: OpeningBook, userSide: "white" | "black") {
   const { resetBoard, setAiSide } = useGameStore.getState();
   resetBoard();
   setAiSide(userSide === "white" ? "black" : "white");
-  usePracticeStore.setState({ book });
+  usePracticeStore.setState({ book, metMistakes: new Map() });
 }
 
 /** Leaves the opening. The game carries on from where it is. */
@@ -18,10 +18,14 @@ export function stopPractice() {
 
 /** The practice in the form the AI receives it, or undefined if there is none. */
 export function getPracticeState(): PracticeState | undefined {
-  const { book } = usePracticeStore.getState();
+  const { book, opponentPlay } = usePracticeStore.getState();
   if (!book) return undefined;
   const { moves } = useGameStore.getState();
-  return { opening: book.name, progress: followBook(book, moves) };
+  return {
+    opening: book.name,
+    opponentPlay,
+    progress: followBook(book, moves),
+  };
 }
 
 /** Takes moves back until the game is in the opening again. */

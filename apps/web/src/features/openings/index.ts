@@ -3,7 +3,7 @@ export { OpeningName } from "./components/opening-name";
 export { OpeningsError } from "./components/openings-error";
 export { PracticeActions } from "./components/practice-actions";
 export { PracticePanel } from "./components/practice-panel";
-export { useKnownReply } from "./hooks/use-known-reply";
+export { useNextMove } from "./hooks/use-next-move";
 export { usePracticeNotes } from "./hooks/use-practice-notes";
 export { useOpeningIndexStore } from "./opening-index-store";
 export { getPracticeState, stopPractice } from "./practice";

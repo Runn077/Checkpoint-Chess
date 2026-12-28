@@ -87,3 +87,9 @@ export function whiteShare(evaluation: Evaluation): number {
   if (evaluation.winner === null) return 0.5;
   return evaluation.winner === "white" ? 1 : 0;
 }
+
+/** A side's chance to win, from 0 to 1. */
+export function winChance(evaluation: Evaluation, side: Side): number {
+  const share = whiteShare(evaluation);
+  return side === "white" ? share : 1 - share;
+}

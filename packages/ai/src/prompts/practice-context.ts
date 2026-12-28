@@ -1,9 +1,20 @@
 import type { BookProgress, KnownMove } from "@checkpoint-chess/chess-core";
-import type { PracticeState } from "../practice-state";
+import type { OpponentPlay, PracticeState } from "../practice-state";
+
+const OPPONENT_PLAY_WORDS: Record<OpponentPlay, string> = {
+  mainLine: "the main line",
+  commonMistakes:
+    "common mistakes where there are any, on purpose, for the user to punish",
+};
 
 /** Describes the opening practice to the AI. */
-export function practiceContext({ opening, progress }: PracticeState): string {
+export function practiceContext({
+  opening,
+  opponentPlay,
+  progress,
+}: PracticeState): string {
   return `Opening practice: ${opening}
+Your side plays: ${OPPONENT_PLAY_WORDS[opponentPlay]}
 ${describeProgress(progress)}`;
 }
 

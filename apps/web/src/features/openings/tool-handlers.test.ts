@@ -62,6 +62,20 @@ describe("opening practice", () => {
     expect(getPracticeState()?.progress.status).toBe("following");
   });
 
+  it("changes how the opponent plays only when asked to", async () => {
+    await openingToolHandlers.startOpeningPractice(
+      {
+        opening: "Italian Game",
+        userSide: "white",
+        opponentPlay: "commonMistakes",
+      },
+      { abortSignal: new AbortController().signal },
+    );
+    expect(getPracticeState()?.opponentPlay).toBe("commonMistakes");
+    await startPractice("Italian Game");
+    expect(getPracticeState()?.opponentPlay).toBe("commonMistakes");
+  });
+
   it("keeps the game when the opening is unknown", async () => {
     playMoves("d4");
     expect(await startPractice("Bongcloud")).toMatchObject({

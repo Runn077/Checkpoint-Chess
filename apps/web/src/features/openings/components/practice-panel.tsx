@@ -3,8 +3,14 @@
 
 import { IconButton } from "@checkpoint-chess/ui/components/icon-button";
 import { X } from "lucide-react";
+import { useGameStore } from "@/features/board";
+import { useMetMistakes } from "../hooks/use-met-mistakes";
 import { usePractice } from "../hooks/use-practice";
+import { hasMistake } from "../met-mistakes";
 import { stopPractice } from "../practice";
+import { MistakeProgress } from "./mistake-progress";
+import { MistakesError } from "./mistakes-error";
+import { OpponentPicker } from "./opponent-picker";
 import { PracticeProgress } from "./practice-progress";
 
 type PracticePanelProps = {
@@ -16,6 +22,10 @@ type PracticePanelProps = {
 /** Shows the opening being practiced. Without one it shows nothing. */
 export function PracticePanel({ onAsk, canAsk }: PracticePanelProps) {
   const practice = usePractice();
+  const metMistakes = useMetMistakes();
+  const isAfterMistake = useGameStore(({ moves }) =>
+    hasMistake(metMistakes, moves),
+  );
   if (!practice) return null;
 
   return (
@@ -31,7 +41,13 @@ export function PracticePanel({ onAsk, canAsk }: PracticePanelProps) {
           onClick={stopPractice}
         />
       </div>
-      <PracticeProgress {...practice} onAsk={onAsk} canAsk={canAsk} />
+      <OpponentPicker />
+      {practice.opponentPlay === "commonMistakes" && <MistakesError />}
+      {isAfterMistake ? (
+        <MistakeProgress metMistakes={metMistakes} />
+      ) : (
+        <PracticeProgress {...practice} onAsk={onAsk} canAsk={canAsk} />
+      )}
     </section>
   );
 }

@@ -326,10 +326,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Opening practice
 
 - It starts from the chat. A panel above the tabs names the opening and has a button to stop practicing.
-- The other side answers with the known move that has the most named lines after it.
+- "Opponent plays" in the panel is a segmented control with Main line, the default, and Common mistakes. The choice lasts through other openings, and the chat can set it too.
+- **Main line:** the other side answers with the known move that has the most named lines after it.
+- **Common mistakes:** the other side plays bad moves that many people play at the ratings in the [Elo filter](#variations), according to Lichess and Stockfish. `features/common-mistakes/` holds what counts as popular and bad. New mistakes come first, so starting over shows another one. Then the mistakes and the opening's moves come up as often as people play them. Without a mistake it plays the opening.
+  - The chat says how many players make the mistake and asks for the best reply. After the next answer it says what the reply did to the chance to win. A weaker reply can be undone to try again, and its note doesn't give the better move away.
+  - After a mistake, leaving the opening is fine, so the panel offers "Start over" instead of the known moves.
+  - If Lichess doesn't answer, the panel says so with "Try again", and the other side plays the main line meanwhile.
 - After a move that isn't known, Stockfish answers. The panel names up to three known moves, with "Try again", which goes back to the opening, and "Explain why". Only the explanation uses the AI.
 - The chat notes each of your moves with its answer in one `muted-foreground` line. It adds a sentence only when the game reaches a named variation, leaves the opening or runs out of known moves. These notes use no AI request.
-- "Show hint" under the AI's newest reply draws the opening's next move as an arrow, without playing it. That isn't always Stockfish's best move. It hides like the [best move](#best-move) arrow.
+- "Show hint" under the AI's newest reply draws the opening's next move as an arrow, without playing it. That isn't always Stockfish's best move. After a common mistake it draws Stockfish's best reply instead. It hides like the [best move](#best-move) arrow.
 - While the AI is paused, a line under its newest reply says so, with "Unpause AI" and, while known moves remain, "Play next move", which steps through the opening for both sides. Otherwise both are hidden, because the AI answers by itself.
 - When the known moves run out, Stockfish answers too. The panel offers to start over.
 - It lasts through undo, pause and new games. Stopping it keeps the game and the side the AI plays.

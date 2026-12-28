@@ -1,17 +1,22 @@
 import {
+  type AiSide,
   followBook,
   isAiTurn,
+  isGameOver,
   nameOpening,
   type OpeningBook,
   type OpeningNames,
 } from "@checkpoint-chess/chess-core";
 import type { GameMove } from "@/features/board";
+import { hasMistake } from "./met-mistakes";
+import { type Analyses, newMistakeNote, verdictNote } from "./mistake-notes";
 import {
   finishedNote,
   leftNote,
   movesNote,
   reachedNote,
 } from "./practice-words";
+import type { MetMistakes } from "./store";
 
 /** Something the app says about a move, or a line about what was played. */
 export type PracticeNote = { kind: "text" | "action"; text: string };
@@ -21,7 +26,10 @@ type PracticeGame = {
   /** Null while the openings aren't loaded. */
   names: OpeningNames | null;
   moves: GameMove[];
-  aiSide: Parameters<typeof isAiTurn>[1];
+  aiSide: AiSide;
+  /** The common mistakes the opponent made on purpose. */
+  metMistakes: MetMistakes;
+  analyses: Analyses;
 };
 
 /**
@@ -29,14 +37,19 @@ type PracticeGame = {
  * so it costs no AI request.
  */
 export function practiceNotes(game: PracticeGame): PracticeNote[] {
-  const { moves, aiSide } = game;
+  const { moves, aiSide, metMistakes, analyses } = game;
   const newest = moves.at(-1);
   if (!newest) return [];
 
   const comment = progressComment(game);
-  const comments = comment ? [comment] : [];
-  // The person's move gets its line once it is answered.
-  if (!isAiTurn(newest.fenBefore, aiSide)) return comments.map(asText);
+  if (!isAiTurn(newest.fenBefore, aiSide)) {
+    // The person's move gets its line and its verdict once it is answered,
+    // because Stockfish knows by then how good it was. Checkmate has no answer.
+    const verdict = isGameOver(newest.fenAfter)
+      ? verdictNote(metMistakes, moves, analyses)
+      : null;
+    return asTexts([verdict, comment]);
+  }
 
   const previous = moves.at(-2);
   const answered =
@@ -44,16 +57,27 @@ export function practiceNotes(game: PracticeGame): PracticeNote[] {
   const reached = reachedOpening(game, answered ? 2 : 1);
   return [
     { kind: "action", text: movesNote(newest, answered) },
-    ...(reached ? [reachedNote(reached)] : []).concat(comments).map(asText),
+    ...asTexts([
+      answered && verdictNote(metMistakes, moves.slice(0, -1), analyses),
+      reached && reachedNote(reached),
+      comment,
+      newMistakeNote(metMistakes, newest),
+    ]),
   ];
 }
 
 /** Says when the newest move leaves the opening or reaches its end. */
-function progressComment({ book, moves }: PracticeGame): string | null {
+function progressComment({
+  book,
+  moves,
+  metMistakes,
+}: PracticeGame): string | null {
   const newest = moves.at(-1);
   const progress = followBook(book, moves);
   const before = followBook(book, moves.slice(0, -1));
   if (!newest || progress.status === before.status) return null;
+  // Nobody has to play the opening's moves after a mistake.
+  if (hasMistake(metMistakes, moves)) return null;
   switch (progress.status) {
     case "following":
       return null;
@@ -76,6 +100,8 @@ function reachedOpening(
   return name !== nameBefore && name?.startsWith(book.name) ? name : null;
 }
 
-function asText(text: string): PracticeNote {
-  return { kind: "text", text };
+function asTexts(comments: (string | null)[]): PracticeNote[] {
+  return comments
+    .filter((comment) => comment !== null)
+    .map((text) => ({ kind: "text", text }));
 }

@@ -4,7 +4,8 @@
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useGameStore } from "@/features/board";
 import { requestNextMove, setIsPaused } from "@/features/engine";
-import { usePractice } from "../hooks/use-practice";
+import { useHintMove } from "../hooks/use-hint-move";
+import { usePracticeStore } from "../store";
 import { HintButton } from "./hint-button";
 
 /**
@@ -12,16 +13,13 @@ import { HintButton } from "./hint-button";
  * resume it or step through the opening. Without practice it shows nothing.
  */
 export function PracticeActions() {
-  const practice = usePractice();
+  const isPracticing = usePracticeStore((state) => state.book !== null);
+  const hint = useHintMove();
   const isPaused = useGameStore(
     ({ aiSide, isAiPaused }) => isAiPaused && aiSide !== "none",
   );
-  if (!practice) return null;
+  if (!isPracticing) return null;
 
-  const [knownMove] =
-    practice.progress.status === "following"
-      ? practice.progress.knownMoves
-      : [];
   return (
     <>
       {isPaused && (
@@ -34,8 +32,8 @@ export function PracticeActions() {
           </Button>
         </>
       )}
-      {knownMove && <HintButton move={knownMove} />}
-      {knownMove && isPaused && (
+      {hint && <HintButton move={hint} />}
+      {hint && isPaused && (
         <Button variant="secondary" onClick={requestNextMove}>
           Play next move
         </Button>

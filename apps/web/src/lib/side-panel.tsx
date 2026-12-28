@@ -10,7 +10,7 @@ import {
   getPracticeState,
   PracticeActions,
   PracticePanel,
-  useKnownReply,
+  useNextMove,
   usePracticeNotes,
 } from "@/features/openings";
 import { GAME_TABS } from "./game-tabs";
@@ -34,7 +34,8 @@ export function SidePanel() {
     getBoardState: getChatBoardState,
   });
   // One at a time: a reply is about the board it was sent, and it may move too.
-  useAutoPlay({ isOnHold: chat.isReplying, knownMove: useKnownReply() });
+  const { isChoosing, move } = useNextMove();
+  useAutoPlay({ isOnHold: chat.isReplying || isChoosing, knownMove: move });
   usePracticeNotes(chat.addNote);
 
   // A running reply is about the old game, so it must not move in the new one.
