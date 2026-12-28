@@ -1,6 +1,7 @@
 import type { PracticeState } from "@checkpoint-chess/ai";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useGameStore } from "@/features/board";
+import { useMoveStats } from "@/features/move-stats";
 import { tryAgain } from "../practice";
 import { nameMoves, whyQuestion } from "../practice-words";
 
@@ -12,17 +13,23 @@ type PracticeProgressProps = PracticeState & {
 /** Says how the practice is going, with what the person can do next. */
 export function PracticeProgress({
   opening,
+  opponentPlay,
   progress,
   onAsk,
   canAsk,
 }: PracticeProgressProps) {
   const startNewGame = useGameStore((state) => state.startNewGame);
+  const stats = useMoveStats(useGameStore((state) => state.fen));
+  const canMeetMistakes =
+    opponentPlay === "commonMistakes" && stats !== "unavailable";
 
   switch (progress.status) {
     case "following":
       return (
         <p role="status" className="text-muted-foreground">
-          Play the opening's moves.
+          {canMeetMistakes
+            ? "Play the opening's moves. The opponent makes a mistake once a common one comes up."
+            : "Play the opening's moves."}
         </p>
       );
     case "left": {

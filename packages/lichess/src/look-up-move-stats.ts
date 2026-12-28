@@ -1,4 +1,4 @@
-import { createQueue } from "@checkpoint-chess/shared";
+import { createQueue, withTimeLimit } from "@checkpoint-chess/shared";
 import { z } from "zod";
 import {
   type MoveStatsProblem,
@@ -65,7 +65,11 @@ export async function lookUpMoveStats(
 
   try {
     return await runNext(() =>
-      askLichess(`${EXPLORER_URL}?${query}`, token.data, abortSignal),
+      withTimeLimit(
+        (signal) => askLichess(`${EXPLORER_URL}?${query}`, token.data, signal),
+        LOOKUP_TIMEOUT_MS,
+        abortSignal,
+      ),
     );
   } catch (error) {
     // The browser stops a lookup when the board moves on. That's no problem.
@@ -79,14 +83,9 @@ async function askLichess(
   token: string,
   abortSignal: AbortSignal,
 ): Promise<MoveStatsResult> {
-  // It may have been stopped while it waited for its turn.
-  abortSignal.throwIfAborted();
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}`, "User-Agent": USER_AGENT },
-    signal: AbortSignal.any([
-      abortSignal,
-      AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
-    ]),
+    signal: abortSignal,
   });
   if (!response.ok) {
     console.error(`Lichess answered with status ${response.status}.`);

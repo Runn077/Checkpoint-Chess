@@ -8,7 +8,7 @@ export function MistakesError() {
 
   return (
     <div className="flex flex-col gap-1">
-      <p>The opponent plays the main line for now.</p>
+      <p>No common mistakes for now, so the opponent plays the main line.</p>
       <MoveStatsNote stats={stats} />
     </div>
   );

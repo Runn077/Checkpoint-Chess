@@ -1,4 +1,4 @@
-import { createQueue } from "@checkpoint-chess/shared";
+import { createQueue, withTimeLimit } from "@checkpoint-chess/shared";
 import type { ChesscomResult, PlayerGamesProblem } from "./player-games";
 
 const PLAYER_URL = "https://api.chess.com/pub/player";
@@ -37,19 +37,22 @@ export function askChesscom(
 ): Promise<unknown> {
   // Chess.com's addresses use the name in lower case.
   const url = `${PLAYER_URL}/${username.toLowerCase()}/games/${part}`;
-  return runNext(async () => {
-    // It may have been stopped while it waited for its turn.
-    abortSignal.throwIfAborted();
-    const response = await fetch(url, {
-      headers: { "User-Agent": USER_AGENT },
-      signal: AbortSignal.any([
-        abortSignal,
-        AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      ]),
-    });
-    if (!response.ok) throw new ChesscomError(response.status);
-    return response.json();
+  return runNext(() =>
+    withTimeLimit(
+      (signal) => fetchJson(url, signal),
+      REQUEST_TIMEOUT_MS,
+      abortSignal,
+    ),
+  );
+}
+
+async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(url, {
+    headers: { "User-Agent": USER_AGENT },
+    signal,
   });
+  if (!response.ok) throw new ChesscomError(response.status);
+  return response.json();
 }
 
 /** Runs a lookup, and turns what can go wrong into a problem to explain. */
