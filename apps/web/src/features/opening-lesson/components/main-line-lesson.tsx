@@ -1,4 +1,4 @@
-import { STARTING_FEN } from "@checkpoint-chess/chess-core";
+import { type PlayedMove, STARTING_FEN } from "@checkpoint-chess/chess-core";
 import { MoveBoard } from "@/features/board";
 import {
   EvaluationError,
@@ -8,6 +8,7 @@ import {
 import type { MainLine } from "../find-main-line";
 import { useLesson } from "../hooks/use-lesson";
 import type { Side } from "../sides";
+import { AnalysisButton } from "./analysis-button";
 import { LessonActions } from "./lesson-actions";
 import { LessonFrame } from "./lesson-frame";
 import { LessonStatus } from "./lesson-status";
@@ -20,6 +21,8 @@ type MainLineLessonProps = {
   side: Side;
   /** Carries on with the line where a lookup failed. */
   onRetryLine: () => void;
+  /** Takes the moves on the board to the analysis board. */
+  onAnalyze: (moves: PlayedMove[]) => void;
 };
 
 /** A board of its own for playing a variation's main line. */
@@ -27,6 +30,7 @@ export function MainLineLesson({
   line,
   side,
   onRetryLine,
+  onAnalyze,
 }: MainLineLessonProps) {
   const { progress, moveToFind, playMove, toggleHint, startOver } = useLesson(
     line.moves,
@@ -52,14 +56,20 @@ export function MainLineLesson({
         />
       }
       controls={
-        <LessonActions
-          moveToFind={moveToFind}
-          isHintShown={isHintShown}
-          isFinished={isFinished}
-          canStartOver={played.length > 0}
-          onToggleHint={toggleHint}
-          onStartOver={startOver}
-        />
+        <>
+          <LessonActions
+            moveToFind={moveToFind}
+            isHintShown={isHintShown}
+            isFinished={isFinished}
+            canStartOver={played.length > 0}
+            onToggleHint={toggleHint}
+            onStartOver={startOver}
+          />
+          <AnalysisButton
+            disabled={played.length === 0}
+            onAnalyze={() => onAnalyze(played)}
+          />
+        </>
       }
     >
       <LessonStatus

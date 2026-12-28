@@ -232,9 +232,10 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Show hint" draws the move as an arrow. "Start over" goes back to the first move. There are no explanations.
 - At the end it says how many moves the person found on the first try without a hint, with "Practice again".
 - When Lichess or Stockfish doesn't answer, the line ends early. A line says why, with "Try again", which carries on from there.
-- The board is the lesson's own, so the open game and the chat stay as they were.
+- The board is the lesson's own, so the open game and the chat stay as they were, until the person chooses "Analysis".
 - From 1024px the page is laid out like the board's: the lesson is in a side panel of the same width, its buttons are under the board, and the board has the same size. `BoardStack` holds the size for both. Below 1024px the page scrolls, with the name and the choice of lesson above the board and the rest under it.
 - The [evaluation bar](#evaluation-bar) is beside the board, in both lessons.
+- "Analysis", under the board, takes the moves so far to the board's page, at the same position and from the same side. There they are like an opened game: the arrow keys step back through them, and another move starts a [branch](#branches). The Moves tab is selected and the AI is paused. The button works at any point of a lesson, and a lesson has no analysis of its own. It asks first if there is a game to lose.
 
 ### Common mistakes lesson
 

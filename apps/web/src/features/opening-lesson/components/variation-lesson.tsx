@@ -8,7 +8,7 @@ import {
 } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { choosingSide, OpeningLoader } from "@/features/opening-catalog";
-import { Lesson } from "./lesson";
+import { type AnalyzeMoves, Lesson } from "./lesson";
 import { LessonMessage } from "./lesson-message";
 
 type VariationLessonProps = {
@@ -16,6 +16,7 @@ type VariationLessonProps = {
   openingSlug: string;
   /** The variation's name in the address, such as "evans-gambit". */
   variationSlug: string;
+  onAnalyze: AnalyzeMoves;
 };
 
 /** The page for learning one variation. */
@@ -26,15 +27,23 @@ export function VariationLesson(props: VariationLessonProps) {
       renderMessage={(message) => <LessonMessage>{message}</LessonMessage>}
     >
       {(opening) => (
-        <FoundVariation opening={opening} slug={props.variationSlug} />
+        <FoundVariation
+          opening={opening}
+          slug={props.variationSlug}
+          onAnalyze={props.onAnalyze}
+        />
       )}
     </OpeningLoader>
   );
 }
 
-type FoundVariationProps = { opening: OpeningGroup; slug: string };
+type FoundVariationProps = {
+  opening: OpeningGroup;
+  slug: string;
+  onAnalyze: AnalyzeMoves;
+};
 
-function FoundVariation({ opening, slug }: FoundVariationProps) {
+function FoundVariation({ opening, slug, onAnalyze }: FoundVariationProps) {
   // The same one each time, because a new one starts the lookups again.
   const variation = useMemo(
     () =>
@@ -53,6 +62,7 @@ function FoundVariation({ opening, slug }: FoundVariationProps) {
       openingName={opening.name}
       variation={variation}
       side={choosingSide(opening.moves)}
+      onAnalyze={onAnalyze}
     />
   );
 }

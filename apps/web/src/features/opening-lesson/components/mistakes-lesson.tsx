@@ -1,3 +1,4 @@
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { MoveBoard } from "@/features/board";
 import { LineEvaluationBar, usePositionAnalysis } from "@/features/evaluation";
@@ -5,6 +6,7 @@ import type { MainLine } from "../find-main-line";
 import { useMistakes } from "../hooks/use-mistakes";
 import { usePunishment } from "../hooks/use-punishment";
 import type { Side } from "../sides";
+import { AnalysisButton } from "./analysis-button";
 import { LessonActions } from "./lesson-actions";
 import { LessonFrame } from "./lesson-frame";
 import { LineError } from "./line-error";
@@ -18,6 +20,8 @@ type MistakesLessonProps = {
   side: Side;
   /** Carries on with the line where a lookup failed. */
   onRetryLine: () => void;
+  /** Takes the moves on the board to the analysis board. */
+  onAnalyze: (moves: PlayedMove[]) => void;
 };
 
 /** The variation's common mistakes, and a board for punishing one of them. */
@@ -25,6 +29,7 @@ export function MistakesLesson({
   line,
   side,
   onRetryLine,
+  onAnalyze,
 }: MistakesLessonProps) {
   const { mistakes, problem, isSearching, retry } = useMistakes(line, side);
   const lesson = usePunishment(side);
@@ -54,16 +59,24 @@ export function MistakesLesson({
         />
       }
       controls={
-        punishment && (
-          <LessonActions
-            moveToFind={moveToFind}
-            isHintShown={isHintShown}
-            isFinished={punishment.finalChance !== null}
-            canStartOver={moves.length > punishment.mistake.movesBefore.length}
-            onToggleHint={lesson.toggleHint}
-            onStartOver={() => lesson.start(punishment.mistake)}
+        <>
+          {punishment && (
+            <LessonActions
+              moveToFind={moveToFind}
+              isHintShown={isHintShown}
+              isFinished={punishment.finalChance !== null}
+              canStartOver={
+                moves.length > punishment.mistake.movesBefore.length
+              }
+              onToggleHint={lesson.toggleHint}
+              onStartOver={() => lesson.start(punishment.mistake)}
+            />
+          )}
+          <AnalysisButton
+            disabled={moves.length === 0}
+            onAnalyze={() => onAnalyze(moves)}
           />
-        )
+        </>
       }
     >
       {punishment && (

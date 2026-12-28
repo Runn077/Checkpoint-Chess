@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { VariationLesson } from "@/features/opening-lesson";
+import { LessonScreen } from "@/lib/lesson-screen";
 import { Navbar } from "@/lib/navbar";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default async function VariationPage({
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <Navbar />
       <main className="min-h-0 flex-1">
-        <VariationLesson openingSlug={opening} variationSlug={variation} />
+        <LessonScreen openingSlug={opening} variationSlug={variation} />
       </main>
     </div>
   );

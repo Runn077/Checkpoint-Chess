@@ -1,4 +1,4 @@
-import type { OpeningGroup } from "@checkpoint-chess/chess-core";
+import type { OpeningGroup, PlayedMove } from "@checkpoint-chess/chess-core";
 import { useState } from "react";
 import { useMainLine } from "../hooks/use-main-line";
 import type { Side } from "../sides";
@@ -6,15 +6,24 @@ import { LessonHeader, type LessonKind } from "./lesson-header";
 import { MainLineLesson } from "./main-line-lesson";
 import { MistakesLesson } from "./mistakes-lesson";
 
+/** Takes a lesson's moves to the analysis board, seen from a side. */
+export type AnalyzeMoves = (moves: PlayedMove[], side: Side) => void;
+
 type LessonProps = {
   openingName: string;
   variation: OpeningGroup;
   /** The side the person plays. */
   side: Side;
+  onAnalyze: AnalyzeMoves;
 };
 
 /** What there is to practice in a variation. All of it follows the main line. */
-export function Lesson({ openingName, variation, side }: LessonProps) {
+export function Lesson({
+  openingName,
+  variation,
+  side,
+  onAnalyze,
+}: LessonProps) {
   const [kind, setKind] = useState<LessonKind>("mainLine");
   const { line, retry } = useMainLine(variation, side);
   const ChosenLesson = kind === "mainLine" ? MainLineLesson : MistakesLesson;
@@ -28,7 +37,12 @@ export function Lesson({ openingName, variation, side }: LessonProps) {
         kind={kind}
         onKindChange={setKind}
       />
-      <ChosenLesson line={line} side={side} onRetryLine={retry} />
+      <ChosenLesson
+        line={line}
+        side={side}
+        onRetryLine={retry}
+        onAnalyze={(moves) => onAnalyze(moves, side)}
+      />
     </div>
   );
 }
