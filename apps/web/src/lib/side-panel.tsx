@@ -8,9 +8,10 @@ import { ChatPanel, useToolChat } from "@/features/chat";
 import { useAutoPlay } from "@/features/engine";
 import {
   getPracticeState,
-  NextMoveButton,
+  PracticeActions,
   PracticePanel,
-  usePracticeReply,
+  useKnownReply,
+  usePracticeNotes,
 } from "@/features/openings";
 import { GAME_TABS } from "./game-tabs";
 import { type PanelTab, PanelTabs } from "./panel-tabs";
@@ -33,7 +34,8 @@ export function SidePanel() {
     getBoardState: getChatBoardState,
   });
   // One at a time: a reply is about the board it was sent, and it may move too.
-  useAutoPlay({ isOnHold: chat.isReplying, ...usePracticeReply() });
+  useAutoPlay({ isOnHold: chat.isReplying, knownMove: useKnownReply() });
+  usePracticeNotes(chat.addNote);
 
   // A running reply is about the old game, so it must not move in the new one.
   // React pauses effects while another page hides the board, and a game can be
@@ -59,7 +61,7 @@ export function SidePanel() {
   const chatTab: PanelTab = {
     id: TABS.chat,
     label: "Chat",
-    content: <ChatPanel chat={chat} replyActions={<NextMoveButton />} />,
+    content: <ChatPanel chat={chat} replyActions={<PracticeActions />} />,
     // Switching tabs keeps an unsent message.
     isKeptMounted: true,
   };

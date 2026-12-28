@@ -22,7 +22,7 @@ export function EngineControls() {
         onClick={requestNextMove}
       />
       <IconButton
-        label={isPaused ? "Resume AI" : "Pause AI"}
+        label={isPaused ? "Unpause AI" : "Pause AI"}
         icon={
           isPaused ? <Play className="size-4" /> : <Pause className="size-4" />
         }

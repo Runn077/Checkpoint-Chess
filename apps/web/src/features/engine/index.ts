@@ -1,4 +1,4 @@
-export { requestNextMove } from "./auto-play";
+export { requestNextMove, setIsPaused } from "./auto-play";
 export { AutoPlayStatus } from "./components/auto-play-status";
 export { EngineControls } from "./components/engine-controls";
 export { StrengthPicker } from "./components/strength-picker";

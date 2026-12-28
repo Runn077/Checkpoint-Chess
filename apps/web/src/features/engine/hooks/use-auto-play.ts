@@ -3,12 +3,7 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  startAutoMove,
-  startKnownMove,
-  useFenToPlay,
-  useIsMoveRequested,
-} from "../auto-play";
+import { startAutoMove, startKnownMove, useFenToPlay } from "../auto-play";
 import { useAutoPlayStore } from "../store";
 
 type AutoPlayOptions = {
@@ -16,27 +11,19 @@ type AutoPlayOptions = {
   isOnHold: boolean;
   /** Played instead of Stockfish's choice, such as an opening's next move. */
   knownMove: string | null;
-  /** Holds only the AI's own moves. The person can still ask for one. */
-  isWaitingForPerson: boolean;
 };
 
 /** Moves on the AI's turn, or when the person asks for a move. */
-export function useAutoPlay({
-  isOnHold,
-  knownMove,
-  isWaitingForPerson,
-}: AutoPlayOptions) {
+export function useAutoPlay({ isOnHold, knownMove }: AutoPlayOptions) {
   const fen = useFenToPlay();
-  const isRequested = useIsMoveRequested();
-  const isHeld = isOnHold || (isWaitingForPerson && !isRequested);
   const hasFailed = useAutoPlayStore(({ failedFen }) => failedFen === fen);
 
   // A move, an undo or another side changes the position to play, and React
   // then cancels the search that no longer fits.
   useEffect(() => {
-    if (fen === null || isHeld || hasFailed) return;
+    if (fen === null || isOnHold || hasFailed) return;
     return knownMove === null
       ? startAutoMove(fen)
       : startKnownMove(fen, knownMove);
-  }, [fen, isHeld, hasFailed, knownMove]);
+  }, [fen, isOnHold, hasFailed, knownMove]);
 }

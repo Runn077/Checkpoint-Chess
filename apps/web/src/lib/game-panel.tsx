@@ -10,7 +10,7 @@ import { PanelTabs } from "./panel-tabs";
  * the chat. Opening practice starts from the chat, so it is left out too.
  */
 export function GamePanel() {
-  useAutoPlay({ isOnHold: false, knownMove: null, isWaitingForPerson: false });
+  useAutoPlay({ isOnHold: false, knownMove: null });
 
   return (
     <div className="flex size-full flex-col bg-card text-card-foreground">

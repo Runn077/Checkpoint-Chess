@@ -1,4 +1,8 @@
-import type { KnownMove } from "@checkpoint-chess/chess-core";
+import {
+  isWhiteMove,
+  type KnownMove,
+  type PlayedMove,
+} from "@checkpoint-chess/chess-core";
 
 /** Enough to choose from without filling the panel. */
 const MAX_NAMED_MOVES = 3;
@@ -19,4 +23,30 @@ export function whyQuestion(
   playedLabel: string,
 ): string {
   return `Why does the ${opening} play ${nameMoves(knownMoves)} here instead of ${playedLabel}?`;
+}
+
+/** Says what the AI's side played, and the person's move it answers, if any. */
+export function movesNote(
+  reply: PlayedMove,
+  answered: PlayedMove | null,
+): string {
+  const side = isWhiteMove(reply) ? "White" : "Black";
+  return answered
+    ? `You played ${answered.label}, and ${side} answered ${reply.label}`
+    : `${side} played ${reply.label}`;
+}
+
+export function reachedNote(opening: string): string {
+  return `This is the ${opening}.`;
+}
+
+export function leftNote(
+  opening: string,
+  { playedLabel, knownMoves }: { playedLabel: string; knownMoves: KnownMove[] },
+): string {
+  return `${playedLabel} leaves the ${opening}, which plays ${nameMoves(knownMoves)} here. You can try again or play on.`;
+}
+
+export function finishedNote({ label }: PlayedMove): string {
+  return `${label} was the last known move. Stockfish answers from here.`;
 }

@@ -1,7 +1,7 @@
 import type { PracticeState } from "@checkpoint-chess/ai";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useGameStore } from "@/features/board";
-import { stopPractice, tryAgain } from "../practice";
+import { tryAgain } from "../practice";
 import { nameMoves, whyQuestion } from "../practice-words";
 
 type PracticeProgressProps = PracticeState & {
@@ -54,12 +54,9 @@ export function PracticeProgress({
       return (
         <>
           <p role="status" className="text-success">
-            You reached the end of the known moves.
+            You reached the end of the known moves. Stockfish answers from here.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={stopPractice}>
-              Play on against Stockfish
-            </Button>
             <Button variant="secondary" onClick={startNewGame}>
               Start over
             </Button>

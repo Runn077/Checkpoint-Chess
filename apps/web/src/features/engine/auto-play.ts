@@ -22,12 +22,6 @@ export function useFenToPlay(): string | null {
   );
 }
 
-/** Whether the person asked for the next move and hasn't got it yet. */
-export function useIsMoveRequested(): boolean {
-  const requestedAfter = useAutoPlayStore((state) => state.requestedAfter);
-  return useGameStore(({ moves }) => moves === requestedAfter);
-}
-
 /** Has one move played for the side to move. */
 export function requestNextMove() {
   const { moves } = useGameStore.getState();

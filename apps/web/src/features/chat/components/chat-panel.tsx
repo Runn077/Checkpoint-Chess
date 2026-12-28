@@ -2,6 +2,7 @@
 "use client";
 
 import { type ReactNode, useRef, useState } from "react";
+import { chatEntries } from "../chat-entries";
 import type { ToolChat } from "../hooks/use-tool-chat";
 import { endsWithText } from "../message-parts";
 import { ChatError } from "./chat-error";
@@ -20,7 +21,8 @@ type ChatPanelProps = {
 
 /** The messages, with the message box always visible below them. */
 export function ChatPanel({ chat, replyActions }: ChatPanelProps) {
-  const { messages, sendText, retry, stop, isReplying, errorMessage } = chat;
+  const { messages, notes, sendText, retry, stop, isReplying, errorMessage } =
+    chat;
   const [draft, setDraft] = useState("");
   const messageBoxRef = useRef<HTMLTextAreaElement>(null);
 
@@ -51,7 +53,7 @@ export function ChatPanel({ chat, replyActions }: ChatPanelProps) {
           {messages.length === 0 ? (
             <EmptyChat onExampleSelect={handleExampleSelect} />
           ) : (
-            <MessageList messages={messages} />
+            <MessageList entries={chatEntries(messages, notes)} />
           )}
           {hasFinishedReply && (
             <div className="flex flex-wrap gap-2 empty:hidden">

@@ -162,7 +162,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - The game opens before its first move, with the Summary tab selected. The right arrow key steps through it from any tab. Stockfish rates the moves in the background, starting with the position on the board, so everything stays usable.
 - The board keeps its direction, because a pasted game doesn't say which side the person played.
 - It replaces the current game, stops a running chat reply and ends opening practice. A line in the popover warns when there is a game to lose.
-- The AI pauses, so it doesn't play into the game. It stays paused when the person tries another move. "Resume AI" plays on from there, and a new game ends the pause.
+- The AI pauses, so it doesn't play into the game. It stays paused when the person tries another move. "Unpause AI" plays on from there, and a new game ends the pause.
 - Clock times, comments and side variations are left out. Text that isn't one whole game stays in the box, with the reason under it. Only standard games from the normal starting position can be imported.
 - Each way to import only has to hand over the game's moves and the players' names. `lib/review-game.ts` does the rest.
 
@@ -327,9 +327,11 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - It starts from the chat. A panel above the tabs names the opening and has a button to stop practicing.
 - The other side answers with the known move that has the most named lines after it.
-- After a move that isn't known, the AI waits. The panel names up to three known moves, with "Try again" and "Explain why". Only the explanation uses the AI.
-- "Play next move" under the AI's newest reply plays the opening's next move for the person, and the AI answers as usual. It shows only while known moves remain.
-- When the known moves run out, the AI waits too. The panel offers to play on against Stockfish or start over.
+- After a move that isn't known, Stockfish answers. The panel names up to three known moves, with "Try again", which goes back to the opening, and "Explain why". Only the explanation uses the AI.
+- The chat notes each of your moves with its answer in one `muted-foreground` line. It adds a sentence only when the game reaches a named variation, leaves the opening or runs out of known moves. These notes use no AI request.
+- "Show hint" under the AI's newest reply draws the opening's next move as an arrow, without playing it. That isn't always Stockfish's best move. It hides like the [best move](#best-move) arrow.
+- While the AI is paused, a line under its newest reply says so, with "Unpause AI" and, while known moves remain, "Play next move", which steps through the opening for both sides. Otherwise both are hidden, because the AI answers by itself.
+- When the known moves run out, Stockfish answers too. The panel offers to start over.
 - It lasts through undo, pause and new games. Stopping it keeps the game and the side the AI plays.
 
 ### Chat
@@ -338,7 +340,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - AI messages are plain text across the full width, with no bubble or avatar.
 - Moves in AI text use Geist Mono. Selecting one shows that position on the board.
 - When the AI changes the board, show a small `muted-foreground` line such as "Played 3. Bc4". It sits in the message at the point where it happened.
-- Buttons for what to do next sit under the AI's newest reply, never under older ones, so they always fit the board. They are `secondary` and act without an AI request. `side-panel.tsx` lists them.
+- Buttons for what to do next sit under the AI's newest reply, never under older ones, so they always fit the board. They are `secondary` and act without an AI request. `side-panel.tsx` passes them to the chat.
 - Stream replies as they arrive. The send button becomes a stop button while the AI is replying.
 
 ## Motion

@@ -1,26 +1,20 @@
-import type { ChatMessage } from "@checkpoint-chess/ai";
-import { visibleParts } from "../message-parts";
+import type { ChatEntry } from "../chat-entries";
 
 type MessageListProps = {
-  messages: ChatMessage[];
+  entries: ChatEntry[];
 };
 
-export function MessageList({ messages }: MessageListProps) {
+export function MessageList({ entries }: MessageListProps) {
   return (
     <ul className="flex flex-col gap-4">
-      {messages.map((message) => (
-        <Message key={message.id} message={message} />
+      {entries.map((entry) => (
+        <Message key={entry.id} entry={entry} />
       ))}
     </ul>
   );
 }
 
-function Message({ message }: { message: ChatMessage }) {
-  const parts = visibleParts(message);
-  // The AI's message exists before its first words arrive.
-  if (parts.length === 0) return null;
-
-  const isFromUser = message.role === "user";
+function Message({ entry: { isFromUser, parts } }: { entry: ChatEntry }) {
   return (
     <li
       className={

@@ -3,7 +3,7 @@ import { isStaticToolUIPart, isTextUIPart } from "ai";
 
 export type MessagePart = ChatMessage["parts"][number];
 
-type VisiblePart = { kind: "text" | "action"; text: string };
+export type VisiblePart = { kind: "text" | "action"; text: string };
 
 /** What to show for a message: its words, and what each tool did. */
 export function visibleParts({ parts }: ChatMessage): VisiblePart[] {

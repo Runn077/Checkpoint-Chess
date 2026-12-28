@@ -8,8 +8,9 @@ import type {
 } from "@checkpoint-chess/ai";
 import { parseChatErrorCode } from "@checkpoint-chess/ai/chat-error";
 import { DefaultChatTransport } from "ai";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { boardChanges } from "../board-changes";
+import type { ChatNote } from "../chat-entries";
 import { createUserMessage } from "../create-user-message";
 import { ERROR_MESSAGES } from "../error-messages";
 import {
@@ -38,6 +39,7 @@ export type ToolChat = ReturnType<typeof useToolChat>;
 
 /** A conversation with an AI that can use our tools. */
 export function useToolChat({ toolHandlers, getBoardState }: ToolChatOptions) {
+  const [notes, setNotes] = useState<ChatNote[]>([]);
   /** The moves the AI knows about, because it was told or played them. */
   const knownMovesRef = useRef<MoveRecord[]>([]);
   /** Ends when the newest tool call is done. */
@@ -93,6 +95,11 @@ export function useToolChat({ toolHandlers, getBoardState }: ToolChatOptions) {
     return chat.sendMessage(createUserMessage(text, changes));
   }
 
+  /** Shows something from the app in the chat, without asking the AI. */
+  function addNote(parts: ChatNote["parts"]) {
+    setNotes((before) => [...before, { messageCount: messages.length, parts }]);
+  }
+
   /** Tries again after an error. */
   function retry() {
     stopToolsRef.current = new AbortController();
@@ -114,6 +121,8 @@ export function useToolChat({ toolHandlers, getBoardState }: ToolChatOptions) {
 
   return {
     messages,
+    notes,
+    addNote,
     sendText,
     retry,
     stop,

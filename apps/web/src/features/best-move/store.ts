@@ -20,20 +20,21 @@ export const useBestMoveStore = create<BestMoveStore>(() => ({ asked: null }));
 
 /** Points out the best move in the position on the board. */
 export function showBestMove() {
-  ask(null);
+  showMove(null);
+}
+
+/** Points out a move in standard notation, or the best one for null. */
+export function showMove(san: string | null) {
+  const { moves } = useGameStore.getState();
+  useBestMoveStore.setState({ asked: { after: moves, san } });
 }
 
 /** Points out a move, or plays it for the person if it is already pointed out. */
 export function showOrPlayMove({ san }: PlayedMove, isShown: boolean) {
   if (isShown) useGameStore.getState().playMove(san);
-  else ask(san);
+  else showMove(san);
 }
 
 export function hideMove() {
   useBestMoveStore.setState({ asked: null });
-}
-
-function ask(san: string | null) {
-  const { moves } = useGameStore.getState();
-  useBestMoveStore.setState({ asked: { after: moves, san } });
 }
