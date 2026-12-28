@@ -7,7 +7,7 @@ import {
   type PlayedMove,
   STARTING_FEN,
 } from "@checkpoint-chess/chess-core";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { type BoardArrow, boardTheme, themedArrows } from "../board-theme";
 import { PIECE_MOVE_MS } from "../constants";
@@ -57,6 +57,7 @@ export function MoveBoard({
   const { selectedSquare, targets, selectSquare, clickSquare } =
     usePieceSelection({ moves, canMove, onMove, onSelectNothing });
   const isReducedMotion = useReducedMotion();
+  const boardId = useId();
   const { returningPiece } = shown;
   const lastMove = shown.moves.at(-1);
   const highlights = squareHighlights({ lastMove, selectedSquare, targets });
@@ -83,6 +84,9 @@ export function MoveBoard({
           <Chessboard
             options={{
               ...boardTheme,
+              // The library measures its squares by id. The game's hidden board
+              // would otherwise be measured instead, and pieces would jump.
+              id: boardId,
               pieces: boardPieces,
               position: lastMove?.fenAfter ?? STARTING_FEN,
               boardOrientation: side,
