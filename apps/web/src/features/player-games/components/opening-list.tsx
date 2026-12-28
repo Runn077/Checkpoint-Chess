@@ -32,7 +32,7 @@ export function OpeningList({
       </h3>
       {/* As tall as the first openings, so the games below stay in place when
           these load. */}
-      <div className="min-h-70">
+      <div className="min-h-120">
         {isLoading && (
           <p className="py-2 text-muted-foreground text-sm">Loading</p>
         )}

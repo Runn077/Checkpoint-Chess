@@ -1,3 +1,4 @@
+import { usualMoves } from "@checkpoint-chess/chess-core";
 import type { PlayerGame } from "@checkpoint-chess/chesscom/player-games";
 import { type OpeningRole, openingRole } from "./opening-role";
 import { winRate } from "./player-stats";
@@ -14,6 +15,8 @@ export type OpeningResult = OpeningChoice & {
   gameCount: number;
   /** From 0 to 1, or null if there are too few games. */
   winRate: number | null;
+  /** The moves that these games most often start with, such as "e4 e6 d4". */
+  usualLine: string;
 };
 
 const SEPARATOR = ":";
@@ -44,6 +47,7 @@ export function openingResults(
       ...choice,
       gameCount: games.length,
       winRate: winRate(games),
+      usualLine: usualMoves(games.map(({ pgn }) => pgn)).join(" "),
     }))
     .sort((a, b) => b.gameCount - a.gameCount || a.name.localeCompare(b.name));
 }

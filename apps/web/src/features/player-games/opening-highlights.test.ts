@@ -7,7 +7,7 @@ function opening(
   gameCount: number,
   winRate: number | null,
 ): OpeningResult {
-  return { side: "white", name, gameCount, winRate };
+  return { side: "white", name, gameCount, winRate, usualLine: "e4 e5" };
 }
 
 function namesOf(openings: OpeningResult[]) {

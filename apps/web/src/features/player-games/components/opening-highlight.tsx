@@ -1,5 +1,6 @@
 import { NO_HIGHLIGHT_WORDS, REST_WORDS } from "../game-words";
 import type { OpeningResult } from "../openings";
+import { OpeningBoardFrame } from "./opening-board";
 import { OpeningRow } from "./opening-row";
 
 type OpeningHighlightProps = {
@@ -32,12 +33,15 @@ export function OpeningHighlight({
           />
         </div>
       ) : (
-        // Two lines like the opening, so the page keeps its height.
-        <div className="py-2">
-          <p>–</p>
-          <p className="text-muted-foreground">
-            {isLoading ? REST_WORDS.loading : NO_HIGHLIGHT_WORDS}
-          </p>
+        // As tall as the opening, so the page keeps its height.
+        <div className="flex items-center gap-3 py-2">
+          <OpeningBoardFrame />
+          <div>
+            <p>–</p>
+            <p className="text-muted-foreground">
+              {isLoading ? REST_WORDS.loading : NO_HIGHLIGHT_WORDS}
+            </p>
+          </div>
         </div>
       )}
     </div>

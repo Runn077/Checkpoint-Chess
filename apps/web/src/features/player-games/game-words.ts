@@ -151,7 +151,8 @@ export function openingResultWords({
 }: OpeningResult): string {
   const games = `${countWords(gameCount)} ${gameCount === 1 ? "game" : "games"}`;
   const details = [`As ${SIDE_WORDS[side]}`, games];
-  if (winRate !== null) details.push(`${rateWords(winRate)} won`);
+  // The space keeps both words on one line in a narrow box.
+  if (winRate !== null) details.push(`${rateWords(winRate)}\u00a0won`);
   return details.join(" · ");
 }
 

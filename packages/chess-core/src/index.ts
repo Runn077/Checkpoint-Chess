@@ -1,5 +1,6 @@
 export { AI_SIDES, type AiSide, isAiTurn, isGameOver } from "./ai-side";
 export { applyMove, type Move, type PlayedMove } from "./apply-move";
+export { type BoardSquare, boardSquares } from "./board-squares";
 export { type CapturedPiece, capturedPiece } from "./captured-piece";
 export {
   describePosition,
@@ -44,6 +45,7 @@ export {
 export { type OpeningLine, parseOpenings } from "./openings/parse-openings";
 export { type PlayedCounts, popularMoves } from "./openings/popular-moves";
 export { positionKey } from "./openings/position-key";
+export { usualMoves } from "./openings/usual-moves";
 export {
   shortVariationName,
   type Variation,
