@@ -11,11 +11,12 @@ import { findMistakes, opponentTurns } from "./find-mistakes";
 vi.mock("@/features/common-mistakes", () => ({ findPopularReplies: vi.fn() }));
 vi.mock("@/features/evaluation", () => ({ analyzePosition: vi.fn() }));
 vi.mock("@/features/move-stats", () => ({
-  ALL_RATINGS: { lowest: 0, highest: 2500 },
   findMoveStats: vi.fn(),
 }));
 
 const { signal } = new AbortController();
+const RATINGS = { lowest: 1000, highest: 1200 } as const;
+const SEARCH = { side: "black", ratings: RATINGS, signal } as const;
 const MOVES = playMoves(STARTING_FEN, ["e4", "e5", "Nf3", "Nc6", "Bc4"]);
 const TURN = { movesBefore: [], fen: STARTING_FEN };
 
@@ -51,17 +52,28 @@ describe("findMistakes", () => {
       replyOf("e4", {}),
       replyOf("f3", { rating: "mistake", isMistake: true }),
     ]);
-    expect(await findMistakes(TURN, "black", signal)).toMatchObject({
+    expect(await findMistakes(TURN, SEARCH)).toMatchObject({
       ok: true,
       value: [{ move: { san: "f3" }, rating: "mistake", chanceBefore: 0.5 }],
     });
+  });
+
+  it("counts only the players with the chosen ratings", async () => {
+    vi.mocked(findPopularReplies).mockResolvedValue([]);
+    await findMistakes(TURN, SEARCH);
+    expect(findMoveStats).toHaveBeenCalledWith(STARTING_FEN, signal, RATINGS);
+    expect(findPopularReplies).toHaveBeenCalledWith(
+      STARTING_FEN,
+      signal,
+      RATINGS,
+    );
   });
 
   it("doesn't pass over a move that Stockfish couldn't check", async () => {
     vi.mocked(findPopularReplies).mockResolvedValue([
       replyOf("e4", { rating: null }),
     ]);
-    expect(await findMistakes(TURN, "black", signal)).toEqual({
+    expect(await findMistakes(TURN, SEARCH)).toEqual({
       ok: false,
       problem: "noEngine",
     });
@@ -69,7 +81,7 @@ describe("findMistakes", () => {
 
   it("says when Lichess didn't answer", async () => {
     vi.mocked(findMoveStats).mockResolvedValue(null);
-    expect(await findMistakes(TURN, "black", signal)).toEqual({
+    expect(await findMistakes(TURN, SEARCH)).toEqual({
       ok: false,
       problem: "noStats",
     });

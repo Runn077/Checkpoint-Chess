@@ -31,7 +31,7 @@ export function MistakeList({
               <MistakeRow
                 key={mistake.move.fenAfter}
                 mistake={mistake}
-                isSelected={mistake.move === selected?.move}
+                isSelected={mistake.move.fenAfter === selected?.move.fenAfter}
                 onSelect={() => onSelect(mistake)}
               />
             ))}
@@ -42,7 +42,7 @@ export function MistakeList({
         {isSearching && "Looking for common mistakes"}
         {isComplete &&
           mistakes.length === 0 &&
-          "No common mistakes here. Most people play this line well."}
+          "No common mistakes here at these ratings. Players either do well in this line or rarely reach it."}
       </p>
     </div>
   );

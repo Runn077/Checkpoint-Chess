@@ -2,6 +2,7 @@ import type { PlayedMove } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { MoveBoard } from "@/features/board";
 import { LineEvaluationBar, usePositionAnalysis } from "@/features/evaluation";
+import { RatingFilter, useMoveStatsStore } from "@/features/move-stats";
 import type { MainLine } from "../find-main-line";
 import { useMistakes } from "../hooks/use-mistakes";
 import { usePunishment } from "../hooks/use-punishment";
@@ -31,7 +32,12 @@ export function MistakesLesson({
   onRetryLine,
   onAnalyze,
 }: MistakesLessonProps) {
-  const { mistakes, problem, isSearching, retry } = useMistakes(line, side);
+  const ratings = useMoveStatsStore((state) => state.ratingRange);
+  const { mistakes, problem, isSearching, retry } = useMistakes(
+    line,
+    side,
+    ratings,
+  );
   const lesson = usePunishment(side);
   const { punishment, moveToFind } = lesson;
   const isHintShown = punishment?.isHintShown ?? false;
@@ -91,6 +97,7 @@ export function MistakesLesson({
           )}
         </>
       )}
+      <RatingFilter />
       <MistakeList
         mistakes={mistakes}
         selected={punishment?.mistake ?? null}

@@ -3,9 +3,10 @@ import {
   type PlayedMove,
   winChance,
 } from "@checkpoint-chess/chess-core";
+import type { RatingRange } from "@checkpoint-chess/lichess/move-stats";
 import { findPopularReplies } from "@/features/common-mistakes";
 import { analyzePosition } from "@/features/evaluation";
-import { ALL_RATINGS, findMoveStats } from "@/features/move-stats";
+import { findMoveStats } from "@/features/move-stats";
 import type { LineProblem } from "./choose-main-move";
 import type { MainLine } from "./find-main-line";
 import { isTurnOf, type Side } from "./sides";
@@ -43,18 +44,25 @@ export function opponentTurns(
   );
 }
 
+type MistakeSearch = {
+  /** The side that punishes the mistakes. */
+  side: Side;
+  /** The players whose games count. */
+  ratings: RatingRange;
+  signal: AbortSignal;
+};
+
 /** The common mistakes in one position, most played first. */
 export async function findMistakes(
   { movesBefore, fen }: OpponentTurn,
-  side: Side,
-  signal: AbortSignal,
+  { side, ratings, signal }: MistakeSearch,
 ): Promise<FoundMistakes> {
   // Both answers are kept, so asking here only tells who didn't answer.
-  const stats = await findMoveStats(fen, signal, ALL_RATINGS);
+  const stats = await findMoveStats(fen, signal, ratings);
   if (!stats) return { ok: false, problem: "noStats" };
   const before = await analyzePosition(fen, signal);
   if (!before) return { ok: false, problem: "noEngine" };
-  const replies = await findPopularReplies(fen, signal, ALL_RATINGS);
+  const replies = await findPopularReplies(fen, signal, ratings);
   if (!replies) return { ok: false, problem: "noEngine" };
 
   const chanceBefore = winChance(before.evaluation, side);

@@ -207,7 +207,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Openings page
 
 - `/openings` shows the openings as cards, in one to three columns. It starts with 24, and "Show more" adds 24. The sorting and the search cover all of them, and changing either starts at 24 again. It uses no AI request and no Stockfish.
-- No opening is written into the code. Names and moves come from the Lichess list in `apps/web/public/openings/`, and the order from how many Lichess games reached each one. Players of all ratings count, whatever the [Elo filter](#variations) says, so these pages have no filter. `chess-core/src/openings/opening-groups.ts` holds what counts as one opening, and `rank-by-games.ts` how the most played are found with few lookups.
+- No opening is written into the code. Names and moves come from the Lichess list in `apps/web/public/openings/`, and the order from how many Lichess games reached each one. Players of all ratings count, whatever the [Elo filter](#variations) says, so these pages have no filter. Only the [common mistakes](#common-mistakes-lesson) follow it. `chess-core/src/openings/opening-groups.ts` holds what counts as one opening, and `rank-by-games.ts` how the most played are found with few lookups.
 - A gambit's accepted and declined lines belong to the gambit, so the Queen's Gambit is one opening.
 - A card has a small board, the name, the moves and the number of games. The board is seen from the side whose move makes it this opening.
 - "Top", the default, sorts by the number of games, and "Alphabetical" by name. An arrow button beside them turns the order around: down for the most played or Z first, up for the least played or A first. Choosing a sorting starts with the most played or with A.
@@ -240,8 +240,9 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 ### Common mistakes lesson
 
 - "Common mistakes", beside "Main line" on a variation's page, lists bad moves that many people play against this variation. The person chooses one, the opponent plays it, and the person punishes it. It uses no AI request, and nothing is written for a single opening.
-- It looks at each of the opponent's turns in the main line, from where the variation starts. What counts as popular and bad is the same as in [opening practice](#opening-practice), but players of all ratings count. Rare moves and small slips are left out.
-- A row shows the move, its [rating](#move-ratings) and how many players make it. The rows come one by one in the order of the line, so none of them moves. Some variations have no common mistake, and one sentence says so.
+- It looks at each of the opponent's turns in the main line, from where the variation starts. What counts as popular and bad is the same as in [opening practice](#opening-practice), and it counts the players in the same [Elo filter](#variations). Rare moves and small slips are left out.
+- "Elo" above the list is that filter. It is one choice for the whole app, so changing it here also changes the Openings tab. A change looks for the mistakes again, and the one on the board stays. The main line doesn't follow it, because it teaches the best moves.
+- A row shows the move, its [rating](#move-ratings) and how many players make it. The rows come one by one in the order of the line, so none of them moves. Some variations have no common mistake at some ratings, or too few games to tell, and one sentence says so.
 - Any move that Stockfish rates Best or Good counts. Before a close call is turned down, Stockfish looks at it for about a second longer, because the short search can undervalue a strong move. A weaker one goes back, and a line says that there is a better move. The opponent defends with Stockfish's best moves.
 - It ends after three good moves, or at checkmate if that can be forced soon. Then it says how the chance to win changed and how many moves the person found on the first try without a hint.
 - "Show hint", "Start over" and "Practice again" work as in the main line. There are no explanations.
