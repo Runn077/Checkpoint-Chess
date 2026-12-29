@@ -1,5 +1,9 @@
 import { SegmentedControl } from "@checkpoint-chess/ui/components/segmented-control";
-import { BackLink, openingPath } from "@/features/opening-catalog";
+import {
+  BackLink,
+  openingPath,
+  type PlayRole,
+} from "@/features/opening-catalog";
 import type { Side } from "../sides";
 
 export type LessonKind = "mainLine" | "mistakes";
@@ -12,6 +16,7 @@ const KIND_OPTIONS = [
 type LessonHeaderProps = {
   openingName: string;
   variationName: string;
+  role: PlayRole;
   side: Side;
   kind: LessonKind;
   onKindChange: (kind: LessonKind) => void;
@@ -21,16 +26,18 @@ type LessonHeaderProps = {
 export function LessonHeader({
   openingName,
   variationName,
+  role,
   side,
   kind,
   onKindChange,
 }: LessonHeaderProps) {
   return (
     <div className="flex flex-col gap-4 border-border px-4 pt-4 text-sm lg:col-start-2 lg:border-l">
-      <BackLink href={openingPath(openingName)}>All variations</BackLink>
+      <BackLink href={openingPath(openingName, role)}>All variations</BackLink>
       <div className="flex flex-col gap-1">
         <h1 className="font-semibold text-2xl text-heading">{variationName}</h1>
         <p className="text-muted-foreground">
+          {role === "against" && "Against the "}
           {openingName}. You play {side === "white" ? "White" : "Black"}.
         </p>
       </div>

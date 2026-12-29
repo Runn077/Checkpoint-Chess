@@ -7,7 +7,11 @@ import {
   openingSlug,
 } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
-import { choosingSide, OpeningLoader } from "@/features/opening-catalog";
+import {
+  OpeningLoader,
+  sideToPlay,
+  usePlayRole,
+} from "@/features/opening-catalog";
 import { type AnalyzeMoves, Lesson } from "./lesson";
 import { LessonMessage } from "./lesson-message";
 
@@ -44,6 +48,7 @@ type FoundVariationProps = {
 };
 
 function FoundVariation({ opening, slug, onAnalyze }: FoundVariationProps) {
+  const role = usePlayRole();
   // The same one each time, because a new one starts the lookups again.
   const variation = useMemo(
     () =>
@@ -61,7 +66,8 @@ function FoundVariation({ opening, slug, onAnalyze }: FoundVariationProps) {
     <Lesson
       openingName={opening.name}
       variation={variation}
-      side={choosingSide(opening.moves)}
+      role={role}
+      side={sideToPlay(opening.moves, role)}
       onAnalyze={onAnalyze}
     />
   );

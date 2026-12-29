@@ -4,14 +4,21 @@ import {
 } from "@checkpoint-chess/chess-core";
 import { useMemo } from "react";
 import { LineBoard } from "@/features/board";
-import { choosingSide, lineWords } from "../line-words";
+import { usePlayRole } from "../hooks/use-play-role";
+import { lineWords } from "../line-words";
+import { sideToPlay } from "../play-role";
+import { AnswerList } from "./answer-list";
+import { RolePicker } from "./role-picker";
 import { VariationList } from "./variation-list";
+import { VariationSection } from "./variation-section";
 
 /** An opening's name and position, with its variations below. */
 export function OpeningDetails({ opening }: { opening: OpeningGroup }) {
   // The same list each time, because a new one starts the lookups again.
   const variations = useMemo(() => groupVariations(opening), [opening]);
-  const side = choosingSide(opening.moves);
+  const role = usePlayRole();
+  const side = sideToPlay(opening.moves, role);
+  const List = role === "learn" ? VariationList : AnswerList;
 
   return (
     <>
@@ -26,28 +33,18 @@ export function OpeningDetails({ opening }: { opening: OpeningGroup }) {
           </p>
         </div>
       </div>
-      <section
-        aria-labelledby="variations-heading"
-        className="flex flex-col gap-4"
-      >
-        <h2
-          id="variations-heading"
-          className="font-semibold text-heading text-xl"
-        >
-          Variations
-        </h2>
-        {variations.length === 0 ? (
+      {variations.length === 0 ? (
+        <VariationSection heading="Variations">
           <p className="text-muted-foreground text-sm">
             This opening has no named variations.
           </p>
-        ) : (
-          <VariationList
-            openingName={opening.name}
-            variations={variations}
-            side={side}
-          />
-        )}
-      </section>
+        </VariationSection>
+      ) : (
+        <>
+          <RolePicker openingName={opening.name} role={role} />
+          <List opening={opening} variations={variations} />
+        </>
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import type { OpeningGroup, PlayedMove } from "@checkpoint-chess/chess-core";
 import { useState } from "react";
+import type { PlayRole } from "@/features/opening-catalog";
 import { useMainLine } from "../hooks/use-main-line";
 import type { Side } from "../sides";
 import { LessonHeader, type LessonKind } from "./lesson-header";
@@ -12,6 +13,7 @@ export type AnalyzeMoves = (moves: PlayedMove[], side: Side) => void;
 type LessonProps = {
   openingName: string;
   variation: OpeningGroup;
+  role: PlayRole;
   /** The side the person plays. */
   side: Side;
   onAnalyze: AnalyzeMoves;
@@ -21,6 +23,7 @@ type LessonProps = {
 export function Lesson({
   openingName,
   variation,
+  role,
   side,
   onAnalyze,
 }: LessonProps) {
@@ -33,6 +36,7 @@ export function Lesson({
       <LessonHeader
         openingName={openingName}
         variationName={variation.name}
+        role={role}
         side={side}
         kind={kind}
         onKindChange={setKind}

@@ -221,11 +221,15 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Each opening has a page such as `/openings/italian-game`, with its board and moves at the top and its variations below.
 - The variations are cards like the openings', with the same order, loading and errors. The 12 most played show first, and "Show all" adds the rest, which have no number of games.
 - Finer lines count towards their variation, so the page isn't a list of hundreds.
+- "Learn it", the default, and "Play against it" above the variations choose the person's side in the lessons: the one that chose the opening, or the other one. The boards turn to that side. The address keeps the choice, as in `?play=against`. An opening without variations has no lessons, so it has no such choice.
+- "Play against it" has two groups, so the page needs no labels on its cards. "Ways you can answer as Black" has the variations that the person's own move leads to, and "What White might play" the ones the opponent's move leads to. The colors follow the opening.
+- The answers are only those where Stockfish rates each of the person's moves after the opening Best or Good. Best come first, then the most played. The cards don't show the rating, because the group already says that they are good. `features/opening-catalog/rate-answer.ts` and `good-answers.ts` hold the rules.
+- The groups appear once the common answers are checked, with empty cards until then, so no card moves. "Show less common ones" adds the others to the end of both groups. Without a good answer, one sentence says so, and without anything for the opponent, the second group is left out. When Stockfish doesn't answer, a line says that some answers are missing, with "Try again".
 - Selecting a variation opens its lessons: the [main line](#main-line-lesson) first, and its [common mistakes](#common-mistakes-lesson).
 
 ### Main line lesson
 
-- Each variation has a page such as `/openings/italian-game/evans-gambit`, with a board for playing its main line. The person plays the side that chose the opening, at the bottom, and the other side answers by itself. It uses no AI request.
+- Each variation has a page such as `/openings/italian-game/evans-gambit`, with a board for playing its main line. The person plays the side that chose the opening, or the other one with ["Play against it"](#opening-page), at the bottom, and the other side answers by itself. It uses no AI request.
 - The line starts with the most played way into the variation. After that comes the most played move that Stockfish rates Best or Good, or Stockfish's own choice where few people have played. It goes on to at least move 8 and ends with the person's move. `features/opening-lesson/` holds the rules, and nothing is written for a single opening.
 - The person can start right away, while the rest of the line is looked up.
 - Another move goes back, and a line names it: "1. a3 isn't the move in this line. Try another one." Never call it wrong, because it can be a good move.
