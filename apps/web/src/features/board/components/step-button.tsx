@@ -6,17 +6,20 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { type Hold, repeatWhileHeld, type StepAction } from "../hold-step";
-import { useGameStore } from "../store";
+import {
+  type Hold,
+  repeatWhileHeld,
+  type StepAction,
+  type TakeStep,
+} from "../hold-step";
 
 type StepButtonProps = Pick<
   ComponentProps<typeof IconButton>,
   "label" | "icon" | "disabled"
-> & { action: StepAction };
+> & { action: StepAction; takeStep: TakeStep };
 
 /** Undoes or redoes with a press, and keeps going while it is held. */
-export function StepButton({ action, ...props }: StepButtonProps) {
-  const step = useGameStore((state) => state[action]);
+export function StepButton({ action, takeStep, ...props }: StepButtonProps) {
   const holdRef = useRef<Hold | null>(null);
 
   useEffect(() => {
@@ -37,14 +40,14 @@ export function StepButton({ action, ...props }: StepButtonProps) {
   function handlePointerDown(event: PointerEvent) {
     if (!event.isPrimary || event.button !== 0) return;
     holdRef.current?.stop();
-    holdRef.current = repeatWhileHeld(action);
+    holdRef.current = repeatWhileHeld(action, takeStep);
   }
 
   function handleClick(event: MouseEvent) {
     // Letting go after holding is a click too, but the steps are already done.
     // Clicks by keyboard have no detail and can't be the end of a hold.
     const isEndOfHold = event.detail > 0 && holdRef.current?.hasRepeated();
-    if (!isEndOfHold) step();
+    if (!isEndOfHold) takeStep(action, { isHeld: false });
   }
 
   return (

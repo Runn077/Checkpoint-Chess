@@ -1,9 +1,8 @@
-import { Redo2, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useShortcuts } from "../hooks/use-shortcuts";
+import { stepGame } from "../step-game";
 import { useGameStore } from "../store";
 import { AiSideLabel } from "./ai-side-label";
-import { StepButton } from "./step-button";
+import { StepButtons } from "./step-buttons";
 
 type BoardControlsProps = {
   /** More buttons, shown after undo and redo. */
@@ -16,7 +15,6 @@ type BoardControlsProps = {
 export function BoardControls({ children, gameInfo }: BoardControlsProps) {
   const canUndo = useGameStore((state) => state.moves.length > 0);
   const canRedo = useGameStore((state) => state.undoneMoves.length > 0);
-  useShortcuts();
 
   return (
     // Equal outer columns keep the buttons in place when the text changes. On
@@ -27,18 +25,7 @@ export function BoardControls({ children, gameInfo }: BoardControlsProps) {
         <AiSideLabel />
       </div>
       <div className="order-last col-span-full flex justify-self-center sm:order-none sm:col-span-1 sm:gap-2">
-        <StepButton
-          action="undoMove"
-          label="Undo move"
-          icon={<Undo2 className="size-4" />}
-          disabled={!canUndo}
-        />
-        <StepButton
-          action="redoMove"
-          label="Redo move"
-          icon={<Redo2 className="size-4" />}
-          disabled={!canRedo}
-        />
+        <StepButtons canUndo={canUndo} canRedo={canRedo} takeStep={stepGame} />
         {children}
       </div>
       <div className="flex items-center gap-2 justify-self-end sm:justify-self-start">

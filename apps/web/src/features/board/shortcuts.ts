@@ -1,6 +1,6 @@
 import type { StepAction } from "./hold-step";
 
-/** What each key does, as an action of the game store. */
+/** What each key does, as a step through the game. */
 export const SHORTCUTS: Partial<Record<string, StepAction>> = {
   ArrowLeft: "undoMove",
   ArrowRight: "redoMove",

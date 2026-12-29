@@ -1,9 +1,9 @@
 import {
   type CapturedPiece,
   capturedPiece,
+  type PlayedMove,
 } from "@checkpoint-chess/chess-core";
 import { sharedLength } from "./lines";
-import type { GameMove } from "./store";
 
 /** A change of more moves than this, such as a new game, is shown at once. */
 const MAX_SHOWN_STEPS = 6;
@@ -11,9 +11,9 @@ const MAX_SHOWN_STEPS = 6;
 /** What the board shows while it catches up with the game, move by move. */
 export type ShownGame = {
   /** The moves on the board so far. */
-  moves: GameMove[];
+  moves: PlayedMove[];
   /** The game's moves, which the board is moving towards. */
-  target: GameMove[];
+  target: PlayedMove[];
   /** The piece that comes back because its capture was just undone. */
   returningPiece: CapturedPiece | null;
 };

@@ -6,7 +6,7 @@ import {
 } from "@checkpoint-chess/chess-core";
 import { Button } from "@checkpoint-chess/ui/components/button";
 import { useMemo, useState } from "react";
-import { MoveBoard } from "@/features/board";
+import { MoveBoard, StepButtons, useShownGame } from "@/features/board";
 import {
   EvaluationError,
   LineEvaluationBar,
@@ -65,6 +65,7 @@ export function FullGame({
   const moves = game?.played ?? wayMoves;
   const fen = moves.at(-1)?.fenAfter ?? STARTING_FEN;
   usePositionAnalysis(fen);
+  const shown = useShownGame(moves);
   const isWayKnown = wayMoves.length > 0;
 
   return (
@@ -72,6 +73,7 @@ export function FullGame({
       board={
         <MoveBoard
           moves={moves}
+          shown={shown}
           side={side}
           canMove={isPersonsTurn}
           onMove={fullGame.playMove}
@@ -84,6 +86,13 @@ export function FullGame({
             <Button disabled={!isWayKnown} onClick={() => fullGame.start(side)}>
               Start game
             </Button>
+          )}
+          {game && (
+            <StepButtons
+              canUndo={fullGame.canUndo}
+              canRedo={fullGame.canRedo}
+              takeStep={fullGame.takeStep}
+            />
           )}
           {game && !result && (
             <ConfirmButton

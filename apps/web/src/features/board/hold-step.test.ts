@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Hold, repeatWhileHeld } from "./hold-step";
+import { stepGame } from "./step-game";
 import { useGameStore } from "./store";
 
 const PRESS_MS = 100;
@@ -23,7 +24,7 @@ afterEach(() => {
 
 describe("repeatWhileHeld", () => {
   it("does nothing during a normal press", () => {
-    hold = repeatWhileHeld("undoMove");
+    hold = repeatWhileHeld("undoMove", stepGame);
     vi.advanceTimersByTime(PRESS_MS);
     hold.stop();
     vi.advanceTimersByTime(LONG_HOLD_MS);
@@ -32,7 +33,7 @@ describe("repeatWhileHeld", () => {
   });
 
   it("stops when it is let go", () => {
-    hold = repeatWhileHeld("undoMove");
+    hold = repeatWhileHeld("undoMove", stepGame);
     vi.advanceTimersByTime(ONE_REPEAT_MS);
     hold.stop();
     vi.advanceTimersByTime(LONG_HOLD_MS);
@@ -41,11 +42,11 @@ describe("repeatWhileHeld", () => {
   });
 
   it("goes to the start of the game and back to its end", () => {
-    hold = repeatWhileHeld("undoMove");
+    hold = repeatWhileHeld("undoMove", stepGame);
     vi.advanceTimersByTime(LONG_HOLD_MS);
     expect(game().moves).toHaveLength(0);
 
-    hold = repeatWhileHeld("redoMove");
+    hold = repeatWhileHeld("redoMove", stepGame);
     vi.advanceTimersByTime(LONG_HOLD_MS);
     expect(game().moves).toHaveLength(5);
   });
@@ -53,7 +54,7 @@ describe("repeatWhileHeld", () => {
   it("stops at the person's first turn instead of pausing the AI", () => {
     game().undoMove();
     game().setAiSide("white");
-    hold = repeatWhileHeld("undoMove");
+    hold = repeatWhileHeld("undoMove", stepGame);
     vi.advanceTimersByTime(LONG_HOLD_MS);
     expect(game().moves.map(({ san }) => san)).toEqual(["e4"]);
     expect(game().isAiPaused).toBe(false);

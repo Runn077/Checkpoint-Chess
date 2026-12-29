@@ -1,14 +1,20 @@
+// Next.js: this file runs in the browser because it follows a game. It says so
+// itself because board-screen.tsx, on the server, also imports this feature.
+"use client";
+
+import type { PlayedMove } from "@checkpoint-chess/chess-core";
 import { useEffect, useState } from "react";
 import { PIECE_MOVE_MS } from "../constants";
 import { type ShownGame, showNextStep, stepsLeft } from "../shown-game";
-import { useGameStore } from "../store";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /**
- * The game as the board shows it. Undo and redo can change two moves at once,
- * and this shows them one after the other. The game itself never waits for it.
+ * A game as the board shows it. Undo and redo can change two moves at once, and
+ * this shows them one after the other. The game itself never waits for it. Pass
+ * a new list only when the moves change.
  */
-export function useShownGame({ isInstant }: { isInstant: boolean }) {
-  const target = useGameStore((state) => state.moves);
+export function useShownGame(target: PlayedMove[]) {
+  const isInstant = useReducedMotion();
   const [shown, setShown] = useState<ShownGame>({
     moves: target,
     target,

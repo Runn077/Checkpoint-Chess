@@ -1,15 +1,10 @@
 import { useEffect } from "react";
-import { type Hold, repeatWhileHeld } from "../hold-step";
+import { type Hold, repeatWhileHeld, type TakeStep } from "../hold-step";
 import { OWN_KEYS_SELECTOR, SHORTCUTS } from "../shortcuts";
-import { useGameStore } from "../store";
 
 /** Runs the board's keyboard shortcuts anywhere on the page, also when held. */
-export function useShortcuts() {
-  const undoMove = useGameStore((state) => state.undoMove);
-  const redoMove = useGameStore((state) => state.redoMove);
-
+export function useShortcuts(takeStep: TakeStep) {
   useEffect(() => {
-    const actions = { undoMove, redoMove };
     let held: { key: string; hold: Hold } | null = null;
 
     function release() {
@@ -32,8 +27,8 @@ export function useShortcuts() {
       if (!action || event.defaultPrevented || hasOtherUse(event)) return;
 
       event.preventDefault();
-      actions[action]();
-      held = { key: event.key, hold: repeatWhileHeld(action) };
+      takeStep(action, { isHeld: false });
+      held = { key: event.key, hold: repeatWhileHeld(action, takeStep) };
     }
 
     function handleKeyUp(event: KeyboardEvent) {
@@ -50,9 +45,7 @@ export function useShortcuts() {
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", release);
     };
-    // Listing the actions replaces the listener when a code update during
-    // development replaces the store. Otherwise it would keep the old game.
-  }, [undoMove, redoMove]);
+  }, [takeStep]);
 }
 
 function hasOtherUse(event: KeyboardEvent) {

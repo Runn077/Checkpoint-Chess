@@ -1,9 +1,16 @@
-import { isAiTurn } from "@checkpoint-chess/chess-core";
 import { PIECE_MOVE_MS } from "./constants";
-import { activeAiSide, useGameStore } from "./store";
 
-/** Going one step through the game, as an action of the game store. */
+/** Going one step through a game. */
 export type StepAction = "undoMove" | "redoMove";
+
+/**
+ * Takes a step and returns how many moves it changed, or 0 if there is nothing
+ * left. It has to read the game when it runs, because a hold keeps calling it.
+ */
+export type TakeStep = (
+  action: StepAction,
+  options: { isHeld: boolean },
+) => number;
 
 /** Longer than a normal press, so that a press stays a single step. */
 const HOLD_DELAY_MS = 400;
@@ -18,31 +25,20 @@ export type Hold = {
  * Repeats a step after a short wait, for as long as a key or button is held.
  * It ends by itself when there is nothing left.
  */
-export function repeatWhileHeld(action: StepAction): Hold {
+export function repeatWhileHeld(action: StepAction, takeStep: TakeStep): Hold {
   let timer = setTimeout(repeat, HOLD_DELAY_MS);
   let hasRepeated = false;
 
   function repeat() {
-    if (action === "undoMove" && wouldPauseAi()) return;
-    const result = useGameStore.getState()[action]();
-    if (!result.ok) return;
+    const moveCount = takeStep(action, { isHeld: true });
+    if (moveCount === 0) return;
     hasRepeated = true;
     // A step can be two moves, and the board shows them one after the other.
-    timer = setTimeout(repeat, result.value.length * PIECE_MOVE_MS);
+    timer = setTimeout(repeat, moveCount * PIECE_MOVE_MS);
   }
 
   return {
     stop: () => clearTimeout(timer),
     hasRepeated: () => hasRepeated,
   };
-}
-
-/**
- * Whether an undo would go back past the person's first turn, which pauses the
- * AI. That takes a press of its own, so holding never does it by accident.
- */
-function wouldPauseAi() {
-  const game = useGameStore.getState();
-  const activeSide = activeAiSide(game);
-  return game.moves.every(({ fenBefore }) => isAiTurn(fenBefore, activeSide));
 }

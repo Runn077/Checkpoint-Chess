@@ -259,7 +259,8 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - Before it starts, the person chooses a side and the opponent's strength, while the board shows where the variation leads. The side starts as the one of the lessons. The strength is the same control and the same choice as [Stockfish strength](#components) on the board's page, and the style chosen there counts too.
 - The opponent plays the variation's moves as long as the game follows them, in any order. The most played way into the variation comes first. After that, Stockfish plays at the chosen strength.
 - The panel lists the variation's moves until it is reached. When the person plays another move, a line names it: "You left the opening with 2. a3. The game goes on." It isn't called wrong.
-- There is no undo and no hint. "New game" goes back to the choices, and asks first while a game is going on.
+- Undo and redo work as on the board's page, with the buttons under the board, the arrow keys, and holding either. They stop at the person's turns, and undo does nothing before the first one. A new move replaces the ones taken back. They also work after the game has ended, so the person can play on from an earlier move.
+- There is no hint. "New game" goes back to the choices, and asks first while a game is going on.
 - It ends by checkmate or as a draw, also when a position comes up three times. Then "Analysis" takes the whole game to the board's page.
 - A look at another lesson keeps the game. Leaving the page ends it.
 - When Stockfish can't choose a move, a line says so with "Try again".

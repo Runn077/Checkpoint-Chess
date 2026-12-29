@@ -13,7 +13,7 @@ export type GameLines = {
 };
 
 /** How many moves two lines have in common from the start. */
-export function sharedLength(moves: GameMove[], other: GameMove[]): number {
+export function sharedLength<Played>(moves: Played[], other: Played[]): number {
   // Lines share the same move objects, so comparing those is enough.
   const firstDifference = moves.findIndex((move, i) => move !== other[i]);
   return firstDifference === -1 ? moves.length : firstDifference;

@@ -2,7 +2,6 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { useReducedMotion } from "../hooks/use-reduced-motion";
 import { useShownGame } from "../hooks/use-shown-game";
 import { useGameStore } from "../store";
 import { useBoardViewStore } from "../view-store";
@@ -18,7 +17,7 @@ export function Board(props: BoardProps) {
   const moves = useGameStore((state) => state.moves);
   const playMove = useGameStore((state) => state.playMove);
   const isFlipped = useBoardViewStore((state) => state.isFlipped);
-  const shown = useShownGame({ isInstant: useReducedMotion() });
+  const shown = useShownGame(moves);
 
   return (
     <MoveBoard
