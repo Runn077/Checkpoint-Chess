@@ -4,13 +4,14 @@ import {
   openingPath,
   type PlayRole,
 } from "@/features/opening-catalog";
-import type { Side } from "../sides";
+import { SIDE_NAMES, type Side } from "../sides";
 
-export type LessonKind = "mainLine" | "mistakes";
+export type LessonKind = "mainLine" | "mistakes" | "fullGame";
 
 const KIND_OPTIONS = [
   { value: "mainLine", label: "Main line" },
   { value: "mistakes", label: "Common mistakes" },
+  { value: "fullGame", label: "Full game" },
 ] as const;
 
 type LessonHeaderProps = {
@@ -38,7 +39,8 @@ export function LessonHeader({
         <h1 className="font-semibold text-2xl text-heading">{variationName}</h1>
         <p className="text-muted-foreground">
           {role === "against" && "Against the "}
-          {openingName}. You play {side === "white" ? "White" : "Black"}.
+          {openingName}.{/* The person chooses the side of a full game. */}
+          {kind !== "fullGame" && ` You play ${SIDE_NAMES[side]}.`}
         </p>
       </div>
       <SegmentedControl

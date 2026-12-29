@@ -225,7 +225,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Play against it" has two groups, so the page needs no labels on its cards. "Ways you can answer as Black" has the variations that the person's own move leads to, and "What White might play" the ones the opponent's move leads to. The colors follow the opening.
 - The answers are only those where Stockfish rates each of the person's moves after the opening Best or Good. Best come first, then the most played. The cards don't show the rating, because the group already says that they are good. `features/opening-catalog/rate-answer.ts` and `good-answers.ts` hold the rules.
 - The groups appear once the common answers are checked, with empty cards until then, so no card moves. "Show less common ones" adds the others to the end of both groups. Without a good answer, one sentence says so, and without anything for the opponent, the second group is left out. When Stockfish doesn't answer, a line says that some answers are missing, with "Try again".
-- Selecting a variation opens its lessons: the [main line](#main-line-lesson) first, and its [common mistakes](#common-mistakes-lesson).
+- Selecting a variation opens its lessons: the [main line](#main-line-lesson) first, its [common mistakes](#common-mistakes-lesson), and a [full game](#full-game).
 
 ### Main line lesson
 
@@ -238,8 +238,8 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - When Lichess or Stockfish doesn't answer, the line ends early. A line says why, with "Try again", which carries on from there.
 - The board is the lesson's own, so the open game and the chat stay as they were, until the person chooses "Analysis".
 - From 1024px the page is laid out like the board's: the lesson is in a side panel of the same width, its buttons are under the board, and the board has the same size. `BoardStack` holds the size for both. Below 1024px the page scrolls, with the name and the choice of lesson above the board and the rest under it.
-- The [evaluation bar](#evaluation-bar) is beside the board, in both lessons.
-- "Analysis", under the board, takes the moves so far to the board's page, at the same position and from the same side. There they are like an opened game: the arrow keys step back through them, and another move starts a [branch](#branches). The Moves tab is selected and the AI is paused. The button works at any point of a lesson, and a lesson has no analysis of its own. It asks first if there is a game to lose.
+- The [evaluation bar](#evaluation-bar) is beside the board, in both lessons and the full game.
+- "Analysis", under the board, takes the moves so far to the board's page, at the same position and from the same side. There they are like an opened game: the arrow keys step back through them, and another move starts a [branch](#branches). The Moves tab is selected and the AI is paused. The button works at any point of a lesson, but only at the end of a [full game](#full-game), and a lesson has no analysis of its own. It asks first if there is a game to lose.
 
 ### Common mistakes lesson
 
@@ -252,6 +252,18 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - "Show hint", "Start over" and "Practice again" work as in the main line. There are no explanations.
 - When Lichess or Stockfish doesn't answer, the mistakes that were found stay. A line says why, with "Try again".
 - `features/opening-lesson/punishment.ts` holds the rules of the lesson, and `find-mistakes.ts` where it looks.
+
+### Full game
+
+- "Full game", beside "Common mistakes" on a variation's page, is a game against Stockfish from the first move to the last. It uses no AI request, and nothing is written for a single opening.
+- Before it starts, the person chooses a side and the opponent's strength, while the board shows where the variation leads. The side starts as the one of the lessons. The strength is the same control and the same choice as [Stockfish strength](#components) on the board's page, and the style chosen there counts too.
+- The opponent plays the variation's moves as long as the game follows them, in any order. The most played way into the variation comes first. After that, Stockfish plays at the chosen strength.
+- The panel lists the variation's moves until it is reached. When the person plays another move, a line names it: "You left the opening with 2. a3. The game goes on." It isn't called wrong.
+- There is no undo and no hint. "New game" goes back to the choices, and asks first while a game is going on.
+- It ends by checkmate or as a draw, also when a position comes up three times. Then "Analysis" takes the whole game to the board's page.
+- A look at another lesson keeps the game. Leaving the page ends it.
+- When Stockfish can't choose a move, a line says so with "Try again".
+- `features/opening-lesson/variation-book.ts` holds what counts as following the variation, and `chess-core/src/game-result.ts` how a game ends.
 
 ### Side panel
 

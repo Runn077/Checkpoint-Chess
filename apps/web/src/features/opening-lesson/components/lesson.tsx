@@ -1,8 +1,9 @@
 import type { OpeningGroup, PlayedMove } from "@checkpoint-chess/chess-core";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import type { PlayRole } from "@/features/opening-catalog";
 import { useMainLine } from "../hooks/use-main-line";
 import type { Side } from "../sides";
+import { FullGame } from "./full-game";
 import { LessonHeader, type LessonKind } from "./lesson-header";
 import { MainLineLesson } from "./main-line-lesson";
 import { MistakesLesson } from "./mistakes-lesson";
@@ -29,7 +30,6 @@ export function Lesson({
 }: LessonProps) {
   const [kind, setKind] = useState<LessonKind>("mainLine");
   const { line, retry } = useMainLine(variation, side);
-  const ChosenLesson = kind === "mainLine" ? MainLineLesson : MistakesLesson;
 
   return (
     <div className="flex flex-col lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_--spacing(100)] lg:grid-rows-[auto_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_--spacing(120)]">
@@ -41,12 +41,31 @@ export function Lesson({
         kind={kind}
         onKindChange={setKind}
       />
-      <ChosenLesson
-        line={line}
-        side={side}
-        onRetryLine={retry}
-        onAnalyze={(moves) => onAnalyze(moves, side)}
-      />
+      {kind === "mainLine" && (
+        <MainLineLesson
+          line={line}
+          side={side}
+          onRetryLine={retry}
+          onAnalyze={(moves) => onAnalyze(moves, side)}
+        />
+      )}
+      {kind === "mistakes" && (
+        <MistakesLesson
+          line={line}
+          side={side}
+          onRetryLine={retry}
+          onAnalyze={(moves) => onAnalyze(moves, side)}
+        />
+      )}
+      {/* Hidden instead of removed, so a look at a lesson doesn't end the game. */}
+      <Activity mode={kind === "fullGame" ? "visible" : "hidden"}>
+        <FullGame
+          line={line}
+          variation={variation}
+          side={side}
+          onAnalyze={onAnalyze}
+        />
+      </Activity>
     </div>
   );
 }

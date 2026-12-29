@@ -24,6 +24,7 @@ export {
   UNKNOWN_PLAYERS,
 } from "./finished-game";
 export { type GameAccuracy, gameAccuracy } from "./game-accuracy";
+export { type GameResult, gameResult } from "./game-result";
 export { type LegalTarget, legalTargets } from "./legal-targets";
 export { type AnalyzedMove, isWhiteMove, moveLoss } from "./move-loss";
 export { type MoveRow, moveRows, type NumberedMove } from "./move-rows";

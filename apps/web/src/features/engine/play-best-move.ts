@@ -1,21 +1,13 @@
 import type { ToolOutcome } from "@checkpoint-chess/ai";
 import { useGameStore } from "@/features/board";
-import { findBestMove } from "./find-best-move";
-import { useStrengthStore } from "./strength-store";
-import { useStyleStore } from "./style-store";
+import { chooseMove } from "./choose-move";
 
 /** Plays Stockfish's choice for a position, unless the board changes meanwhile. */
 export async function playBestMove(
   fen: string,
   abortSignal: AbortSignal,
 ): Promise<ToolOutcome> {
-  const { rating, level } = useStrengthStore.getState();
-  const bestMove = await findBestMove(fen, {
-    rating,
-    level,
-    style: useStyleStore.getState().style,
-    abortSignal,
-  });
+  const bestMove = await chooseMove(fen, abortSignal);
   if (!bestMove.ok) {
     // Stopping it is not a problem to look into.
     if (!abortSignal.aborted) console.error(bestMove.error);
