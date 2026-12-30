@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 // Next.js: metadata exported here becomes the <title> and <meta> tags.
 export const metadata: Metadata = {
   title: "Checkpoint Chess",
-  description: "Practice chess with an AI that can move the pieces.",
+  description: "Play against Stockfish, learn openings and review your games.",
 };
 
 // Next.js: the layout wraps every page, like a shared shell around your routes.

@@ -156,7 +156,10 @@ Never leave a `catch` empty. Show people a plain message and a way to try again,
 
 ## Turning the LLM on and off
 
-LLM requests can cost money, so every feature that uses the LLM sits behind one switch: `IS_LLM_ENABLED` in `packages/ai/src/llm-switch.ts`. Set it to `false` to turn them all off.
+LLM requests can cost money, so every feature that uses the LLM sits behind one switch: `IS_LLM_ENABLED` in `packages/ai/src/llm-switch.ts`. It is on only when the environment variable `LLM_ENABLED` is `true`. A missing setting means off, so a live site can't turn it on by accident.
+
+- On your computer, set it in `apps/web/.env.local`.
+- On a live site, set it in the host's settings. The page is made during the build, so a change needs a new build.
 
 | Uses the LLM                                                 | When the switch is off                                             |
 | ------------------------------------------------------------ | ------------------------------------------------------------------ |
@@ -166,6 +169,7 @@ LLM requests can cost money, so every feature that uses the LLM sits behind one 
 
 - `lib/board-screen.tsx` picks the side panel: `side-panel.tsx` with the chat, or `game-panel.tsx` without it. Both show the tabs in `game-tabs.tsx`.
 - Everything else, including the AI's moves, comes from Stockfish or stored data and works either way.
+- Only server code can read the switch, because the browser can't see `LLM_ENABLED`. `board-screen.tsx` is a server component, so it can.
 - A new feature that uses the LLM checks the same switch, on the server as well as on the page, and is added to this table.
 
 ## AI tools
