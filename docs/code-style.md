@@ -122,6 +122,7 @@ Biome formats and lints every file, so we never format by hand: 2 spaces, semico
 - Change pages with `Link` or `router.push`. A plain `<a>` reloads the app and loses the game.
 - Keep routes thin: check the input, call a package, return the result.
 - The browser imports `@checkpoint-chess/lichess/move-stats` and `@checkpoint-chess/chesscom/player-games` for shared types and schemas, never the main `@checkpoint-chess/lichess` or `@checkpoint-chess/chesscom`, which are for routes.
+- Lichess answers are saved on the server for all visitors, in `lib/find-saved-move-stats.ts`. Look them up through it, never straight from a route, because all visitors share one Lichess token.
 - Secrets stay on the server. Anything named `NEXT_PUBLIC_*` is visible to everyone.
 
 ## Shared state
@@ -243,7 +244,7 @@ We use Vitest, and test files sit beside the code: `apply-move.test.ts`.
 | Engine code, such as reading Stockfish output and choosing a move | Wording              |
 
 - Name a test after the behavior: `"rejects a move that leaves the king in check"`.
-- Tests never call the real AI service.
+- Tests never call the real AI service or Lichess.
 - When you fix a bug in tested code, first add a test that fails because of it.
 
 ## Dependencies

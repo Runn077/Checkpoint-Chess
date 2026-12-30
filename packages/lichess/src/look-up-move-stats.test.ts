@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { lookUpMoveStats } from "./look-up-move-stats";
 
 const REQUEST = {
   fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -",
@@ -8,14 +7,20 @@ const REQUEST = {
 
 const fetchMock = vi.fn<typeof fetch>();
 
+/** Imported anew for each test, because it remembers a "too many requests". */
+let lookUpMoveStats: typeof import("./look-up-move-stats").lookUpMoveStats;
+
 function lookUp(abortSignal = new AbortController().signal) {
   return lookUpMoveStats(REQUEST, abortSignal);
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ lookUpMoveStats } = await import("./look-up-move-stats"));
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("LICHESS_TOKEN", "test-token");
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "info").mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -71,4 +76,22 @@ it("fails when the answer has another shape", async () => {
 it("skips a lookup that was stopped before its turn", async () => {
   expect(await lookUp(AbortSignal.abort())).toMatchObject({ ok: false });
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("stops the lookups already waiting after too many requests", async () => {
+  fetchMock.mockResolvedValue(new Response(null, { status: 429 }));
+  const { signal } = new AbortController();
+  const lookups = [1000, 1200, 1400] as const;
+  const results = await Promise.all(
+    lookups.map((lowest) =>
+      lookUpMoveStats(
+        { ...REQUEST, ratingRange: { lowest, highest: 1400 } },
+        signal,
+      ),
+    ),
+  );
+  expect(results).toEqual(
+    lookups.map(() => ({ ok: false, problem: "rate-limited" })),
+  );
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });

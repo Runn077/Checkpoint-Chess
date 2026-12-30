@@ -1,4 +1,8 @@
-import { createQueue, withTimeLimit } from "@checkpoint-chess/shared";
+import {
+  createQueue,
+  createTaskSharer,
+  withTimeLimit,
+} from "@checkpoint-chess/shared";
 import { z } from "zod";
 import {
   type MoveStatsProblem,
@@ -20,6 +24,9 @@ const SPEEDS = ["blitz", "rapid", "classical"];
 const MAX_MOVES = 30;
 
 const LOOKUP_TIMEOUT_MS = 8000;
+
+/** Lichess asks apps to wait a full minute after "too many requests". */
+const RATE_LIMIT_PAUSE_MS = 60_000;
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
@@ -46,6 +53,12 @@ const explorerSchema = resultsSchema.extend({
 /** Lichess asks for one request at a time. */
 const runNext = createQueue();
 
+/** Visitors who want the same numbers at the same time share one request. */
+const shareLookup = createTaskSharer<MoveStatsResult>();
+
+/** Until then, Lichess gets no requests. */
+let pausedUntilMs = 0;
+
 /** Asks Lichess how often each move was played in a position. */
 export async function lookUpMoveStats(
   { fen, ratingRange }: MoveStatsRequest,
@@ -64,12 +77,18 @@ export async function lookUpMoveStats(
   });
 
   try {
-    return await runNext(() =>
-      withTimeLimit(
-        (signal) => askLichess(`${EXPLORER_URL}?${query}`, token.data, signal),
-        LOOKUP_TIMEOUT_MS,
-        abortSignal,
-      ),
+    const url = `${EXPLORER_URL}?${query}`;
+    return await shareLookup(
+      url,
+      (sharedSignal) =>
+        runNext(() =>
+          withTimeLimit(
+            (signal) => askLichess(url, token.data, signal),
+            LOOKUP_TIMEOUT_MS,
+            sharedSignal,
+          ),
+        ),
+      abortSignal,
     );
   } catch (error) {
     // The browser stops a lookup when the board moves on. That's no problem.
@@ -83,10 +102,17 @@ async function askLichess(
   token: string,
   abortSignal: AbortSignal,
 ): Promise<MoveStatsResult> {
+  // Checked here, so it also stops the lookups that were already in the queue.
+  if (Date.now() < pausedUntilMs) return { ok: false, problem: "rate-limited" };
+
+  console.info("Move stats: asked Lichess.");
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}`, "User-Agent": USER_AGENT },
     signal: abortSignal,
   });
+  if (response.status === HTTP_TOO_MANY_REQUESTS) {
+    pausedUntilMs = Date.now() + RATE_LIMIT_PAUSE_MS;
+  }
   if (!response.ok) {
     console.error(`Lichess answered with status ${response.status}.`);
     return { ok: false, problem: PROBLEMS[response.status] ?? "failed" };

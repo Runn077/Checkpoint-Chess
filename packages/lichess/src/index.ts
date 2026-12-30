@@ -1,2 +1,5 @@
 export { lookUpMoveStats } from "./look-up-move-stats";
-export { parseMoveStatsRequest } from "./parse-move-stats-request";
+export {
+  type MoveStatsRequest,
+  parseMoveStatsRequest,
+} from "./parse-move-stats-request";
