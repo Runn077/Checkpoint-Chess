@@ -11,7 +11,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "biome check .",
-    "fix": "biome check --write ."
+    "fix": "biome check --write .",
+    "save-move-stats": "pnpm --filter @checkpoint-chess/web save-move-stats"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

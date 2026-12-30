@@ -28,12 +28,13 @@ Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Zustand, react-chessboard
 
 Run these from the repo root.
 
-| Command          | What it does                           |
-| ---------------- | -------------------------------------- |
-| `pnpm install`   | Install everything                     |
-| `pnpm dev`       | Start the app at http://localhost:3000 |
-| `pnpm check`     | Check formatting and linting           |
-| `pnpm fix`       | Fix formatting and safe lint problems  |
-| `pnpm typecheck` | Check types                            |
-| `pnpm test`      | Run the tests                          |
-| `pnpm build`     | Build for production                   |
+| Command                | What it does                                            |
+| ---------------------- | ------------------------------------------------------- |
+| `pnpm install`         | Install everything                                      |
+| `pnpm dev`             | Start the app at http://localhost:3000                  |
+| `pnpm check`           | Check formatting and linting                            |
+| `pnpm fix`             | Fix formatting and safe lint problems                   |
+| `pnpm typecheck`       | Check types                                             |
+| `pnpm test`            | Run the tests                                           |
+| `pnpm build`           | Build for production                                    |
+| `pnpm save-move-stats` | Refresh the saved Lichess numbers for the openings page |

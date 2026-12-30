@@ -1,7 +1,13 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!apps/web/public/stockfish"] },
+  "files": {
+    "includes": [
+      "**",
+      "!apps/web/public/stockfish",
+      "!apps/web/public/move-stats"
+    ]
+  },
   "formatter": { "indentStyle": "space", "indentWidth": 2 },
   "javascript": {
     "formatter": { "quoteStyle": "double", "semicolons": "always" }

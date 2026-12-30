@@ -1,6 +1,6 @@
 import type { OpeningGroup } from "@checkpoint-chess/chess-core";
 import { useEffect } from "react";
-import { useMoveStatsStore } from "@/features/move-stats";
+import { lookUpGames, useMoveStatsStore } from "@/features/move-stats";
 import { rankOpenings } from "../rank-openings";
 import { type Ranking, useOpeningCatalogStore } from "../store";
 
@@ -34,6 +34,7 @@ export function useRanking(
     if (!isNeeded) return;
     const loading = new AbortController();
     void rankOpenings(groups, {
+      lookUpGames: (moves) => lookUpGames(moves, loading.signal),
       limit,
       isCountingRest,
       signal: loading.signal,

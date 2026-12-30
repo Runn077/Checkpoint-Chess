@@ -6,6 +6,7 @@ import { useDeferredValue } from "react";
 import { OpeningsError } from "@/features/openings";
 import { useOpenings } from "../hooks/use-openings";
 import { useRanking } from "../hooks/use-ranking";
+import { OPENINGS_RANKING } from "../rank-openings";
 import { sortOpenings } from "../sort-openings";
 import { useOpeningCatalogStore } from "../store";
 import { withRest } from "../with-rest";
@@ -13,9 +14,6 @@ import { AllOpenings } from "./all-openings";
 import { FoundOpenings } from "./found-openings";
 import { OpeningSearch } from "./opening-search";
 import { SortPicker } from "./sort-picker";
-
-/** These show one by one, before the games of the others are counted. */
-const EARLY_OPENINGS = 12;
 
 /** Every opening, to sort and search. */
 export function OpeningCatalog() {
@@ -43,8 +41,7 @@ function LoadedOpenings({ openings }: { openings: OpeningGroup[] }) {
   const order = useOpeningCatalogStore((state) => state.order);
   const ranking = useRanking(openings, {
     id: "openings",
-    limit: EARLY_OPENINGS,
-    isCountingRest: true,
+    ...OPENINGS_RANKING,
   });
   const listed = withRest(ranking.found, openings);
 

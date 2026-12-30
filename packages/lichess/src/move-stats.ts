@@ -32,6 +32,11 @@ export const moveStatsSchema = z.object({
 
 export type MoveStats = z.infer<typeof moveStatsSchema>;
 
+/** The answers that come with the app, by positionKey, for all ratings. */
+export const savedMoveStatsSchema = z.record(z.string(), moveStatsSchema);
+
+export type SavedMoveStats = z.infer<typeof savedMoveStatsSchema>;
+
 /** Why a lookup failed, for the browser to explain. */
 export const moveStatsProblemSchema = z.enum([
   "missing-token",
