@@ -38,3 +38,4 @@ Run these from the repo root.
 | `pnpm test`            | Run the tests                                           |
 | `pnpm build`           | Build for production                                    |
 | `pnpm save-move-stats` | Refresh the saved Lichess numbers for the openings page |
+| `pnpm save-licenses`   | Refresh the license texts of the libraries              |

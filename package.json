@@ -1,6 +1,7 @@
 {
   "name": "checkpoint-chess",
   "private": true,
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.33.3",
   "engines": {
     "node": ">=20.9.0"
@@ -12,7 +13,8 @@
     "test": "turbo run test",
     "check": "biome check .",
     "fix": "biome check --write .",
-    "save-move-stats": "pnpm --filter @checkpoint-chess/web save-move-stats"
+    "save-move-stats": "pnpm --filter @checkpoint-chess/web save-move-stats",
+    "save-licenses": "pnpm --filter @checkpoint-chess/web save-licenses"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

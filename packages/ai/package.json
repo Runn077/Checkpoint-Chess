@@ -2,6 +2,7 @@
   "name": "@checkpoint-chess/ai",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "exports": {
     ".": "./src/index.ts",
     "./chat-error": "./src/chat-error.ts",

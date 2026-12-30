@@ -2,13 +2,15 @@
   "name": "@checkpoint-chess/web",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "save-move-stats": "node --env-file=.env.local --import jiti/register scripts/save-move-stats.ts"
+    "save-move-stats": "node --env-file=.env.local --import jiti/register scripts/save-move-stats.ts",
+    "save-licenses": "node --import jiti/register scripts/save-licenses.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.355",
@@ -32,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "jiti": "^2.7.0",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "zod": "^4.6.7"
   }
 }
