@@ -25,6 +25,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -203,5 +204,36 @@ it.each([
 
 it("fails when the answer has another shape", async () => {
   fetchMock.mockResolvedValue(Response.json({ games: "none" }));
+  expect(await lookUp()).toEqual({ ok: false, problem: "failed" });
+});
+
+it.each([
+  ["a new type", archivedGame(TODAY, { time_class: "hourly" })],
+  ["an unexpected value", archivedGame(TODAY, { rated: "yes" })],
+  ["a missing player", archivedGame(TODAY, { white: undefined })],
+  ["no details at all", null],
+])("skips only the game with %s", async (_case, unreadable) => {
+  const earlier = seconds("2026-12-20");
+  fetchMock.mockResolvedValue(
+    Response.json({ games: [archivedGame(earlier), unreadable] }),
+  );
+  expect(await lookUp()).toMatchObject({
+    ok: true,
+    value: { username: "Anna", games: [{ endedAt: earlier * 1000 }] },
+  });
+});
+
+it("logs what it couldn't read once, without usernames", async () => {
+  const unreadable = archivedGame(TODAY, { time_class: "hourly" });
+  answerWithGames(archivedGame(TODAY), unreadable, unreadable);
+  await lookUp();
+  expect(console.warn).toHaveBeenCalledTimes(1);
+  const [message] = vi.mocked(console.warn).mock.calls[0] ?? [];
+  expect(message).toMatch(/^Can't read 2 of 3 chess\.com games\. time_class: /);
+  expect(message).not.toMatch(/anna|ben/i);
+});
+
+it("fails when it can't read any of the games", async () => {
+  answerWithGames({ id: 1 }, { id: 2 });
   expect(await lookUp()).toEqual({ ok: false, problem: "failed" });
 });

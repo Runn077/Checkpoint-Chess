@@ -1,6 +1,4 @@
-import { z } from "zod";
 import {
-  archivedGameSchema,
   endOf,
   isStandardGame,
   toPlayerGame,
@@ -19,8 +17,7 @@ import {
   type PlayerGames,
   usernameSchema,
 } from "./player-games";
-
-const archiveSchema = z.object({ games: z.array(archivedGameSchema) });
+import { readArchive } from "./read-archive";
 
 /**
  * Asks chess.com for a player's games of one month, such as "2026-12". Leaves
@@ -45,7 +42,7 @@ async function gamesOfMonth(
   month: string,
   options: LookupOptions,
 ): Promise<PlayerGames> {
-  const { games } = archiveSchema.parse(
+  const games = readArchive(
     await askChesscom(username, month.replace("-", "/"), options),
   );
   const oldest = oldestEnd();
