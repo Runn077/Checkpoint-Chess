@@ -270,7 +270,7 @@ We use Vitest, and test files sit beside the code: `apply-move.test.ts`.
 
 ## Dependencies
 
-Before adding a package, check that we don't already have something that does the job, that it's still maintained, and that its license suits us. The app is AGPL-3.0, so a license that forbids sharing or selling the code rules a package out. Stockfish is GPL-3.0, which fits, but visitors must be able to find its license and source code. The README's credits link to both.
+Before adding a package, check that we don't already have something that does the job, that it's still maintained, and that its license suits us. The app is AGPL-3.0, so a license that forbids sharing or selling the code rules a package out. Stockfish is GPL-3.0, which fits, but visitors must be able to find its license and source code. The README links to both.
 
 Most libraries ask that their license text comes along with the app. After adding or updating one, run `pnpm save-licenses`, which writes the texts to `apps/web/public/licenses/libraries.txt`. Never edit that file by hand.
 

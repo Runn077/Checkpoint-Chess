@@ -1,6 +1,6 @@
 // Saves the license texts of the libraries in the app, because most of them ask
-// that their text comes along. The README links to the file. Run it with
-// `pnpm save-licenses` after adding or updating a dependency.
+// that their text comes along. Run it with `pnpm save-licenses` after adding or
+// updating a dependency.
 import { execFileSync } from "node:child_process";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
