@@ -85,7 +85,12 @@ export type PlayerGames = z.infer<typeof playerGamesSchema>;
 export const playerGamesProblemSchema = z.enum([
   "invalid-username",
   "not-found",
+  /** Chess.com gets too many requests from all visitors together. */
   "rate-limited",
+  /** This visitor asked for too much in a short time. */
+  "too-many-requests",
+  /** Too many visitors are waiting for an answer. */
+  "busy",
   "failed",
 ]);
 

@@ -6,7 +6,11 @@ import {
   toPlayerGame,
   writtenUsername,
 } from "./archived-game";
-import { askChesscom, explainProblems } from "./ask-chesscom";
+import {
+  askChesscom,
+  explainProblems,
+  type LookupOptions,
+} from "./ask-chesscom";
 import { oldestEnd } from "./oldest-end";
 import {
   type ChesscomResult,
@@ -24,26 +28,25 @@ const archiveSchema = z.object({ games: z.array(archivedGameSchema) });
  */
 export async function lookUpPlayerGames(
   input: { username: unknown; month: unknown },
-  abortSignal: AbortSignal,
+  options: LookupOptions,
 ): Promise<ChesscomResult<PlayerGames>> {
   const username = usernameSchema.safeParse(input.username);
   if (!username.success) return { ok: false, problem: "invalid-username" };
 
   return explainProblems(
     // The month is checked too, so that it can't lead to another address.
-    () =>
-      gamesOfMonth(username.data, monthSchema.parse(input.month), abortSignal),
-    abortSignal,
+    () => gamesOfMonth(username.data, monthSchema.parse(input.month), options),
+    options.abortSignal,
   );
 }
 
 async function gamesOfMonth(
   username: string,
   month: string,
-  abortSignal: AbortSignal,
+  options: LookupOptions,
 ): Promise<PlayerGames> {
   const { games } = archiveSchema.parse(
-    await askChesscom(username, month.replace("-", "/"), abortSignal),
+    await askChesscom(username, month.replace("-", "/"), options),
   );
   const oldest = oldestEnd();
   const recent = games

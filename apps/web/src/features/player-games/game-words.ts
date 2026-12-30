@@ -40,6 +40,9 @@ export const PROBLEM_WORDS: Record<PlayerGamesProblem, string> = {
   "not-found":
     "Chess.com has no player with this username. Check the spelling.",
   "rate-limited": "Chess.com needs a short break. Wait a minute.",
+  "too-many-requests":
+    "That was a lot of searches in a short time. Wait a minute.",
+  busy: "Many people are looking up games right now. Wait a moment.",
   failed: "Couldn't load the games from chess.com.",
 };
 

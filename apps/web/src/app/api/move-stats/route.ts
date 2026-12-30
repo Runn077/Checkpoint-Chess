@@ -3,9 +3,10 @@ import {
   findSavedMoveStats,
   MOVE_STATS_LIFETIME_SECONDS,
 } from "@/lib/find-saved-move-stats";
+import { problemResponse } from "@/lib/problem-response";
+import { visitorOf } from "@/lib/visitor-limit";
 
 const HTTP_BAD_REQUEST = 400;
-const HTTP_SERVICE_UNAVAILABLE = 503;
 
 // Next.js: like app.get("/api/move-stats") in Express. It runs only on the
 // server, so the Lichess token never reaches the browser.
@@ -16,10 +17,11 @@ export async function GET(request: Request) {
     return new Response(lookup.error, { status: HTTP_BAD_REQUEST });
   }
 
-  const stats = await findSavedMoveStats(lookup.value, request.signal);
-  if (!stats.ok) {
-    return Response.json(stats.problem, { status: HTTP_SERVICE_UNAVAILABLE });
-  }
+  const stats = await findSavedMoveStats(lookup.value, {
+    visitor: visitorOf(request),
+    abortSignal: request.signal,
+  });
+  if (!stats.ok) return problemResponse(stats.problem);
   return Response.json(stats.value, {
     headers: {
       // The browser keeps its own copy, so it doesn't even ask our server.

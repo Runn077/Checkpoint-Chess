@@ -10,7 +10,7 @@ type LoadProblemProps = {
 /** Why there are no games to show, and what the person can do about it. */
 export function LoadProblem({ problem, onRetry }: LoadProblemProps) {
   // Asking again about the same wrong name can't help.
-  const canRetry = problem === "failed" || problem === "rate-limited";
+  const canRetry = problem !== "invalid-username" && problem !== "not-found";
   return (
     <div role="alert" className="flex flex-col items-start gap-2 text-sm">
       <p className="text-destructive">{PROBLEM_WORDS[problem]}</p>

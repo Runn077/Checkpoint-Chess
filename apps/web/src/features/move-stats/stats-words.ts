@@ -14,6 +14,9 @@ export const PROBLEM_WORDS: Record<MoveStatsProblem, string> = {
   "missing-token": "Add a Lichess token to see how often moves are played.",
   "invalid-token": "Lichess didn't accept the token.",
   "rate-limited": "Lichess needs a short break. Wait a minute.",
+  "too-many-requests":
+    "That was a lot of lookups in a short time. Wait a minute.",
+  busy: "Many people are looking up moves right now. Wait a moment.",
   failed: "Couldn't load how often moves are played.",
 };
 

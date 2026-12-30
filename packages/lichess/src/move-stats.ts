@@ -41,7 +41,12 @@ export type SavedMoveStats = z.infer<typeof savedMoveStatsSchema>;
 export const moveStatsProblemSchema = z.enum([
   "missing-token",
   "invalid-token",
+  /** Lichess gets too many requests from all visitors together. */
   "rate-limited",
+  /** This visitor asked for too much in a short time. */
+  "too-many-requests",
+  /** Too many visitors are waiting for an answer. */
+  "busy",
   "failed",
 ]);
 

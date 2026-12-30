@@ -7,7 +7,13 @@ const fetchMock = vi.fn<typeof fetch>();
 const TODAY = seconds("2026-12-26");
 
 function lookUp({ username = "Anna", month = "2026-12" } = {}) {
-  return lookUpPlayerGames({ username, month }, new AbortController().signal);
+  return lookUpPlayerGames(
+    { username, month },
+    {
+      visitor: "anna",
+      abortSignal: new AbortController().signal,
+    },
+  );
 }
 
 function answerWithGames(...games: object[]) {

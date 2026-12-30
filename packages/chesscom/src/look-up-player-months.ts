@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { askChesscom, explainProblems } from "./ask-chesscom";
+import {
+  askChesscom,
+  explainProblems,
+  type LookupOptions,
+} from "./ask-chesscom";
 import { oldestEnd } from "./oldest-end";
 import {
   type ChesscomResult,
@@ -19,14 +23,14 @@ const archivesSchema = z.object({ archives: z.array(z.string()) });
  */
 export async function lookUpPlayerMonths(
   input: unknown,
-  abortSignal: AbortSignal,
+  options: LookupOptions,
 ): Promise<ChesscomResult<string[]>> {
   const username = usernameSchema.safeParse(input);
   if (!username.success) return { ok: false, problem: "invalid-username" };
 
   return explainProblems(async () => {
     const { archives } = archivesSchema.parse(
-      await askChesscom(username.data, "archives", abortSignal),
+      await askChesscom(username.data, "archives", options),
     );
     const oldestMonth = monthOf(oldestEnd());
     // Text such as "2026-12" sorts by date.
@@ -35,7 +39,7 @@ export async function lookUpPlayerMonths(
       .filter((month) => month >= oldestMonth)
       .sort()
       .reverse();
-  }, abortSignal);
+  }, options.abortSignal);
 }
 
 /** The month in an address that ends like "/games/2026/12". */

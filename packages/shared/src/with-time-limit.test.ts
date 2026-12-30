@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createQueue } from "./create-queue";
+import { createFairQueue } from "./create-fair-queue";
 import { withTimeLimit } from "./with-time-limit";
 
 const LIMIT_MS = 1000;
@@ -24,10 +24,15 @@ it("gives the task's result", async () => {
 });
 
 it("lets the next task in a queue run after one that stalls", async () => {
-  const runNext = createQueue();
-  const { signal } = new AbortController();
-  const stalled = runNext(() => withTimeLimit(stall, LIMIT_MS, signal));
-  const next = runNext(async () => "next");
+  const runInTurn = createFairQueue({ maxWaiting: 1, maxWaitingPerCaller: 1 });
+  const { signal: abortSignal } = new AbortController();
+  const caller = "anna";
+  const stalled = runInTurn({
+    caller,
+    task: () => withTimeLimit(stall, LIMIT_MS, abortSignal),
+    abortSignal,
+  });
+  const next = runInTurn({ caller, task: async () => "next", abortSignal });
   const outcome = expect(stalled).rejects.toThrow("No answer");
   await vi.advanceTimersByTimeAsync(LIMIT_MS);
   await outcome;

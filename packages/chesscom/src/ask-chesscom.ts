@@ -1,4 +1,8 @@
-import { createQueue, withTimeLimit } from "@checkpoint-chess/shared";
+import {
+  createFairQueue,
+  QueueFullError,
+  withTimeLimit,
+} from "@checkpoint-chess/shared";
 import type { ChesscomResult, PlayerGamesProblem } from "./player-games";
 
 const PLAYER_URL = "https://api.chess.com/pub/player";
@@ -19,8 +23,19 @@ const PROBLEMS: Partial<Record<number, PlayerGamesProblem>> = {
   [HTTP_TOO_MANY_REQUESTS]: "rate-limited",
 };
 
-/** Chess.com may turn away requests that run at the same time. */
-const runNext = createQueue();
+/**
+ * Chess.com may turn away requests that run at the same time. A page asks for
+ * one thing at a time, so one visitor rarely has more than a few waiting.
+ */
+const QUEUE_LIMITS = { maxWaiting: 15, maxWaitingPerCaller: 5 };
+
+const runInTurn = createFairQueue(QUEUE_LIMITS);
+
+export type LookupOptions = {
+  /** Who is asking. Visitors take turns, so nobody waits for one with a lot. */
+  visitor: string;
+  abortSignal: AbortSignal;
+};
 
 /** An answer from chess.com that isn't what we asked for. */
 class ChesscomError extends Error {
@@ -33,17 +48,20 @@ class ChesscomError extends Error {
 export function askChesscom(
   username: string,
   part: string,
-  abortSignal: AbortSignal,
+  { visitor, abortSignal }: LookupOptions,
 ): Promise<unknown> {
   // Chess.com's addresses use the name in lower case.
   const url = `${PLAYER_URL}/${username.toLowerCase()}/games/${part}`;
-  return runNext(() =>
-    withTimeLimit(
-      (signal) => fetchJson(url, signal),
-      REQUEST_TIMEOUT_MS,
-      abortSignal,
-    ),
-  );
+  return runInTurn({
+    caller: visitor,
+    task: () =>
+      withTimeLimit(
+        (signal) => fetchJson(url, signal),
+        REQUEST_TIMEOUT_MS,
+        abortSignal,
+      ),
+    abortSignal,
+  });
 }
 
 async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
@@ -63,6 +81,12 @@ export async function explainProblems<T>(
   try {
     return { ok: true, value: await lookUp() };
   } catch (error) {
+    if (error instanceof QueueFullError) {
+      return {
+        ok: false,
+        problem: error.isCallersOwn ? "too-many-requests" : "busy",
+      };
+    }
     const problem =
       (error instanceof ChesscomError && PROBLEMS[error.status]) || "failed";
     // A new search stops the one before it, and a typo is no fault of ours.

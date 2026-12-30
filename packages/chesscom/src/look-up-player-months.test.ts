@@ -5,7 +5,10 @@ import { lookUpPlayerMonths } from "./look-up-player-months";
 const fetchMock = vi.fn<typeof fetch>();
 
 function lookUp(username = "Anna") {
-  return lookUpPlayerMonths(username, new AbortController().signal);
+  return lookUpPlayerMonths(username, {
+    visitor: "anna",
+    abortSignal: new AbortController().signal,
+  });
 }
 
 function answerWithArchives(...months: string[]) {

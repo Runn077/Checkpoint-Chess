@@ -173,6 +173,22 @@ LLM requests can cost money, so every feature that uses the LLM sits behind one 
 - Only server code can read the switch, because the browser can't see `LLM_ENABLED`. `board-screen.tsx` is a server component, so it can.
 - A new feature that uses the LLM checks the same switch, on the server as well as on the page, and is added to this table.
 
+## Limits per visitor
+
+Anyone can call our routes directly, so a route that asks another service limits each visitor. Otherwise one person could use up Lichess or chess.com for everyone.
+
+- **Requests per minute.** `apps/web/src/lib/visitor-limit/limits.ts` holds the numbers. A new route calls `visitorOf(request)`, then a limit made with `createVisitorLimit`, and answers with `problemResponse("too-many-requests")` when that says no. Saved Lichess answers don't count.
+- **Places in the queue.** Lichess and chess.com get one request at a time. `createFairQueue` in `packages/shared` lets visitors take turns, and refuses a lookup at once when too many are waiting.
+- **Who is who.** `TRUSTED_PROXY_COUNT` says how many proxies of ours are in front of the app, because the address in a request can be made up. Without it, all visitors share one limit, which is right on your own computer but too strict on a live site.
+
+| Hosting                   | `TRUSTED_PROXY_COUNT` | Also needed                                                        |
+| ------------------------- | --------------------- | ------------------------------------------------------------------ |
+| Caddy in front of the app | `1`                   | Only Caddy can reach the app's port                                |
+| Cloudflare, then Caddy    | `2`                   | The same, and Cloudflare's addresses as `trusted_proxies` in Caddy |
+| Vercel                    | `1`                   | A limit in Vercel's firewall, because Vercel runs several copies   |
+
+The limits are in the server's memory. A restart empties them, and several copies of the server each count for themselves. For more than one copy, write a `RequestLog` that uses a shared store such as Redis. People behind one address, such as a school, share a limit. Someone with many addresses gets one for each, which only a service such as Cloudflare can stop.
+
 ## AI tools
 
 A tool is one thing the AI can do, such as play a move. Its **definition** says what it's called and what input it takes. Its **handler** does the work. New abilities are added as new tools, without changing the chat code.

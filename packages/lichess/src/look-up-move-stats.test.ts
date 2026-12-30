@@ -11,7 +11,7 @@ const fetchMock = vi.fn<typeof fetch>();
 let lookUpMoveStats: typeof import("./look-up-move-stats").lookUpMoveStats;
 
 function lookUp(abortSignal = new AbortController().signal) {
-  return lookUpMoveStats(REQUEST, abortSignal);
+  return lookUpMoveStats(REQUEST, { visitor: "anna", abortSignal });
 }
 
 beforeEach(async () => {
@@ -86,7 +86,7 @@ it("stops the lookups already waiting after too many requests", async () => {
     lookups.map((lowest) =>
       lookUpMoveStats(
         { ...REQUEST, ratingRange: { lowest, highest: 1400 } },
-        signal,
+        { visitor: "anna", abortSignal: signal },
       ),
     ),
   );

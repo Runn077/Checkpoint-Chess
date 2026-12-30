@@ -24,6 +24,9 @@ const SAVED_STATS_FILE = new URL(
   import.meta.url,
 );
 
+/** Tells the script apart from visitors, who take turns. */
+const VISITOR = "save-move-stats";
+
 /** Nothing cancels this script except stopping it. */
 const { signal } = new AbortController();
 
@@ -43,7 +46,11 @@ async function readOpenings() {
 async function findStats(): Promise<SavedMoveStats> {
   const saved: SavedMoveStats = {};
   const lookUp = createPatientLookup({
-    ask: (fen) => lookUpMoveStats({ fen, ratingRange: ALL_RATINGS }, signal),
+    ask: (fen) =>
+      lookUpMoveStats(
+        { fen, ratingRange: ALL_RATINGS },
+        { visitor: VISITOR, abortSignal: signal },
+      ),
     wait: (ms) => wait(ms),
   });
 

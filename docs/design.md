@@ -201,7 +201,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - The back button returns to the same place in the list, without loading it again for ten minutes.
 - Visiting the page keeps the game, the chat, an unsent message and the options. Stockfish waits until the board is back. A running chat reply carries on, unless another game is opened.
 - Variants and games from another starting position are left out, with a line that says so. Another line says that a new game can take up to a day to appear, because chess.com updates its public data late.
-- An unknown username says to check the spelling. When chess.com doesn't answer, there is a "Try again". Without games in the chosen days, one sentence says so.
+- An unknown username says to check the spelling. When chess.com doesn't answer, or after too many searches in a minute, a line says why, with "Try again". Without games in the chosen days, one sentence says so.
 - Don't copy chess.com's board colors, pieces, sounds or rating icons. Their terms for the public data ask for this.
 
 ### Openings page
@@ -212,7 +212,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - A card has a small board, the name, the moves and the number of games. The board is seen from the side whose move makes it this opening.
 - "Top", the default, sorts by the number of games, and "Alphabetical" by name. An arrow button beside them turns the order around: down for the most played or Z first, up for the least played or A first. Choosing a sorting starts with the most played or with A.
 - The numbers come with the app, so they are there almost at once. Where some have to be looked up, with "Top" the 12 most played appear one by one in their final order, and the others all at once after them, so no card moves. Empty cards keep their places. "Alphabetical" doesn't wait for the numbers.
-- When Lichess doesn't answer, the openings without a number come after the others, those with the most named lines first. A line above says why, with "Try again".
+- When Lichess doesn't answer, or after too many lookups in a minute, the openings without a number come after the others, those with the most named lines first. A line above says why, with "Try again".
 - The search covers every opening, as the person types. The name of a variation finds its opening, so "Najdorf" shows the Sicilian Defense. The results follow the sorting, but matches in an opening's own name come first.
 - The back button finds the page as it was.
 

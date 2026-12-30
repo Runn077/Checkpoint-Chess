@@ -9,6 +9,7 @@ import type {
   MoveStatsResult,
 } from "@checkpoint-chess/lichess/move-stats";
 import { unstable_cache } from "next/cache";
+import { allowLichessLookup } from "./visitor-limit";
 
 /** The numbers barely change, so an answer is good for a month. */
 export const MOVE_STATS_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
@@ -23,9 +24,15 @@ class LookupError extends Error {
   }
 }
 
+type LookupOptions = {
+  visitor: string;
+  abortSignal: AbortSignal;
+};
+
 /**
  * How often each move was played in a position, from the answers saved for all
- * visitors. It asks Lichess only when there is none.
+ * visitors. It asks Lichess only when there is none, and only that counts
+ * towards the visitor's limit.
  *
  * Next.js: unstable_cache keeps what a function returns on the server, like a
  * Redis cache in an Express app. After the lifetime, the next visitor still
@@ -33,16 +40,19 @@ class LookupError extends Error {
  */
 export async function findSavedMoveStats(
   { fen, ratingRange }: MoveStatsRequest,
-  abortSignal: AbortSignal,
+  { visitor, abortSignal }: LookupOptions,
 ): Promise<MoveStatsResult> {
   const position = positionKey(fen);
   const { lowest, highest } = ratingRange;
   let isNew = false;
 
   async function askLichess(): Promise<MoveStats> {
+    if (!(await allowLichessLookup(visitor))) {
+      throw new LookupError("too-many-requests");
+    }
     const result = await lookUpMoveStats(
       { fen: position, ratingRange },
-      abortSignal,
+      { visitor, abortSignal },
     );
     if (!result.ok) throw new LookupError(result.problem);
     isNew = true;

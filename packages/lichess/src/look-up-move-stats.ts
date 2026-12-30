@@ -1,6 +1,7 @@
 import {
-  createQueue,
+  createFairQueue,
   createTaskSharer,
+  QueueFullError,
   withTimeLimit,
 } from "@checkpoint-chess/shared";
 import { z } from "zod";
@@ -50,8 +51,14 @@ const explorerSchema = resultsSchema.extend({
   moves: z.array(resultsSchema.extend({ san: z.string() })),
 });
 
-/** Lichess asks for one request at a time. */
-const runNext = createQueue();
+/**
+ * Lichess asks for one request at a time. The app gives up on an answer after a
+ * few seconds, so a longer queue would only make people wait for nothing. One
+ * visitor's pages look up one or two positions at a time.
+ */
+const QUEUE_LIMITS = { maxWaiting: 15, maxWaitingPerCaller: 5 };
+
+const runInTurn = createFairQueue(QUEUE_LIMITS);
 
 /** Visitors who want the same numbers at the same time share one request. */
 const shareLookup = createTaskSharer<MoveStatsResult>();
@@ -59,10 +66,16 @@ const shareLookup = createTaskSharer<MoveStatsResult>();
 /** Until then, Lichess gets no requests. */
 let pausedUntilMs = 0;
 
+type LookupOptions = {
+  /** Who is asking. Visitors take turns, so nobody waits for one with a lot. */
+  visitor: string;
+  abortSignal: AbortSignal;
+};
+
 /** Asks Lichess how often each move was played in a position. */
 export async function lookUpMoveStats(
   { fen, ratingRange }: MoveStatsRequest,
-  abortSignal: AbortSignal,
+  { visitor, abortSignal }: LookupOptions,
 ): Promise<MoveStatsResult> {
   const token = tokenSchema.safeParse(process.env.LICHESS_TOKEN);
   if (!token.success) return { ok: false, problem: "missing-token" };
@@ -81,16 +94,25 @@ export async function lookUpMoveStats(
     return await shareLookup(
       url,
       (sharedSignal) =>
-        runNext(() =>
-          withTimeLimit(
-            (signal) => askLichess(url, token.data, signal),
-            LOOKUP_TIMEOUT_MS,
-            sharedSignal,
-          ),
-        ),
+        runInTurn({
+          caller: visitor,
+          task: () =>
+            withTimeLimit(
+              (signal) => askLichess(url, token.data, signal),
+              LOOKUP_TIMEOUT_MS,
+              sharedSignal,
+            ),
+          abortSignal: sharedSignal,
+        }),
       abortSignal,
     );
   } catch (error) {
+    if (error instanceof QueueFullError) {
+      return {
+        ok: false,
+        problem: error.isCallersOwn ? "too-many-requests" : "busy",
+      };
+    }
     // The browser stops a lookup when the board moves on. That's no problem.
     if (!abortSignal.aborted) console.error("Lichess lookup failed:", error);
     return { ok: false, problem: "failed" };
