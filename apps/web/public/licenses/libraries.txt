@@ -525,6 +525,41 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
+@redis/bloom
+
+License: MIT
+
+The package has no license text. See https://github.com/redis/node-redis/tree/master/packages/bloom.
+
+================================================================================
+@redis/client
+
+License: MIT
+
+The package has no license text. See https://github.com/redis/node-redis/tree/master/packages/client.
+
+================================================================================
+@redis/json
+
+License: MIT
+
+The package has no license text. See https://github.com/redis/node-redis/tree/master/packages/json.
+
+================================================================================
+@redis/search
+
+License: MIT
+
+The package has no license text. See https://github.com/redis/node-redis/tree/master/packages/search.
+
+================================================================================
+@redis/time-series
+
+License: MIT
+
+The package has no license text. See https://github.com/redis/node-redis/tree/master/packages/time-series.
+
+================================================================================
 @standard-schema/spec
 
 License: MIT
@@ -2473,6 +2508,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+================================================================================
+redis
+
+License: MIT
+
+The package has no license text. See https://github.com/redis/node-redis.
 
 ================================================================================
 semver

@@ -3,12 +3,14 @@ import {
   lookUpMoveStats,
   type MoveStatsRequest,
 } from "@checkpoint-chess/lichess";
-import type {
-  MoveStats,
-  MoveStatsProblem,
-  MoveStatsResult,
+import {
+  type MoveStats,
+  type MoveStatsProblem,
+  type MoveStatsResult,
+  moveStatsSchema,
 } from "@checkpoint-chess/lichess/move-stats";
 import { unstable_cache } from "next/cache";
+import { readFromRedis, saveInRedis } from "./redis-store";
 import { allowLichessLookup } from "./visitor-limit";
 
 /** The numbers barely change, so an answer is good for a month. */
@@ -37,6 +39,9 @@ type LookupOptions = {
  * Next.js: unstable_cache keeps what a function returns on the server, like a
  * Redis cache in an Express app. After the lifetime, the next visitor still
  * gets the old answer at once, while a new one is fetched for those after.
+ *
+ * It keeps the answers in files, which a host such as Heroku deletes every day.
+ * So if there is a Redis, they are in there too, and Lichess is asked last.
  */
 export async function findSavedMoveStats(
   { fen, ratingRange }: MoveStatsRequest,
@@ -44,9 +49,14 @@ export async function findSavedMoveStats(
 ): Promise<MoveStatsResult> {
   const position = positionKey(fen);
   const { lowest, highest } = ratingRange;
+  const cacheKey = [CACHE_NAME, position, String(lowest), String(highest)];
+  const redisKey = cacheKey.join(":");
   let isNew = false;
 
-  async function askLichess(): Promise<MoveStats> {
+  async function askRedisThenLichess(): Promise<MoveStats> {
+    const saved = parseMoveStats(await readFromRedis(redisKey));
+    if (saved) return saved;
+
     if (!(await allowLichessLookup(visitor))) {
       throw new LookupError("too-many-requests");
     }
@@ -56,14 +66,19 @@ export async function findSavedMoveStats(
     );
     if (!result.ok) throw new LookupError(result.problem);
     isNew = true;
+    await saveInRedis(
+      redisKey,
+      JSON.stringify(result.value),
+      MOVE_STATS_LIFETIME_SECONDS,
+    );
     return result.value;
   }
 
   const findStats = unstable_cache(
     // Next.js: the function's code is part of the key, so a new version of the
     // app could lose every saved answer. A bound function hides its code.
-    askLichess.bind(null),
-    [CACHE_NAME, position, String(lowest), String(highest)],
+    askRedisThenLichess.bind(null),
+    cacheKey,
     { revalidate: MOVE_STATS_LIFETIME_SECONDS },
   );
 
@@ -77,5 +92,16 @@ export async function findSavedMoveStats(
     }
     console.error("Reading the saved move stats failed:", error);
     return { ok: false, problem: "failed" };
+  }
+}
+
+/** Null when nothing is saved, or when it can't be read. */
+function parseMoveStats(text: string | null): MoveStats | null {
+  if (text === null) return null;
+  try {
+    return moveStatsSchema.parse(JSON.parse(text));
+  } catch (error) {
+    console.error("The move stats saved in Redis can't be read:", error);
+    return null;
   }
 }

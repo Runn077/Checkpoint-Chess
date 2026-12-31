@@ -34,6 +34,7 @@ They are in `apps/web/.env.local`, and the app starts without any of them. Resta
 | `LLM_ENABLED`         | `true` turns on the AI chat. Anything else means off                                                                                                        |
 | `GEMINI_API_KEY`      | Needed only for the AI chat. Get one at [Google AI Studio](https://aistudio.google.com/apikey)                                                              |
 | `TRUSTED_PROXY_COUNT` | Only for a live site, so that each visitor gets their own limit. See [Limits per visitor](docs/code-style.md#limits-per-visitor)                            |
+| `REDIS_URL`           | Only for a live site whose files don't last, such as on Heroku. Keeps the Lichess answers in Redis                                                          |
 
 ## Commands
 
