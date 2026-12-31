@@ -15,6 +15,7 @@ import { GamePanel } from "./game-panel";
 import { ImportGame } from "./import-game";
 import { Navbar } from "./navbar";
 import { SidePanel } from "./side-panel";
+import { SourceLine } from "./source-line";
 
 /** The chat needs the LLM. Everything else works without it. */
 const Panel = IS_LLM_ENABLED ? SidePanel : GamePanel;
@@ -40,6 +41,7 @@ export function BoardScreen() {
                   <StylePicker />
                   <FlipBoardButton />
                   <NewGameButton />
+                  <SourceLine />
                 </OptionsMenu>
               </>
             }

@@ -13,7 +13,7 @@ type LessonFrameProps = {
 export function LessonFrame({ board, controls, children }: LessonFrameProps) {
   return (
     <>
-      <div className="flex max-h-[60dvh] flex-col p-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-none lg:min-h-0">
+      <div className="flex max-h-[60dvh] flex-col p-4 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-h-none lg:min-h-0">
         <BoardStack board={board}>
           {/* As tall as the controls of the game, so the boards match. */}
           <div className="flex min-h-10 items-center justify-center gap-2">

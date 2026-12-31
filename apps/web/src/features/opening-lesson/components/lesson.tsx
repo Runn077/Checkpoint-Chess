@@ -1,5 +1,5 @@
 import type { OpeningGroup, PlayedMove } from "@checkpoint-chess/chess-core";
-import { Activity, useState } from "react";
+import { Activity, type ReactNode, useState } from "react";
 import type { PlayRole } from "@/features/opening-catalog";
 import { useMainLine } from "../hooks/use-main-line";
 import type { Side } from "../sides";
@@ -18,6 +18,8 @@ type LessonProps = {
   /** The side the person plays. */
   side: Side;
   onAnalyze: AnalyzeMoves;
+  /** What goes under the lesson, at the bottom of its panel. */
+  footer: ReactNode;
 };
 
 /** What there is to practice in a variation. All of it follows the main line. */
@@ -27,12 +29,13 @@ export function Lesson({
   role,
   side,
   onAnalyze,
+  footer,
 }: LessonProps) {
   const [kind, setKind] = useState<LessonKind>("mainLine");
   const { line, retry } = useMainLine(variation, side);
 
   return (
-    <div className="flex flex-col lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_--spacing(100)] lg:grid-rows-[auto_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_--spacing(120)]">
+    <div className="flex flex-col lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_--spacing(100)] lg:grid-rows-[auto_minmax(0,1fr)_auto] 2xl:grid-cols-[minmax(0,1fr)_--spacing(120)]">
       <LessonHeader
         openingName={openingName}
         variationName={variation.name}
@@ -66,6 +69,9 @@ export function Lesson({
           onAnalyze={onAnalyze}
         />
       </Activity>
+      <footer className="border-border px-4 pb-4 lg:col-start-2 lg:border-l">
+        {footer}
+      </footer>
     </div>
   );
 }

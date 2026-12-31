@@ -102,13 +102,13 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 - **Geist Sans** for the interface and **Geist Mono** for moves and clocks. Load both with `next/font`.
 - Weights: 400 for text, 500 for labels and buttons, 600 for headings. Nothing heavier.
 
-| Class       | Size | Use                           |
-| ----------- | ---- | ----------------------------- |
-| `text-xs`   | 12px | Board coordinates, timestamps |
-| `text-sm`   | 14px | Buttons, labels, move list    |
-| `text-base` | 16px | Chat messages and text fields |
-| `text-xl`   | 20px | Panel and dialog titles       |
-| `text-2xl`  | 24px | Page titles, main numbers     |
+| Class       | Size | Use                                                            |
+| ----------- | ---- | -------------------------------------------------------------- |
+| `text-xs`   | 12px | Board coordinates, timestamps, the [source line](#source-line) |
+| `text-sm`   | 14px | Buttons, labels, move list                                     |
+| `text-base` | 16px | Chat messages and text fields                                  |
+| `text-xl`   | 20px | Panel and dialog titles                                        |
+| `text-2xl`  | 24px | Page titles, main numbers                                      |
 
 ## Space and shape
 
@@ -119,7 +119,7 @@ shadcn/ui normally puts light values in `:root` and dark values in `.dark`. We p
 
 ## Layout
 
-**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, a link to the [openings](#openings-page) beside it, and the [player search](#player-search) on the right. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
+**Every width:** a slim navbar at the top has the app's short name, Checkpoint, on the left, which leads to the board, a link to the [openings](#openings-page) beside it, and the [player search](#player-search) on the right. At the right end, the GitHub logo opens the public repository in a new tab. It is as tall as the search field and 8px, with a border below. The rest of the page is under it.
 
 The rest of this section is about the board's page. The [player page](#player-page) is a single column, at most 672px wide, that scrolls as a whole. The [openings page](#openings-page) and the [page of an opening](#opening-page) scroll too, and are at most 896px wide. The [lessons](#main-line-lesson) are laid out like the board's page.
 
@@ -138,8 +138,8 @@ New features go in the right-hand panel or in the controls under the board. The 
 Use shadcn/ui components. Change their look through tokens or variants, not with one-off classes where they're used.
 
 - **Buttons.** `default` (olive) for the one main action in a view, `secondary` for other actions, `ghost` for icon buttons, which are `selected` while they are switched on, and `destructive` for actions that can't be undone.
-- **Icons.** Lucide only, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
-- **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, style, flip board, new game. Each feature provides its own options, and `board-screen.tsx` lists them inside `OptionsMenu`.
+- **Icons.** Lucide only, apart from the GitHub logo in the navbar, which Lucide doesn't have, 16px in buttons and 20px alone. Every icon-only button has a tooltip and an `aria-label`.
+- **Options.** A gear button that opens a popover with settings and rare actions: side picker, Stockfish strength, style, flip board, new game, and the [source line](#source-line) at the end. Each feature provides its own options, and `board-screen.tsx` lists them inside `OptionsMenu`.
 - **Menus of values.** `Select`, the browser's own menu, for a choice from more values than a segmented control fits.
 - **Side picker.** One segmented control labeled "AI plays", with White, Black, Both and None. The selected option is olive. Because it is inside the options, a label beside the buttons under the board says which side the AI plays, and whether it is paused.
 - **Stockfish strength.** A segmented control with Beginner, Easy, Casual and Rating, the default. The first three are easier than Stockfish's lowest rating. They show a short description and an approximate rating, estimated from games against Stockfish at its lowest rating. A change applies from Stockfish's next move and lasts through new games.
@@ -148,6 +148,11 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - **New game.** It asks first, unless there is no game to lose. It keeps the side, the pause and the board's direction, and stops a running chat reply. The chat stays.
 - **Undo and redo.** They stop at your turn, so undo also takes back the AI's reply. If there is no turn of yours to go back to, undo pauses the AI. Holding a button or its key keeps going at the speed the pieces move, and stops at your first turn instead of pausing the AI. The left and right arrow keys do the same as the buttons, except in a slider, a menu or a message being typed. An empty message box doesn't block them. `features/board/shortcuts.ts` lists the keys.
 - **Play next move and pause.** The first has Stockfish play one move for the side to move, whatever "AI plays" says. In opening practice it plays the opening's next move. The second pauses and resumes the AI's own moves, and is disabled when "AI plays" is None. Choosing a side also resumes. On phones the label is on the line above the buttons.
+
+### Source line
+
+- "Not affiliated with Chess.com · Source and licenses", small and in `muted-foreground`, can be reached from every page. The link opens the public repository in a new tab, so the open game stays. The README there has the licenses, so the app has no credits page.
+- It is at the end of the pages that scroll, and at the bottom of a lesson's panel. On the board's page it is the last thing in the options, so it takes no space from the board or the side panel.
 
 ### Best move
 

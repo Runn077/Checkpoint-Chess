@@ -10,10 +10,11 @@ import { VariationLesson } from "@/features/opening-lesson";
 import { BOARD_PATH } from "./paths";
 import { reviewGame } from "./review-game";
 import { TABS, useSidePanelStore } from "./side-panel-store";
+import { SourceLine } from "./source-line";
 
 type LessonScreenProps = Omit<
   ComponentProps<typeof VariationLesson>,
-  "onAnalyze"
+  "onAnalyze" | "footer"
 >;
 
 /** A variation's lessons. Any position of them can be opened on the board. */
@@ -29,5 +30,7 @@ export function LessonScreen(props: LessonScreenProps) {
     router.push(BOARD_PATH);
   }
 
-  return <VariationLesson {...props} onAnalyze={analyze} />;
+  return (
+    <VariationLesson {...props} onAnalyze={analyze} footer={<SourceLine />} />
+  );
 }
