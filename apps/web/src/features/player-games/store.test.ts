@@ -9,6 +9,10 @@ import { MIN_FIRST_GAMES, type PlayerGamesState } from "./store";
 
 const HTTP_SERVICE_UNAVAILABLE = 503;
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+const NOW = new Date("2026-12-26T12:00:00Z");
+
 const fetchMock = vi.fn<typeof fetch>();
 
 /** What our server answers for each month, newest first. */
@@ -34,7 +38,13 @@ function answerWith(months: Months) {
 }
 
 function manyGames(changes: Partial<PlayerGame> = {}) {
-  return Array.from({ length: MIN_FIRST_GAMES }, () => playerGame(changes));
+  return Array.from({ length: MIN_FIRST_GAMES }, () => gameFrom(1, changes));
+}
+
+/** A game that ended so many days ago. */
+function gameFrom(daysAgo: number, changes: Partial<PlayerGame> = {}) {
+  const endedAt = NOW.getTime() - daysAgo * MS_PER_DAY;
+  return playerGame({ endedAt, ...changes });
 }
 
 /** Loads a player in a fresh store, and says what the page showed. */
@@ -58,20 +68,22 @@ function describe(state: PlayerGamesState) {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("localStorage", { setItem: () => {} });
 });
 
 afterEach(() => {
   fetchMock.mockReset();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 it("shows the newest month first, then adds the older ones", async () => {
   answerWith({
     "2026-12": manyGames(),
-    "2026-11": [playerGame()],
-    "2026-10": [playerGame()],
+    "2026-11": [gameFrom(1)],
+    "2026-10": [gameFrom(1)],
   });
   const { shown } = await loadAnna();
   expect(shown).toEqual([
@@ -84,7 +96,7 @@ it("shows the newest month first, then adds the older ones", async () => {
 
 it("waits for another month when the newest has few games", async () => {
   answerWith({
-    "2026-12": [playerGame()],
+    "2026-12": [gameFrom(1)],
     "2026-11": manyGames(),
     "2026-10": [],
   });
@@ -97,13 +109,18 @@ it("waits for another month when the newest has few games", async () => {
 });
 
 it("shows few games once there are no more", async () => {
-  answerWith({ "2026-12": [playerGame()], "2026-11": [] });
+  answerWith({ "2026-12": [gameFrom(1)], "2026-11": [] });
   expect((await loadAnna()).shown).toEqual(["loading", "1 games, 0 missing"]);
 });
 
 it("shows a player without recent games", async () => {
   answerWith({});
   expect((await loadAnna()).shown).toEqual(["loading", "0 games, 0 missing"]);
+});
+
+it("leaves out games that got too old since the browser saved them", async () => {
+  answerWith({ "2026-09": [gameFrom(89), gameFrom(91)] });
+  expect((await loadAnna()).shown).toEqual(["loading", "1 games, 0 missing"]);
 });
 
 it("keeps the time class it opened on", async () => {
@@ -119,7 +136,7 @@ it("keeps the loaded games when an older month fails, and carries on there", asy
   const months: Months = {
     "2026-12": manyGames(),
     "2026-11": "rate-limited",
-    "2026-10": [playerGame()],
+    "2026-10": [gameFrom(1)],
   };
   answerWith(months);
   const { store, shown } = await loadAnna();
@@ -128,7 +145,7 @@ it("keeps the loaded games when an older month fails, and carries on there", asy
   );
 
   fetchMock.mockClear();
-  answerWith({ ...months, "2026-11": [playerGame()] });
+  answerWith({ ...months, "2026-11": [gameFrom(1)] });
   await store.getState().loadMissing();
   expect(shown.at(-1)).toBe(`${MIN_FIRST_GAMES + 2} games, 0 missing`);
   expect(fetchMock).toHaveBeenCalledTimes(2);

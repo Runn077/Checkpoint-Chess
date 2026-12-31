@@ -39,7 +39,8 @@ const ANSWERS: Record<LookupProblem, Answer> = {
 /** What a route answers with when a lookup didn't work. */
 export function problemResponse(problem: LookupProblem): Response {
   const { status, retryAfterSeconds } = ANSWERS[problem];
-  const headers = new Headers();
+  // A browser that kept a problem would show it again after "Try again".
+  const headers = new Headers({ "Cache-Control": "no-store" });
   if (retryAfterSeconds !== undefined) {
     headers.set("Retry-After", String(retryAfterSeconds));
   }
