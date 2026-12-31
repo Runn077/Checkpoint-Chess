@@ -14,6 +14,9 @@ const VISITOR_COUNT = 50;
 const MS_PER_SECOND = 1000;
 const MINUTE_MS = 60 * MS_PER_SECOND;
 
+/** Plenty of time for a visit to get past the cache and into the queue. */
+const QUEUE_UP_MS = 50;
+
 const ALL_RATINGS = { lowest: 0, highest: 2500 };
 const LOW_RATINGS = { lowest: 0, highest: 1200 };
 
@@ -256,6 +259,9 @@ it("refuses most of a flood at once, and lets the next visitor through", async (
       return response;
     },
   );
+
+  // The cache comes before the queue, and its speed depends on the Node version.
+  await new Promise((resolve) => setTimeout(resolve, QUEUE_UP_MS));
 
   // Behind the running lookup and one more at most.
   for (let turn = 0; turn < 3 && !isAnswered; turn += 1) {

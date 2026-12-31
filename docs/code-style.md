@@ -187,9 +187,19 @@ Anyone can call our routes directly, so a route that asks another service limits
 | ------------------------- | --------------------- | ------------------------------------------------------------------ |
 | Caddy in front of the app | `1`                   | Only Caddy can reach the app's port                                |
 | Cloudflare, then Caddy    | `2`                   | The same, and Cloudflare's addresses as `trusted_proxies` in Caddy |
+| Heroku                    | `1`                   | Nothing. Only its router can reach the app                         |
 | Vercel                    | `1`                   | A limit in Vercel's firewall, because Vercel runs several copies   |
 
 The limits are in the server's memory. A restart empties them, and several copies of the server each count for themselves. For more than one copy, write a `RequestLog` that uses a shared store such as Redis. People behind one address, such as a school, share a limit. Someone with many addresses gets one for each, which only a service such as Cloudflare can stop.
+
+## Hosting on Heroku
+
+Heroku installs everything, runs `pnpm build`, removes the `devDependencies` and starts the app with the command in `Procfile`. So a library that the running app needs belongs in `dependencies`. The command has two settings:
+
+- `--max-old-space-size=256` limits Node's main memory to 256 MB, half of what a Basic dyno has, as Heroku recommends.
+- `--keepAliveTimeout 95000` keeps quiet connections open for 95 seconds. Heroku's router reuses them for up to 90, and a request can fail if the app closes one first.
+
+Heroku takes the newest Node.js that `engines` in the root `package.json` allows. Try the app on a new major version before allowing it there.
 
 ## AI tools
 
