@@ -275,7 +275,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - The right-hand panel, which is under the board below 1024px, has a tab for each question about the game, and the chat:
   - **Summary:** how did each side play? The [names](#player-names), [accuracy](#accuracy), [Elo guess](#approximate-elo) and [counts of the ratings](#rating-summary). An opened game starts here. Without any moves, one sentence says how to get some.
-  - **Moves:** what happened, and what was better? The [game graph](#game-graph), [top moves](#top-moves) and [list of moves](#move-history). Selected at first, because the summary needs moves.
+  - **Moves:** what happened, and what was better? The [game graph](#game-graph), [top moves](#top-moves) and [list of moves](#move-history). Selected at first. Until there is a game, it has the [welcome](#welcome) instead.
   - **Openings:** what do people play here? The [opening's name](#opening-name) and the [variations](#variations).
   - **[Chat](#chat)**
 - A new feature about the game goes in the tab whose question it answers. `lib/game-tabs.tsx` lists what is in each. Add a tab only for a new question, because four just fit a phone.
@@ -285,6 +285,13 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - The selected tab has a `primary` line under it. After a click, the arrow keys still move through the game. A tab reached by keyboard uses them to switch tabs.
 - Opening practice sits above the tabs, so its buttons are always there. "Explain why" switches to Chat, where the answer appears.
 - With the LLM [turned off](code-style.md#turning-the-llm-on-and-off), the panel has no Chat tab and no opening practice.
+
+### Welcome
+
+- Before there is a game, the Moves tab says what the app is for and offers three ways to start: "Find your games", "Paste a game" and "Learn an opening". It replaces the graph, the top moves and the list, which come with the first move or an opened game. A new game brings it back.
+- The tabs stay as they are, and so does the board. On phones the tab scrolls when the welcome doesn't fit.
+- "Find your games" puts the cursor in the [player search](#player-search) in the navbar. "Paste a game" opens the same popover as [Import game](#import-game), beside the box. "Learn an opening" leads to the [openings page](#openings-page).
+- It is the app's only introduction. There is no landing page, so people can start right away.
 
 ### Move history
 

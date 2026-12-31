@@ -10,6 +10,7 @@ import {
 import { GameEvaluationBar, GameEvaluationError } from "@/features/evaluation";
 import { OpeningName } from "@/features/openings";
 import { OptionsMenu } from "@/features/options";
+import { BOARD_SEARCH_ID } from "./board-search";
 import { GameBoard } from "./game-board";
 import { GamePanel } from "./game-panel";
 import { ImportGame } from "./import-game";
@@ -24,7 +25,7 @@ const Panel = IS_LLM_ENABLED ? SidePanel : GamePanel;
 export function BoardScreen() {
   return (
     <div className="flex h-dvh flex-col">
-      <Navbar />
+      <Navbar searchId={BOARD_SEARCH_ID} />
       <h1 className="sr-only">Checkpoint Chess</h1>
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="max-h-3/5 w-full p-4 lg:max-h-none lg:w-auto lg:min-w-0 lg:flex-1">

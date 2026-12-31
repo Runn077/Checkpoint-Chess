@@ -21,14 +21,6 @@ export function MoveHistory() {
   const branchRow =
     branch && (rows[Math.floor(branch.startCount / 2)] ?? rows.at(-1));
 
-  if (rows.length === 0) {
-    return (
-      <p className="p-4 text-muted-foreground">
-        Play a move on the board or import a game to start the list of moves.
-      </p>
-    );
-  }
-
   function renderMove({ move, moveCount }: NumberedMove<GameMove>) {
     return (
       <MoveButton

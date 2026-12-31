@@ -15,10 +15,12 @@ const INPUT_LABEL = "Chess.com username";
 type PlayerSearchProps = {
   /** The player on the page. Without one, the last player found is filled in. */
   username?: string;
+  /** The id of the text field, so that other code can find it. */
+  inputId?: string;
 };
 
 /** A search for a chess.com player, which opens their page. */
-export function PlayerSearch({ username }: PlayerSearchProps) {
+export function PlayerSearch({ username, inputId }: PlayerSearchProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const savedUsername = useSavedUsername();
@@ -52,6 +54,7 @@ export function PlayerSearch({ username }: PlayerSearchProps) {
       <form onSubmit={handleSubmit} className="flex items-center gap-1">
         <Input
           ref={inputRef}
+          id={inputId}
           aria-label={INPUT_LABEL}
           placeholder={INPUT_LABEL}
           autoCapitalize="none"
