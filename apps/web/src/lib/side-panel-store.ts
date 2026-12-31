@@ -3,7 +3,7 @@ import { create } from "zustand";
 export const TABS = {
   summary: "summary",
   moves: "moves",
-  openings: "openings",
+  popularMoves: "popular-moves",
   chat: "chat",
 } as const;
 

@@ -27,7 +27,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       onClick={releaseFocus}
       className={cn(
-        "-mb-px min-h-11 rounded-md border-transparent border-b-2 px-4 font-medium text-muted-foreground text-sm outline-none transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=active]:rounded-b-none data-[state=active]:border-primary data-[state=active]:text-foreground motion-reduce:transition-none",
+        "-mb-px min-h-11 rounded-md border-transparent border-b-2 px-3 font-medium text-muted-foreground text-sm outline-none transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=active]:rounded-b-none data-[state=active]:border-primary data-[state=active]:text-foreground motion-reduce:transition-none sm:px-4",
         className,
       )}
       {...props}

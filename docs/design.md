@@ -250,7 +250,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 - "Common mistakes", beside "Main line" on a variation's page, lists bad moves that many people play against this variation. The person chooses one, the opponent plays it, and the person punishes it. It uses no AI request, and nothing is written for a single opening.
 - It looks at each of the opponent's turns in the main line, from where the variation starts. What counts as popular and bad is the same as in [opening practice](#opening-practice), and it counts the players in the same [Elo filter](#variations). Rare moves and small slips are left out.
-- "Elo" above the list is that filter. It is one choice for the whole app, so changing it here also changes the Openings tab. A change looks for the mistakes again, and the one on the board stays. The main line doesn't follow it, because it teaches the best moves.
+- "Elo" above the list is that filter. It is one choice for the whole app, so changing it here also changes the Popular moves tab. A change looks for the mistakes again, and the one on the board stays. The main line doesn't follow it, because it teaches the best moves.
 - A row shows the move, its [rating](#move-ratings) and how many players make it. The rows come one by one in the order of the line, so none of them moves. Some variations have no common mistake at some ratings, or too few games to tell, and one sentence says so.
 - Any move that Stockfish rates Best or Good counts. Before a close call is turned down, Stockfish looks at it for about a second longer, because the short search can undervalue a strong move. A weaker one goes back, and a line says that there is a better move. The opponent defends with Stockfish's best moves.
 - It ends after three good moves, or at checkmate if that can be forced soon. Then it says how the chance to win changed and how many moves the person found on the first try without a hint.
@@ -276,9 +276,9 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - The right-hand panel, which is under the board below 1024px, has a tab for each question about the game, and the chat:
   - **Summary:** how did each side play? The [names](#player-names), [accuracy](#accuracy), [Elo guess](#approximate-elo) and [counts of the ratings](#rating-summary). An opened game starts here. Without any moves, one sentence says how to get some.
   - **Moves:** what happened, and what was better? The [game graph](#game-graph), [top moves](#top-moves) and [list of moves](#move-history). Selected at first. Until there is a game, it has the [welcome](#welcome) instead.
-  - **Openings:** what do people play here? The [opening's name](#opening-name) and the [variations](#variations).
+  - **Popular moves:** what do people play here? The [opening's name](#opening-name) and the [variations](#variations).
   - **[Chat](#chat)**
-- A new feature about the game goes in the tab whose question it answers. `lib/game-tabs.tsx` lists what is in each. Add a tab only for a new question, because four just fit a phone.
+- A new feature about the game goes in the tab whose question it answers. `lib/game-tabs.tsx` lists what is in each. Add a tab only for a new question, because four just fit a phone, where they have less space around their names.
 - Where the Moves tab is too short for everything, mostly on phones, it scrolls as a whole and the graph stays at its top.
 - Switching tabs doesn't interrupt the rating of a game, because the evaluation bar beside the board runs it.
 - Switching tabs keeps the messages, an unsent message and a running reply.
@@ -374,7 +374,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 
 ### Variations
 
-- A tree in the Openings tab of the moves that can come next and the named openings they lead to. It uses no AI request.
+- A tree in the Popular moves tab of the moves that can come next and the named openings they lead to. It uses no AI request.
 - Each row is a move and the opening it reaches, without the part of the name its parent already says. A move without its own name says how many named lines it leads to, in `muted-foreground`.
 - The percentage at the end of a row says how often the move is played, and the most played move comes first. A line above the rows says how many Lichess games that comes from, and warns when they are few. Bullet games don't count.
 - Popular moves without a named opening are listed too, from 1% of the games.
@@ -397,7 +397,7 @@ Use shadcn/ui components. Change their look through tokens or variants, not with
 - A `muted-foreground` label beside the buttons under the board names the current opening. On phones it shares the line with the "AI plays" label. A name that doesn't fit is cut off, so the board never moves.
 - It goes by the position, not the order of the moves. Between and after the known positions it keeps the last name.
 - It is hidden during opening practice, because the panel already names the opening.
-- The Openings tab shows the whole name above the variations, also during practice. Before the first move it says "Starting position". The label under the board stays, because it shows with every tab.
+- The Popular moves tab shows the whole name above the variations, also during practice. Before the first move it says "Starting position". The label under the board stays, because it shows with every tab.
 
 ### Opening practice
 

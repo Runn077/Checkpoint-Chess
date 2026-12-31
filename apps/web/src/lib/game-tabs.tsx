@@ -28,8 +28,8 @@ export const GAME_TABS: PanelTab[] = [
   },
   {
     // What do people play here?
-    id: TABS.openings,
-    label: "Openings",
+    id: TABS.popularMoves,
+    label: "Popular moves",
     content: (
       <TabArea>
         <CurrentOpening />
